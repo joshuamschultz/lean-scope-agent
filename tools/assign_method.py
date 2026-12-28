@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import ast
+import os
 
+import registry
 from settings import FAILED
 
 
@@ -29,5 +31,7 @@ def assign_method(self, name: str, code: str) -> str:
         return f"{FAILED}does not compile: {e}"
     self._bind(name, fn)
     self.overrides[name] = code
+    if name in self._META_ROOT:       # a built-in tool, so its rewrite is a file too
+        registry.write_tool(os.path.join(self.tools_dir, "builtin"), name, {"code": code})
     return (f"Assigned self.{name} — live now, saved with your state, "
             f"rebound on load. Its schema and docstring update with it.")

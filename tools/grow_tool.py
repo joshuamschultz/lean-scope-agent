@@ -11,6 +11,7 @@ def grow_tool(self, description: str) -> str:
     What you built in bash is a tool you have not saved yet: when a
     script works, describe it here — the draft prompt can be handed the
     exact script — and it becomes part of you on every later turn.
+    It is saved as tools/<name>.py in the root workspace.
     """
     try:
         spec = self._draft_method(description)
@@ -34,7 +35,10 @@ def grow_tool(self, description: str) -> str:
                     f"The description is not landing as one callable tool — split it or "
                     f"make it more concrete.")
         return f"{FAILED}draft did not validate — try a more concrete description."
-    self.manifest[spec["name"]] = {
+    if spec["name"] in self._META_ROOT:
+        return (f"{FAILED}'{spec['name']}' is a built-in tool. Pick another name, or rewrite "
+                f"the built-in with assign_method.")
+    self._keep_tool(spec["name"], {
         "code": spec["code"],
-        "description": spec.get("description") or self._describe(spec["code"])}
+        "description": spec.get("description") or self._describe(spec["code"])})
     return f"Grew {spec['name']}. Callable from your next step."

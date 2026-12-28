@@ -12,8 +12,11 @@ def read_method(self, name: str) -> str:
         return f"{FAILED}no method named '{name}'."
     source = self.overrides.get(name)
     if source is None:
+        found = getattr(type(self), name)
         try:
-            source = inspect.getsource(getattr(type(self), name))
+            # A built-in tool is a whole file: its imports are part of it.
+            module = inspect.getmodule(found)
+            source = inspect.getsource(module if module and name in self._META_ROOT else found)
         except (OSError, TypeError):
             return f"{FAILED}cannot read the source of '{name}'."
     return f"self.{name} — current source:\n\n{source}"

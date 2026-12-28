@@ -1,5 +1,5 @@
 """
-Self-building agent, v6 — ONE FILE, ONE CLASS, FREEHAND-BASED.
+Self-building agent, v7 — ONE CLASS, FREEHAND-BASED, TOOLS AND SKILLS AS FILES.
 
 The harness is the bitter lesson applied to a self-building agent: preset
 workflows help weaker models but cage frontier ones. So the model-facing side
@@ -18,6 +18,7 @@ What the object can do to itself:
   function. The loop, the review, the drafting prompt, even the identity
   are methods and prompts like any other: readable, rewritable, rebound.
 - LEARN. Skills are prose for judgment code can't hold; memory is facts.
+  A skill is a folder: SKILL.md, plus any files and tools it needs.
   A meter after every turn (context, cost, time) plus a periodic review
   of the transcript make feedback a first-class input.
 
@@ -47,25 +48,27 @@ Sandbox note: subprocess isolation stops accidents (hangs, crashes, casual
 vault access), not malice — same user, same filesystem. Container-wrap the
 identical runner before real stakes.
 
+Beside this file:
+
+  tools/<name>.py           the built-in tools, one function per file, bound onto
+                            the class at import: bash, grow_tool, call_specialist...
+  registry.py               how grown tools and skills look on disk
+  settings.py               every cap and knob
+
 The file, in the order you would read it:
 
-  constants & _RUNNER       the caps, and the sandbox every grown tool runs in
+  _RUNNER                   the sandbox every grown tool runs in
   __init__ & the vault      what the object starts as; secrets custody
+  the library               grown tools and skills: files, reread every model step
   _raw_read/_raw_write      the memory store, one file, written atomically
   _sandbox/_run_sandboxed   the one door into execution
-  _draft_method & grow_tool drafting a new method, then saving it for good
-  bash                      the shell — the primary tool
-  skills                    grow_skill, read_skill, forget_skill
-  survey                    reading something too long to read
-  identity & prompts        update_identity, read_prompt, update_prompt
-  assign_method/read_method rewriting the agent's OWN methods, live and saved
-  specialists & spawn       create/call/dissolve_specialist, spawn_agent
-  ask_user                  steering, at the terminal
+  _child & _absorb          how a specialist or sub-agent is born and folded back
+  _draft_method             drafting a new tool, for grow_tool
   act & the loop            one task: model call -> tools -> answer, with a meter
   trimming & compaction     the window edge — the last resort, not a policy
   traces & review           the record, the inventory, the periodic review
   run & feedback            the entry points; a correction is ground truth
-  save & load               the state file: the object, on disk
+  save & load               the state file: prompts, team, history, method rewrites
   REPL                      _main, the reporter, the asker
 """
 
@@ -86,6 +89,7 @@ import uuid
 from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
+import registry
 from settings import (
     COMPACT_RESULT_CHARS,
     CORRECTIONS_BEFORE_REVIEW,
@@ -156,12 +160,20 @@ class AgentShim:
         os.replace("memory.data.tmp", "memory.data")
     def _secret(self, name):
         return os.environ.get("SECRET_" + name, "")
+    def __getattr__(self, name):
+        raise AttributeError(_broken.get(name, "no such tool: " + name))
 import types as _t
-_ns = {{}}
-exec({manifest_code!r}, globals(), _ns)
+_broken = {{}}
 self = AgentShim()
-for _n, _f in _ns.items():
-    if callable(_f): setattr(self, _n, _t.MethodType(_f, self))
+for _name, _code, _path in {tools!r}:
+    # Each file is its own module, so its imports, constants and helpers work
+    # and cannot collide with another tool's.
+    _ns = {{"__name__": _name, "__file__": _path, "json": json, "os": os, "sys": sys}}
+    try:
+        exec(compile(_code, _path, "exec"), _ns)
+        setattr(self, _name, _t.MethodType(_ns[_name], self))
+    except Exception as _e:
+        _broken[_name] = f"{{_path}} does not load: {{type(_e).__name__}}: {{_e}}"
 _RESULT = ""
 {body}
 print("__RESULT__" + json.dumps({{"result": str(_RESULT)}}))
@@ -209,8 +221,14 @@ class SelfBuildingAgent:
         # here, load() rebinds from here. The class below is the stock
         # agent; anything in here is the one that has been living.
         self.overrides: dict[str, str] = {}
-        self.manifest: dict[str, str | dict[str, str]] = {}  # all grown tools
+        # Tools and skills are files under this folder. The two dicts are what
+        # this object can see of them: the root rereads the files before every
+        # model step, a child keeps the slice it was handed at birth.
+        self.library = self.workspace
+        self.manifest: dict[str, dict[str, str]] = {}  # all grown tools
         self.skills: dict[str, dict] = {}           # name -> {when, body, uses}
+        self._active_skills: set[str] = set()       # read this conversation: their tools are live
+        self._given_skills: dict[str, dict] = {}    # what a child was handed, to spot its changes
         self.team: dict[str, dict] = {}             # name -> {identity, tools, skills, description}
         self.traces: list[dict] = []
         # --- the conversation, the live part ---
@@ -278,6 +296,55 @@ class SelfBuildingAgent:
             raise ValueError("path must stay inside the workspace")
         return resolved
 
+    # ---------------- the library: tools and skills on disk ----------------
+
+    @property
+    def tools_dir(self) -> str:
+        return os.path.join(self.library, "tools")
+
+    @property
+    def skills_dir(self) -> str:
+        return os.path.join(self.library, "skills")
+
+    def _refresh(self) -> None:
+        """Take the files as they are now. Whoever wrote one — grow_tool, bash,
+        or a person in an editor — it counts from the next model step on."""
+        if self._spawn_depth:
+            return
+        self.manifest = {n: e for n, e in registry.read_tools(self.tools_dir).items()
+                         if n not in self._META_ROOT}
+        self.skills = {n: {**s, "uses": self.skills.get(n, {}).get("uses", 0)}
+                       for n, s in registry.read_skills(self.skills_dir).items()}
+
+    def _keep_tool(self, name: str, entry: dict[str, str]) -> None:
+        """A tool is yours from here on. Only the root writes the file: what a
+        child grows reaches disk when the root takes the child back in."""
+        self.manifest[name] = entry
+        if not self._spawn_depth:
+            registry.write_tool(self.tools_dir, name, entry)
+
+    def _keep_skill(self, name: str, entry: dict) -> None:
+        self.skills[name] = entry
+        if not self._spawn_depth:
+            registry.write_skill(self.skills_dir, name, entry["when"], entry["body"])
+
+    def _skill_tools(self, skill: str) -> dict[str, dict[str, str]]:
+        """The tools that ship inside one skill's folder."""
+        folder = os.path.join(self.skills_dir, skill, "tools")
+        return {n: {**e, "path": os.path.join(folder, f"{n}.py")}
+                for n, e in registry.read_tools(folder).items() if n not in self._META_ROOT}
+
+    def _live_tools(self) -> dict:
+        """Every tool callable now: the tools of each skill read so far, then
+        your own, which win when two share a name."""
+        live: dict = {}
+        for skill in sorted(self._active_skills & set(self.skills)):
+            live.update(self._skill_tools(skill))
+        return {**live, **self.manifest}
+
+    def _tool_path(self, name: str, entry) -> str:
+        return entry.get("path") or os.path.join(self.tools_dir, f"{name}.py")
+
     # ---------------- raw storage ----------------
 
     def _raw_read(self) -> str:
@@ -338,7 +405,8 @@ class SelfBuildingAgent:
         every stored secret redacted out of it.
         """
         runner = _RUNNER.format(
-            manifest_code="\n\n".join(self._code(e) for e in self.manifest.values()),
+            tools=[(n, self._code(e), self._tool_path(n, e))
+                   for n, e in self._live_tools().items()],
             body=body)
         env = {"PATH": os.environ.get("PATH", ""),
                **{f"SECRET_{k}": v for k, v in self._secrets().items()}}
@@ -382,9 +450,13 @@ class SelfBuildingAgent:
         self.cost_usd += child.cost_usd
         self.model_calls += child.model_calls
         self.model_seconds += child.model_seconds
+        self._refresh()              # files may have changed while it worked
         for name, entry in child.manifest.items():
-            self.manifest.setdefault(name, entry)
-        self.skills.update(child.skills)
+            if name not in self.manifest:
+                self._keep_tool(name, entry)
+        for name, skill in child.skills.items():
+            if skill is not child._given_skills.get(name):
+                self._keep_skill(name, skill)
 
     def _run_child(self, child: "SelfBuildingAgent", task: str) -> str:
         """Run a child to completion and take back everything it produced."""
@@ -416,6 +488,8 @@ class SelfBuildingAgent:
                           {n: self.manifest[n] for n in tools if n in self.manifest})
         child.skills = (dict(self.skills) if skills is None else
                         {n: self.skills[n] for n in skills if n in self.skills})
+        child._given_skills = dict(child.skills)
+        child.library = self.library
         # Your words, not stock ones. If you sharpened how you draft a tool or
         # read a store, a child doing that work for you drafts and reads the
         # sharpened way. Only who it is differs, and that is set next.
@@ -463,7 +537,8 @@ class SelfBuildingAgent:
     def _tool_contract(self, name: str, entry) -> str:
         """A tool as a caller needs it: how to call it, what it promises.
         Never its body — that is what read_tool is for."""
-        sig = self._code(entry).split("\n", 1)[0].strip()
+        lines = self._code(entry).split("\n")
+        sig = next((x for x in lines if x.startswith(f"def {name}(")), lines[0]).strip()
         sig = sig[4:-1] if sig.startswith("def ") and sig.endswith(":") else name
         doc = self._summary(self._describe(entry))
         return f"- self.{sig}\n    {doc or '(no description)'}"
@@ -645,6 +720,24 @@ class SelfBuildingAgent:
         return {"name": name, "description": doc,
                 "parameters": {"type": "object", "properties": props, "required": required}}
 
+    @staticmethod
+    def _stub(name: str, code: str):
+        """A tool's signature as a function, without running any of its file:
+        the imports, defaults and body stay behind."""
+        fn = next(n for n in ast.parse(code).body
+                  if isinstance(n, ast.FunctionDef) and n.name == name)
+        if not fn.args.args or fn.args.args[0].arg != "self":
+            raise ValueError("the first argument must be self")
+        fn.decorator_list = []
+        fn.args.defaults = [ast.Constant(None) for _ in fn.args.defaults]
+        fn.args.kw_defaults = [d and ast.Constant(None) for d in fn.args.kw_defaults]
+        doc = ast.get_docstring(fn) or ""
+        fn.body = [ast.Expr(ast.Constant(doc))]
+        ns: dict = {}
+        exec(compile(ast.fix_missing_locations(ast.Module([fn], [])), "<schema>", "exec"),
+             {"__builtins__": {}}, ns)
+        return ns[name]
+
     def _assigned(self, field: str) -> set:
         """Everything the team owns, and so everything the root stops carrying."""
         out = set()
@@ -655,17 +748,12 @@ class SelfBuildingAgent:
     def _tools_schema(self) -> list[dict]:
         schema = [self._schema_for(name, getattr(self, name)) for name in self._meta_names()]
         assigned = self._assigned("tools") if self._spawn_depth == 0 else set()
-        for name, entry in self.manifest.items():
+        self._broken_tools = set()
+        for name, entry in self._live_tools().items():
             if name in assigned:
                 continue  # a specialist owns it — out of the root's context
             try:
-                ns: dict = {}
-                exec(compile(self._code(entry), "<schema>", "exec"), {"__builtins__": {}}, ns)
-                fn = ns.get(name)
-                if not fn:
-                    self._broken_tools.add(name)
-                    continue
-                tool = self._schema_for(name, fn, skip_self=True)
+                tool = self._schema_for(name, self._stub(name, self._code(entry)), skip_self=True)
                 tool["description"] = self._summary(self._describe(entry)) or tool["description"]
                 schema.append(tool)
             except Exception:
@@ -745,6 +833,7 @@ class SelfBuildingAgent:
             messages = self.messages
         calls: list[dict] = []
         for _ in range(MAX_TOOL_ITERS):
+            self._refresh()
             reply = self._complete(self._build_system(), messages, self._tools_schema())
             if reply["stop_reason"] != "tool_use":
                 # A turn cut off at the token cap has no usable answer; name
@@ -775,17 +864,10 @@ class SelfBuildingAgent:
                     # sandbox subprocess, bound to its own shim instance.
                     if name in meta:
                         result = getattr(self, name)(**args)
-                    elif name in self.manifest:
+                    elif name in self._live_tools() and name not in self._broken_tools:
                         result = self._run_sandboxed(name, args)
                     else:
-                        # The name is real but unreachable — it exists in the
-                        # manifest and will not compile. Say so: "no such tool"
-                        # reads as "you imagined it", and the model loops.
-                        known = name in self.manifest or name in self._broken_tools
-                        hint = (" It IS in your manifest but its code will not compile — "
-                                "read_tool it, then grow_tool a corrected version under the same name."
-                                if known else "")
-                        result = f"{FAILED}no such tool: {name}.{hint}"
+                        result = f"{FAILED}no such tool: {name}.{self._why_missing(name)}"
                 except Exception as e:
                     result = f"{FAILED}{type(e).__name__}: {e}"
                 result = str(result)
@@ -799,6 +881,16 @@ class SelfBuildingAgent:
             self._trim_conversation()
             self._meter_note(messages)
         return "[no final answer — exceeded tool-use iteration budget]", calls
+
+    def _why_missing(self, name: str) -> str:
+        """The name may be real but unreachable. Say so: a bare "no such tool"
+        reads as "you imagined it", and the model loops."""
+        entry = self._live_tools().get(name)
+        if entry:
+            return (f" Its file is there but will not load: {self._tool_path(name, entry)}. "
+                    f"read_tool it, then fix the file or grow_tool it again under the same name.")
+        owner = next((s for s in self.skills if name in self._skill_tools(s)), None)
+        return f" It belongs to the skill '{owner}' — read_skill that first." if owner else ""
 
     def _meter_note(self, messages: list[dict]) -> None:
         """One meter line after every turn, the way a dashboard sits under a
@@ -959,10 +1051,14 @@ class SelfBuildingAgent:
                f"you called it in this window ==="]
         for n, entry in self.manifest.items():
             tally = f"{tool_calls[n]}x" if tool_calls.get(n) else "NEVER CALLED"
+            if n in self._broken_tools:
+                tally += ", FILE WILL NOT LOAD"
             out.append(f"- {n} [{tally}] — {self._describe(entry) or '(no description)'}")
         if not self.manifest:
             out.append("(none — you have grown nothing yet)")
-        builtin = sorted(((n, c) for n, c in tool_calls.items() if n not in self.manifest),
+        in_skills = {t: s for s in self.skills for t in self._skill_tools(s)}
+        builtin = sorted(((n, c) for n, c in tool_calls.items()
+                          if n not in self.manifest and n not in in_skills),
                           key=lambda p: -p[1])
         if builtin:
             # How you spent your turns outside your own tools. Heavy bash
@@ -974,6 +1070,8 @@ class SelfBuildingAgent:
         for n, s in self.skills.items():
             tally = f"{skill_reads[n]}x" if skill_reads.get(n) else "NEVER READ HERE"
             out.append(f"- {n} [{tally}, {s.get('uses', 0)}x lifetime] — {s.get('when', '')}")
+            for t in [t for t, owner in in_skills.items() if owner == n]:
+                out.append(f"    tool {t} [{tool_calls.get(t, 0)}x]")
         if not self.skills:
             out.append("(none — every judgment you have made, you made from scratch)")
 
@@ -1074,9 +1172,13 @@ class SelfBuildingAgent:
                       file=sys.stderr)
         tmp = path + ".tmp"
         with open(tmp, "w") as f:
-            json.dump({"manifest": self.manifest, "skills": self.skills,
-                        "prompts": self.prompts,      # identity lives in here too
-                        "overrides": self.overrides,  # rewritten methods of self
+            # Tools and skills are not here: they are files in the workspace,
+            # written the moment they change.
+            json.dump({"prompts": self.prompts,      # identity lives in here too
+                        "overrides": {n: c for n, c in self.overrides.items()
+                                      if n not in self._META_ROOT},  # rewritten methods of self
+                        "skill_uses": {n: s["uses"] for n, s in self.skills.items()
+                                       if s.get("uses")},
                         "team": self.team,
                         "since_review": self.tasks_since_maintenance,
                         "corrections_since_review": self.corrections_since_review,
@@ -1094,13 +1196,10 @@ class SelfBuildingAgent:
             data = json.load(f)
         self._state_path = path
         self._loaded_stamp = self._stamp_of(path)
-        # Lift legacy bare-code entries into {code, description}.
-        self.manifest = {}
-        for n, entry in data.get("manifest", {}).items():
-            code = self._code(entry)
-            if self._validate(code, n):
-                self.manifest[n] = {"code": code, "description": self._describe(entry)}
-        self.skills = data.get("skills", {})
+        moved = self._move_into_files(path, data)
+        self.skills = {n: {"uses": uses} for n, uses in data.get("skill_uses", {}).items()}
+        self._active_skills = set()
+        self._refresh()
         # This file is the only place the words live. setup.sh put them here on
         # install; every edit since is the agent's own. Nothing overlays a
         # default on top, because there is no default to overlay.
@@ -1110,14 +1209,16 @@ class SelfBuildingAgent:
         # moment the object comes back. An override that no longer compiles
         # is skipped, never fatal — the stock method stands until it is fixed.
         self.overrides = {}
-        for name, code in (data.get("overrides") or {}).items():
+        rewritten = {n: self._code(e) for n, e in
+                     registry.read_tools(os.path.join(self.tools_dir, "builtin")).items()}
+        for name, code in {**(data.get("overrides") or {}), **rewritten}.items():
             try:
                 ns: dict = {}
                 exec(compile(code, "<override>", "exec"), ns)
                 self._bind(name, ns[name])
                 self.overrides[name] = code
-            except (SyntaxError, ValueError, KeyError):
-                pass
+            except Exception as e:
+                print(f"[skipped the rewrite of {name}: {type(e).__name__}: {e}]", file=sys.stderr)
         if "identity" in data:          # state written before identity moved in
             self.prompts["identity"] = data["identity"]
         self.team = data.get("team", {})
@@ -1130,6 +1231,48 @@ class SelfBuildingAgent:
         self.summary = ""
         self.tasks_since_maintenance = data.get("since_review", 0)
         self.corrections_since_review = data.get("corrections_since_review", 0)
+        if moved:
+            self.save(path)
+
+    def _move_into_files(self, path: str, data: dict) -> bool:
+        """A state file from before tools and skills were files: write them out
+        once, keeping a copy of the old state. A file that is already there is
+        never overwritten. Names in `data` are updated to match."""
+        overrides = data.get("overrides") or {}
+        tools = data.get("manifest") or {}
+        skills = data.get("skills") or {}
+        rewritten = {n: c for n, c in overrides.items() if n in self._META_ROOT}
+        if not (tools or skills or rewritten):
+            return False
+        backup = f"{path}.before-files.bak"
+        if not os.path.exists(backup):
+            shutil.copy2(path, backup)
+
+        have = registry.read_tools(self.tools_dir)
+        for name, entry in tools.items():
+            if name.isidentifier() and name not in have and name not in self._META_ROOT:
+                registry.write_tool(self.tools_dir, name, {
+                    "code": self._code(entry), "description": self._describe(entry)})
+        builtin = os.path.join(self.tools_dir, "builtin")
+        have = registry.read_tools(builtin)
+        for name, code in rewritten.items():
+            if name not in have:
+                registry.write_tool(builtin, name, {"code": code})
+            del overrides[name]
+        # A skill's name becomes a folder, so spaces and the like turn into dashes.
+        renamed = {n: _re.sub(r"[^A-Za-z0-9_-]+", "-", n).strip("-_")[:64] or "skill"
+                   for n in skills}
+        existing = registry.read_skills(self.skills_dir)
+        for name, skill in skills.items():
+            if renamed[name] not in existing:
+                registry.write_skill(self.skills_dir, renamed[name],
+                                     skill.get("when", ""), skill.get("body", ""))
+        data["skill_uses"] = {renamed[n]: s.get("uses", 0) for n, s in skills.items()}
+        for spec in (data.get("team") or {}).values():
+            spec["skills"] = [renamed.get(n, n) for n in spec.get("skills", [])]
+        print(f"[tools and skills are files now: moved {len(tools)} tool(s) and {len(skills)} "
+              f"skill(s) into {self.library}; the old state is kept at {backup}]", file=sys.stderr)
+        return True
 
 
 for _name in SelfBuildingAgent._META_ROOT:
@@ -1545,6 +1688,7 @@ def _main():
         if low in ("new", "clear"):
             agent.messages = []
             agent.summary = ""
+            agent._active_skills.clear()
             agent.save(args.state)
             print("  [conversation cleared — tools, skills and memory kept]")
             continue
@@ -1559,11 +1703,15 @@ def _main():
             print(f"  ${agent.cost_usd:.4f} this session")
             continue
         if low == "tools":
+            agent._refresh()
+            agent._tools_schema()             # finds the files that will not load
             for n in sorted(agent.manifest):
                 owner = next((sn for sn, s in agent.team.items() if n in s["tools"]), None)
-                print(f"  - {n}" + (f"  [owned by {owner}]" if owner else ""))
+                print(f"  - {n}" + (f"  [owned by {owner}]" if owner else "")
+                      + ("  [file will not load]" if n in agent._broken_tools else ""))
             continue
         if low == "skills":
+            agent._refresh()
             for n, s in agent.skills.items():
                 owner = next((sn for sn, sp in agent.team.items()
                               if n in sp.get("skills", [])), None)
@@ -1573,6 +1721,7 @@ def _main():
                 print("  (no skills written yet)")
             continue
         if low.startswith("skill "):
+            agent._refresh()
             print(agent.read_skill(task.split(None, 1)[1].strip()))
             continue
         if low == "team":
@@ -1582,6 +1731,7 @@ def _main():
                 print("  (no specialists yet)")
             continue
         if low == "identity":
+            agent._refresh()
             print(agent._build_system())
             continue
         if low == "raw":

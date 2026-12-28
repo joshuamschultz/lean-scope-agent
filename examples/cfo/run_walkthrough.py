@@ -8,7 +8,8 @@ Every step is a real task, correction, or review sent to a fresh agent built
 from defaults.json. Nothing here is scripted on the model side: the agent
 decides what to build. After each step the runner saves:
 
-    results/snapshots/NN-<step>.json   the whole agent, as it was after that step
+    results/snapshots/NN-<step>.json   the whole agent, as it was after that step:
+                                       its state, plus its tool and skill files
     results/steps.json                 calls, cost, time, and what changed
     results/transcript.md              every task and every answer, verbatim
     results/log.txt                    every tool call the agent made
@@ -132,6 +133,12 @@ def changes(before: dict, after: dict, prompts_before: dict, prompts_after: dict
     return out
 
 
+def snapshot(a, name: str) -> None:
+    """The state file and the tool and skill files, as one JSON to diff."""
+    whole = {"manifest": a.manifest, "skills": a.skills, **json.loads(STATE.read_text())}
+    (RESULTS / "snapshots" / f"{name}.json").write_text(json.dumps(whole, indent=2))
+
+
 def logger(path: pathlib.Path):
     f = open(path, "a")
 
@@ -171,11 +178,12 @@ def main() -> None:
         for f in WORKSPACE.iterdir():
             if f.name != ".bash_profile":
                 shutil.rmtree(f) if f.is_dir() else f.unlink()
-        shutil.copy(STATE, RESULTS / "snapshots" / "00-seed.json")
     records = json.loads(steps_path.read_text()) if steps_path.exists() else []
 
     a = agent_mod.SelfBuildingAgent(workspace=str(WORKSPACE), provider="anthropic", model=args.model)
     a.load(str(STATE))
+    if args.start == 1:
+        snapshot(a, "00-seed")
     a.on_event = logger(RESULTS / "log.txt")
 
     for n in range(args.start, args.stop + 1):
@@ -192,6 +200,7 @@ def main() -> None:
             # A new conversation, as if you came back the next morning. Only what
             # the agent saved to itself carries over.
             a.messages, a.summary = [], ""
+            a._active_skills.clear()
             out = a.run(text)
         elif kind == "task":
             out = a.run(text)
@@ -200,7 +209,8 @@ def main() -> None:
         else:
             out = a.review()
         a.save(str(STATE))
-        shutil.copy(STATE, RESULTS / "snapshots" / f"{n:02d}-{name}.json")
+        a._refresh()
+        snapshot(a, f"{n:02d}-{name}")
         inv1 = inventory(a)
         rec = {"n": n, "name": name, "kind": kind, "books_through": cutoff, "prompt": text,
                "answer": out["output"], "tool_calls": [c["tool"] for c in out["calls"]],
