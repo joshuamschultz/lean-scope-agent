@@ -123,7 +123,9 @@ def test_one_broken_file_does_not_stop_the_others(tmp_path: Path) -> None:
     calls = agent.run("go")["calls"]
 
     assert calls[0]["result"] == "8"
-    assert calls[1]["result"].startswith(FAILED) and "bad.py" in calls[1]["result"]
+    assert not calls[1]["ok"]
+    told = agent.client.seen[1]["messages"][-1]["content"][1]["content"]   # in full, not the log's cut
+    assert told.startswith(FAILED) and "tools/bad.py" in told
     assert "bad" not in agent.client.seen[0]["tools"]
 
 
