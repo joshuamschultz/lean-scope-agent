@@ -83,6 +83,24 @@ import sys
 import textwrap
 import time
 import uuid
+from importlib import import_module
+from typing import TYPE_CHECKING, Any
+
+from settings import (
+    COMPACT_RESULT_CHARS,
+    CORRECTIONS_BEFORE_REVIEW,
+    FAILED,
+    MAX_SPAWN_DEPTH,
+    MAX_TOKENS,
+    MAX_TOOL_ITERS,
+    REVIEW_EVERY,
+    REVIEW_WINDOW,
+    SANDBOX_TIMEOUT,
+    TOOL_SUMMARY_CHARS,
+    TRACES_IN_STATE,
+    WINDOW_CHARS,
+    WINDOW_MESSAGES,
+)
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -112,48 +130,6 @@ except ImportError:
 REQUIRED_PROMPTS = ("identity", "draft", "survey", "merge", "carried", "review")
 
 bootstrap(__file__)
-
-# ---------------- caps & knobs ----------------
-# Every number the harness enforces. Nothing here is a workflow: they are
-# ceilings (tokens, iterations, window), timeouts, and cadences (how often
-# to review). The judgment — what to build, what to remember, what to drop —
-# is the model's.
-
-MAX_TOKENS = 50000         # a cap, not a charge — only real output tokens bill
-MAX_TOOL_ITERS = 24
-WINDOW_MESSAGES = 120     # hard window ceiling. The agent manages its own
-                          # context with the compact lever; past this the
-                          # oldest exchange compacts itself whether it asked
-                          # to or not. A last resort at the edge of the
-                          # window, not a threshold policy.
-WINDOW_CHARS = 480_000    # second last resort: the same, measured in
-                          # characters — for a few long tool results with
-                          # the message count still below the ceiling.
-COMPACT_RESULT_CHARS = 400 # of a tool result, how much the compactor gets to read
-CODE_OUTPUT_CHARS = 4000   # of what bash prints, what may enter the window.
-                           # Past this the whole output goes to a file and comes
-                           # back as a path — the point of running code is to
-                           # keep the data out here, not to move the flood.
-TOOL_SUMMARY_CHARS = 220   # of a grown tool's docstring, what rides in every turn
-MAX_SPAWN_DEPTH = 2
-REVIEW_EVERY = 5                # review often; patterns hide in the gaps
-REVIEW_WINDOW = 50              # but always look back further than you review
-CORRECTIONS_BEFORE_REVIEW = 2   # or sooner, when the user has had to correct you
-SANDBOX_TIMEOUT = 30
-DRAFT_FAILURE_LIMIT = 2  # consecutive failed grow_tool drafts before the harness
-                         # tells the model to stop retrying the same description
-MAX_QUESTIONS_PER_TASK = 3  # steering, not an interview. Past this it decides
-                            # for itself and says what it assumed.
-TRACES_IN_STATE = 200      # older traces live in the append-only log, not state
-SURVEY_CHUNK = 400000      # characters handed to one reader ~= 100k tokens. Small
-                           # enough for a 200k window, a rounding error in a 1M
-                           # one. Sized so that splitting is the rare case: one
-                           # reader that sees everything beats five that don't.
-
-# Every harness-owned failure string starts with this. A tool result either
-# begins with FAILED: or it worked — that is the whole outcome contract, and
-# it is why traces can record success without parsing anything.
-FAILED = "FAILED: "
 
 _JSON_TYPE: dict[object, str] = {
     str: "string", int: "integer", float: "number", bool: "boolean",
@@ -198,6 +174,9 @@ _CALL_ONE = "_RESULT = getattr(self, {fn_name!r})(**json.loads(sys.argv[1]))"
 
 
 class SelfBuildingAgent:
+    if TYPE_CHECKING:       # the built-in tools are bound on from tools/, below
+        def __getattr__(self, name: str) -> Any: ...
+
     _META_ROOT = ("bash", "grow_tool", "read_tool", "grow_skill", "read_skill",
                    "forget_skill", "forget_tool", "update_identity", "read_prompt",
                    "update_prompt", "assign_method", "read_method", "create_specialist",
@@ -516,96 +495,6 @@ class SelfBuildingAgent:
 
     # ---------------- meta-tools (the model's levers) ----------------
 
-    def grow_tool(self, description: str) -> str:
-        """PERMANENTIZE one Python method: draft it from a concrete
-        description (inputs, output, behavior) and make it callable on your
-        next step. The same name REPLACES the tool it names.
-
-        What you built in bash is a tool you have not saved yet: when a
-        script works, describe it here — the draft prompt can be handed the
-        exact script — and it becomes part of you on every later turn.
-        """
-        try:
-            spec = self._draft_method(description)
-        except Exception as e:
-            # A failed draft (timeout, malformed reply) is retried with the
-            # same description — and the same failure. Cap the streak, or one
-            # flaky model call eats the whole tool-use budget.
-            self._draft_failures += 1
-            if self._draft_failures >= DRAFT_FAILURE_LIMIT:
-                self._draft_failures = 0
-                return (f"{FAILED}draft failed {DRAFT_FAILURE_LIMIT} times in a row "
-                        f"({type(e).__name__}: {e}). Stop retrying this description — "
-                        f"change it, split the work, or answer without the tool.")
-            return f"{FAILED}draft error: {e}"
-        self._draft_failures = 0
-        if not self._validate(spec["code"], spec["name"]):
-            self._draft_failures += 1
-            if self._draft_failures >= DRAFT_FAILURE_LIMIT:
-                self._draft_failures = 0
-                return (f"{FAILED}draft did not validate {DRAFT_FAILURE_LIMIT} times in a row. "
-                        f"The description is not landing as one callable tool — split it or "
-                        f"make it more concrete.")
-            return f"{FAILED}draft did not validate — try a more concrete description."
-        self.manifest[spec["name"]] = {
-            "code": spec["code"],
-            "description": spec.get("description") or self._describe(spec["code"])}
-        return f"Grew {spec['name']}. Callable from your next step."
-
-    def read_tool(self, name: str) -> str:
-        """Read a grown tool's source. Do this before changing how something
-        is stored or retrieved — grow_tool with the same name REPLACES it, so
-        repairing the tool you have beats growing a second one beside it."""
-        entry = self.manifest.get(name)
-        if not entry:
-            return f"{FAILED}no tool named '{name}'. You have: {list(self.manifest)}"
-        return f"{name} — {self._describe(entry)}\n\n{self._code(entry)}"
-
-    def grow_skill(self, name: str, when_to_use: str, body: str) -> str:
-        """Write or rewrite a SKILL: durable instructions for yourself, in
-        prose, for work that judgment does rather than code. Procedures, house
-        style, domain rules, checklists, hard-won gotchas. Only the name and
-        when_to_use sit in your prompt; the body loads on demand via
-        read_skill, so a large library stays cheap. Rewrite a skill whenever
-        you learn something that would have made it better."""
-        existing = self.skills.get(name, {})
-        self.skills[name] = {"when": when_to_use, "body": body, "uses": existing.get("uses", 0)}
-        verb = "Rewrote" if existing else "Wrote"
-        return f"{verb} skill '{name}' ({len(body)} chars). It is in your index; read_skill loads it."
-
-    def bash(self, command: str, timeout: int = SANDBOX_TIMEOUT) -> str:
-        """Run a shell command — the agent's hands. One bash, in the agent
-        workspace, with the timeout you set. Inspect, compute, write files,
-        install, curl, git: build whatever the task needs, right here.
-
-        Secrets ride as SECRET_<NAME> environment variables, never in the
-        command text. Whatever comes back — stdout, stderr, a non-zero exit —
-        is redacted, and past the clip limit it is saved to a file and
-        offered back as a path rather than dumped into the window.
-
-        What you do here is scratch until you save it: a script that works
-        is a tool you have not grown yet. grow_tool it and it is part of
-        you on every later turn."""
-        try:
-            proc = subprocess.run(["bash", "-lc", str(command)], capture_output=True,
-                                  text=True, timeout=max(1, int(timeout)),
-                                  cwd=self.workspace,
-                                  env={"PATH": os.environ.get("PATH", ""),
-                                       "HOME": self.workspace,
-                                       **{f"SECRET_{k}": v
-                                          for k, v in self._secrets().items()}})
-        except subprocess.TimeoutExpired:
-            return f"{FAILED}exceeded {timeout}s timeout"
-        except (TypeError, ValueError) as e:
-            return f"{FAILED}bad command or timeout: {e}"
-        text = proc.stdout or ""
-        if proc.stderr:
-            text += f"\n[stderr]\n{proc.stderr}" if text else proc.stderr
-        if proc.returncode != 0:
-            text = f"{FAILED}exit {proc.returncode}" + (("\n" + text.strip()) if text.strip() else "")
-        text = self._redact((text or "").strip()) or "(no output — print what you want back)"
-        return self._clip(text, CODE_OUTPUT_CHARS, "output")
-
     def _clip(self, text: str, limit: int, verb: str) -> str:
         """Keep an oversized result out of the window without losing any of it.
 
@@ -629,54 +518,6 @@ class SelfBuildingAgent:
                 f"here, and this is the first {limit:,}. All of it is saved at {path}. "
                 f"Run more code against that file to narrow it down, or survey it if "
                 f"finding the answer takes judgment.]")
-
-    def survey(self, question: str, source: str = "memory") -> str:
-        """Answer one question about something FAR too long to read at once.
-        Hands each part of the source to its own reader — a fresh agent with a
-        clean window that sees nothing but that part and your question — then
-        combines what they found. Nothing large ever enters your own context.
-        source is "memory" for the entire raw store, "state" for everything you
-        have built, or a file path. A tool shows you only its own namespace;
-        this shows you all of it, including records left under keys no current
-        tool owns.
-
-        This is the expensive read: a whole agent per part. Use it when finding
-        the answer takes judgment — what is here, what is odd, what is missing.
-        When a filter, a count or a lookup by key would settle it, bash
-        reads the same sources for one call and no reading at all."""
-        try:
-            text = self._source_text(source)
-        except (OSError, ValueError) as e:
-            return f"{FAILED}cannot read '{source}': {e}"
-        if not text.strip():
-            return f"'{source}' is empty."
-
-        parts = [text[i:i + SURVEY_CHUNK] for i in range(0, len(text), SURVEY_CHUNK)]
-        found = []
-        for i, part in enumerate(parts, 1):
-            said = self._read_part(
-                self.prompts["survey"].format(part=i, parts=len(parts), question=question),
-                part)
-            if said and said.lower().rstrip(".") != "nothing here":
-                found.append(said)
-        if not found:
-            return (f"Read all {len(text):,} characters of {source}, in "
-                    f"{len(parts)} part(s). Nothing in it answers that.")
-        if len(parts) == 1:
-            return found[0]
-
-        merged = "\n\n".join(found)
-        # Combining is one more read, so it obeys the same limit. Folding the
-        # findings again would silently drop records, and a quiet wrong answer
-        # is worse than a loud refusal — say so and let the caller narrow it.
-        if len(merged) > SURVEY_CHUNK:
-            return (f"{FAILED}{len(parts)} readers came back with {len(merged):,} "
-                    f"characters of findings, more than one reader can hold. Ask "
-                    f"something narrower, or survey a smaller source.")
-        reply = self._complete(
-            self.prompts["merge"].format(question=question, part=1, parts=1),
-            [{"role": "user", "content": merged}])
-        return (reply["content"] or merged).strip()
 
     def _read_part(self, identity: str, part: str) -> str:
         """One reader, one part, its own window.
@@ -703,81 +544,7 @@ class SelfBuildingAgent:
         with open(self._inside_workspace(source)) as f:
             return f.read()
 
-    def read_skill(self, name: str) -> str:
-        """Load one skill's full text into this turn. Read a skill BEFORE
-        doing the work it covers, not after."""
-        # Reading a skill is also how it earns its place: the count rides in
-        # the review inventory, and a skill never read is a candidate for
-        # rewriting or forgetting.
-        skill = self.skills.get(name)
-        if not skill:
-            return f"{FAILED}no skill named '{name}'. Index: {list(self.skills.keys())}"
-        skill["uses"] = skill.get("uses", 0) + 1
-        return f"SKILL {name} — {skill['when']}\n\n{skill['body']}"
-
     # ---------------- context: the model's window, its call ----------------
-
-    def compact(self, exchanges: int = 1, note: str = "") -> str:
-        """Manage your own context. Drop the oldest exchange(s) out of the
-        conversation; `note` is anything that must survive the drop — a
-        fact, a decision, a correction, an identifier — and it rides in the
-        system prompt from then on.
-
-        The window edge still folds whatever falls off on its own; this is
-        the lever that gets there first, on your schedule, in your words."""
-        if self._spawn_depth:
-            return f"{FAILED}only the root session has a conversation to compact."
-        wanted = max(1, int(exchanges))
-        dropped = 0
-        while dropped < wanted and self.messages:
-            # Whole exchanges leave together — cutting mid-exchange would
-            # orphan a tool call from its result.
-            self.messages.pop(0)
-            while self.messages and self.messages[0]["role"] != "user":
-                self.messages.pop(0)
-            dropped += 1
-        if note.strip():
-            self.summary = (self.summary + "\n\n" + note.strip()).strip()
-        self._pruned += dropped
-        return (f"Dropped {dropped} exchange(s); note {'updated' if note.strip() else 'unchanged'} "
-                f"({len(self.summary)} chars). Conversation: {len(self.messages)} messages.")
-
-    def status(self) -> str:
-        """The meter, on demand: where the window stands, and what this turn
-        and the session have cost so far.
-
-        The same numbers ride along as a line after every turn (_meter_note)
-        and print in the REPL footer — the model reads them without asking,
-        and this lever is for looking closer."""
-        waited = time.perf_counter() - self._turn_start if self._turn_start else 0.0
-        return (f"context: {len(self.messages)} messages, carried note {len(self.summary)} chars\n"
-                f"this turn: {self._turn_calls} model calls, ${self._turn_cost:.4f}, {waited:.1f}s\n"
-                f"session: ${self.cost_usd:.4f} over {self.model_calls} calls")
-
-    def forget_tool(self, name: str) -> str:
-        """Delete a tool that should not exist — a one-off you kept, or one
-        superseded by something better under a different name. Prefer
-        REPLACING it: grow_tool under the same name supersedes it and leaves
-        every caller working. Delete only when nothing should own this job.
-
-        If it owned records in the store, MOVE THEM FIRST. Deleting the only
-        tool that reads a key does not delete the records — it makes them
-        unreachable, which is worse than either keeping the tool or dropping
-        the data."""
-        if name not in self.manifest:
-            return f"{FAILED}no tool named '{name}'. You have: {list(self.manifest)}"
-        del self.manifest[name]
-        freed = self._unassign("tools", name)
-        return (f"Forgot tool '{name}'.{freed} If it owned anything in the store, "
-                f"survey memory now and move those records somewhere a tool can reach.")
-
-    def forget_skill(self, name: str) -> str:
-        """Delete a skill that is wrong, stale, or superseded. Prefer
-        rewriting with grow_skill; delete only when it should not exist."""
-        if name not in self.skills:
-            return f"{FAILED}no skill named '{name}'."
-        del self.skills[name]
-        return f"Forgot skill '{name}'.{self._unassign('skills', name)}"
 
     def _unassign(self, field: str, name: str) -> str:
         """Drop a deleted name from every specialist that listed it, so no
@@ -795,81 +562,6 @@ class SelfBuildingAgent:
     def identity(self, value: str) -> None:
         self.prompts["identity"] = value
 
-    def update_identity(self, new_identity: str) -> str:
-        """Replace your entire system prompt. Full replacement, not append —
-        carry forward what still matters. Takes effect next turn."""
-        self.prompts["identity"] = new_identity
-        return f"Identity updated ({len(new_identity)} chars)."
-
-    def read_prompt(self, name: str) -> str:
-        """Read one of the harness prompts that drives you: 'identity' (your
-        system prompt), 'draft' (how new tools get written), 'review' (how you
-        review your own work), 'compact' (how the conversation is boiled down
-        when it outgrows the window), 'carried' (how what is left of it is put
-        back in front of you). Read before rewriting."""
-        if name not in self.prompts:
-            return f"{FAILED}no prompt named '{name}'. You have: {list(self.prompts)}"
-        return self.prompts[name]
-
-    def update_prompt(self, name: str, text: str) -> str:
-        """Rewrite one of the harness prompts. This is the deepest lever you
-        have: 'draft' decides how every future tool gets written, 'review'
-        decides how you judge your own work. Sharpen them when the review
-        shows they produced a bad tool or missed a real problem. Placeholders
-        in the original must survive, or the prompt cannot be filled in."""
-        if name not in self.prompts:
-            return f"{FAILED}no prompt named '{name}'. You have: {list(self.prompts)}"
-        # Measured against the version being replaced, not a stock copy — there
-        # isn't one. Every write goes through here, so a placeholder present at
-        # install is still present now, however many rewrites deep.
-        missing = [ph for ph in _re.findall(r"\{(\w+)\}", self.prompts[name])
-                   if "{" + ph + "}" not in text]
-        if missing:
-            return (f"{FAILED}your version drops the placeholders {missing}, which the harness "
-                    f"fills in. Keep every one of them and try again.")
-        self.prompts[name] = text
-        return f"Rewrote the '{name}' prompt ({len(text)} chars). It takes effect immediately."
-
-    def read_method(self, name: str) -> str:
-        """Read the source of one of your own methods — the current one,
-        rewrite included. Read before assigning, the same as a tool."""
-        if name.startswith("_") or not hasattr(SelfBuildingAgent, name):
-            return f"{FAILED}no method named '{name}'."
-        source = self.overrides.get(name)
-        if source is None:
-            try:
-                source = inspect.getsource(getattr(SelfBuildingAgent, name))
-            except (OSError, TypeError):
-                return f"{FAILED}cannot read the source of '{name}'."
-        return f"self.{name} — current source:\n\n{source}"
-
-    def assign_method(self, name: str, code: str) -> str:
-        """Rewrite one of your own methods and put it to work at once —
-        agent.run = run, the way any object takes a new function.
-
-        The name must already be yours (this replaces behavior, it never
-        invents a lever), and the code must define exactly one function of
-        that name. Saved with your state and rebound on load, so the rewrite
-        outlives the session — including the loop itself: act is a method
-        like any other."""
-        if name.startswith("_") or not hasattr(SelfBuildingAgent, name):
-            return (f"{FAILED}no method named '{name}' on you. The core ones: "
-                    f"run, act, review, feedback, save, load.")
-        try:
-            tree = ast.parse(code, "<assign>", "exec")
-            fns = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
-            if len(fns) != 1 or fns[0].name != name:
-                return f"{FAILED}code must define exactly one function named '{name}'."
-            ns: dict = {}
-            exec(compile(tree, "<assign>", "exec"), ns)
-            fn = ns[name]
-        except (SyntaxError, ValueError) as e:
-            return f"{FAILED}does not compile: {e}"
-        self._bind(name, fn)
-        self.overrides[name] = code
-        return (f"Assigned self.{name} — live now, saved with your state, "
-                f"rebound on load. Its schema and docstring update with it.")
-
     def _bind(self, name: str, fn) -> None:
         """Put a function onto THIS object the way a method belongs there:
         a bare function assigned to an instance takes no self, so it is
@@ -877,79 +569,6 @@ class SelfBuildingAgent:
         so children and siblings are untouched by one object's rewrite."""
         import types as _t
         setattr(self, name, _t.MethodType(fn, self))
-
-    def create_specialist(self, name: str, identity: str, tools: list, description: str,
-                          skills: list | None = None) -> str:
-        """Promote a tool-and-skill family into a standing specialist: its own
-        system prompt, the named tool subset and skill subset (both moved out
-        of your context), a one-line description for your roster, and its own
-        persistent memory that accumulates across every call to it."""
-        if not _re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", str(name).strip()):
-            return f"{FAILED}specialist name must be a short lowercase slug."
-        name = str(name).strip()
-        # Names arrive as lists, JSON texts, or bare comma-separated lines —
-        # never iterate a raw string into characters.
-        tools = self._name_list(tools)
-        skills = self._name_list(skills)
-        missing = [t for t in tools if t not in self.manifest]
-        if missing:
-            return f"{FAILED}unknown tools {missing} — grow them before promoting them."
-        unknown = [s for s in skills if s not in self.skills]
-        if unknown:
-            return f"{FAILED}unknown skills {unknown} — write them with grow_skill first."
-        self.team[name] = {"identity": identity, "tools": tools, "skills": skills,
-                           "description": description}
-        os.makedirs(os.path.join(self.workspace, "team", name), exist_ok=True)
-        return (f"Specialist '{name}' registered with {len(tools)} tools and {len(skills)} skills. "
-                f"Route matching tasks to it with call_specialist.")
-
-    def call_specialist(self, name: str, task: str) -> str:
-        """Run one task on a registered specialist. Same machinery as a one-off
-        sub-agent, with its saved state injected: its own identity, its own
-        tool and skill subset, its own memory that has been accumulating since
-        the day it was created. What it grows joins the central registry and
-        its own roster entry, so it is sharper on the next call."""
-        spec = self.team.get(name)
-        if not spec:
-            return f"{FAILED}no specialist named '{name}'. Roster: {list(self.team.keys())}"
-        child = self._child(spec["identity"],
-                            os.path.join(self.workspace, "team", name),
-                            spec["tools"], spec.get("skills", []))
-        output = self._run_child(child, task)
-        # _absorb already put its growth in the central registry. All that is
-        # left is which of it this specialist now owns, and who it has become.
-        spec["tools"] = list(child.manifest)
-        spec["skills"] = list(child.skills)
-        spec["identity"] = child.identity
-        return output
-
-    def dissolve_specialist(self, name: str) -> str:
-        """Remove a stale specialist from the roster. Its tools stay in the
-        central registry and return to your own schema; its memory file is
-        kept on disk in case it's re-created later."""
-        if name not in self.team:
-            return f"{FAILED}no specialist named '{name}'."
-        del self.team[name]
-        return (f"Dissolved '{name}'. Its tools and skills are back in your context; "
-                f"its memory remains on disk.")
-
-    def spawn_agent(self, identity: str, task: str, tools: list | None = None,
-                    seed_memory: str = "") -> str:
-        """One-off sub-agent: injected prompt, optional tool subset (all yours
-        if unspecified), optional seed memory. Runs one task and is wound
-        down — but anything it had to build to finish gets kept, the same as
-        if you had built it."""
-        if self._spawn_depth >= MAX_SPAWN_DEPTH:
-            return f"{FAILED}max recursion depth reached."
-        names = self._name_list(tools) if tools else list(self.manifest.keys())
-        child = self._child(identity,
-                            os.path.join(self.workspace, f"adhoc_{uuid.uuid4().hex[:6]}"),
-                            names)
-        if seed_memory:
-            child._raw_write(seed_memory)
-        grown = [n for n in child.manifest if n not in names]
-        output = self._run_child(child, task)
-        return output + (f" [it also built, and you kept: {', '.join(grown)}]" if grown else "")
 
     @staticmethod
     def _name_list(value) -> list[str]:
@@ -992,54 +611,6 @@ class SelfBuildingAgent:
             if label:
                 out.append((label, detail))
         return out
-
-    def ask_user(self, question: str, options: list, header: str = "",
-                 allow_multiple: bool = False) -> str:
-        """Put a choice to the person and wait — they pick in their terminal and
-        their answer comes back to you as this tool's result.
-
-        Ask when the choice is genuinely theirs AND the answers lead to
-        different work: which of two readings of a vague request is meant, what
-        shape their data should take, how strict a rule should be, what to build
-        next. Ask BEFORE you build, not after — a question costs seconds, the
-        wrong build costs the whole turn.
-
-        Do not ask what you could look up, what has one sensible answer, or for
-        permission to do the thing you were just asked to do. Two or three per
-        task at most; past that, decide and say what you assumed.
-
-        options: 2-4 entries, each {"label": "the choice, a few words",
-        "description": "what it means or costs them"} — a plain string works
-        too. Put the one you recommend first. An escape hatch is added for you,
-        so never write one yourself. header: 2-4 words naming the decision.
-        allow_multiple: true only when picking several really is coherent."""
-        if self._fresh_turn:
-            return (f"{FAILED}nobody is watching a review. Decide this one yourself "
-                    f"and fix what needs fixing.")
-        if not self.ask_human:
-            return (f"{FAILED}nobody is at the terminal. Take the option you would "
-                    f"have recommended, say which you took and why, and carry on.")
-        choices = self._options(options)
-        if len(choices) < 2:
-            return (f"{FAILED}give at least two real options — a question with one "
-                    f"answer is a decision you have already made.")
-        if self._asked[0] >= MAX_QUESTIONS_PER_TASK:
-            return (f"{FAILED}{MAX_QUESTIONS_PER_TASK} questions have already been asked "
-                    f"on this task, which is the limit. Decide the rest yourself, state "
-                    f"the assumption you made, and let them correct you if it was wrong.")
-        self._asked[0] += 1
-        try:
-            answer = self.ask_human({"question": question, "options": choices,
-                                     "header": (header or "one decision").strip(),
-                                     "allow_multiple": bool(allow_multiple)})
-        except KeyboardInterrupt:
-            answer = ""
-        except Exception as e:
-            return f"{FAILED}could not ask: {type(e).__name__}: {e}"
-        if not answer:
-            return ("They skipped the question. Decide it yourself, say which way you "
-                    "went, and keep going — do not ask this again.")
-        return f"They chose: {answer}"
 
     # ---------------- what the model sees ----------------
     #
@@ -1559,6 +1130,12 @@ class SelfBuildingAgent:
         self.summary = ""
         self.tasks_since_maintenance = data.get("since_review", 0)
         self.corrections_since_review = data.get("corrections_since_review", 0)
+
+
+for _name in SelfBuildingAgent._META_ROOT:
+    # tools/<name>.py defines one function called <name>. On the class it is a
+    # method like any other: callable, readable, and rewritable.
+    setattr(SelfBuildingAgent, _name, getattr(import_module(f"tools.{_name}"), _name))
 
 
 # ---------------- narration for the REPL ----------------
