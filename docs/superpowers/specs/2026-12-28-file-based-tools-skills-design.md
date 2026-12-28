@@ -41,9 +41,9 @@
 3. Export files from JSON: two copies that drift.
 
 ## Tasks
-- [ ] 1. Move built-ins to `tools/`, caps to `settings.py`. No behaviour change.
-- [ ] 2. `registry.py` with tests.
-- [ ] 3. Wire the agent: refresh, growth, skill tools, sandbox, save, load, migration.
-- [ ] 4. Specialist, feedback, and review tests.
-- [ ] 5. Defaults, setup, CFO runner, README, diagrams.
-- [ ] 6. Migrate the live agent and verify it.
+- [x] 1. Move built-ins to `tools/`, caps to `settings.py`. No behaviour change.
+- [x] 2. `registry.py` with tests.
+- [x] 3. Wire the agent: refresh, growth, skill tools, sandbox, save, load, migration.
+- [x] 4. Specialist, feedback, and review tests.
+- [x] 5. Defaults, setup, CFO runner, README, diagrams.
+- [x] 6. Migrate the live agent and verify it.
