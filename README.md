@@ -10,8 +10,9 @@ A proof of concept for two ideas:
 2. That object can change what it is by building and rewriting its own capabilities.
 
 The implementation deliberately avoids an agent framework. `SelfBuildingAgent` owns its
-tools, skills, prompts, memory, specialists, conversation, and maintenance loop. Its current
-definition is one JSON snapshot that it can edit while it works.
+tools, skills, prompts, memory, specialists, conversation, and maintenance loop. Its tools are
+Python files, its skills are folders, and the rest of its definition is one JSON file. It can
+edit all of them while it works.
 
 **See it work:** [examples/cfo](examples/cfo/) is a recorded run. A fresh agent learns a
 fictional manufacturer's books, takes three corrections, writes its own tools, and gets a
@@ -50,8 +51,8 @@ Local providers supported by `arcllm`, such as Ollama, need no API key.
 --allow-spawn       let the agent start one-off sub-agents (max depth 2)
 --no-questions      never stop to ask you; the agent decides by itself
 --quiet             hide the live activity lines
---state PATH        agent definition (default: agent_state.json next to agent.py)
---workspace PATH    runtime data (default: agent_workspace/ next to agent.py)
+--state PATH        prompts, team, history (default: agent_state.json next to agent.py)
+--workspace PATH    tools, skills, memory (default: agent_workspace/ next to agent.py)
 ```
 
 State and workspace are found next to `agent.py`, so you can run it from any folder.
@@ -60,16 +61,18 @@ Only one session can hold a state file at a time; a second one exits instead of 
 ## The object
 
 The core is `SelfBuildingAgent` in `agent.py`. The model-facing side stays small: one shell,
-a short descriptive identity, and a meter. Everything else is a lever the model may pull:
+a short descriptive identity, and a meter. Everything else is a lever the model may pull. Each
+lever is one file in `tools/`:
 
 - `bash` is the one execution tool: the model builds whatever the task needs — scripts, files,
   installs, calls — in the workspace, with a timeout it sets.
-- `grow_tool` saves what works: drafted, validated, and bound to the object as a method.
+- `grow_tool` saves what works: drafted, validated, and written to its own Python file.
   Same name replaces, so repairing beats forking.
 - `assign_method` rewrites one of the object's own methods — the loop, the review, even the
   drafting behavior — live, saved with its state, and rebound on load. `agent.run = run`,
   the way any Python object takes a new function.
-- `grow_skill` stores reusable judgment as prose; `read_skill` loads it on demand.
+- `grow_skill` writes reusable judgment to a skill folder; `read_skill` loads it on demand,
+  along with any tools in that folder.
 - `forget_tool` and `forget_skill` remove what no longer earns its place.
 - `read_tool`, `read_prompt`, and `read_method` show the current source before a rewrite.
 - `update_prompt` and `update_identity` rewrite how the object thinks and acts.
@@ -86,28 +89,27 @@ The model chooses when to use those levers. The Python harness validates, execut
 and exposes the result on the next model step.
 
 <p align="center">
-  <img src="docs/images/object.png" alt="One turn: task, act(), model, lever, answer. Beside it: agent_state.json, the levers that write it, and the maintenance review." width="100%">
+  <img src="docs/images/object.png" alt="One turn: task, act(), model, lever, answer. Beside it: the agent's files, the levers that write it, and the maintenance review." width="100%">
 </p>
 
 *Solid blue is one turn: your task goes in, the model picks a lever, the lever runs, and the
 answer comes back. Orange is the set of levers that change the agent itself. Teal is
-`agent_state.json`, the one file that is the agent; every turn is rebuilt from it. Purple is
-the maintenance review, which runs off the request path. A dashed box happens only sometimes.*
+the agent on disk: tool files, skill folders, and `agent_state.json`. Every turn is rebuilt from
+them. Purple is the maintenance review, which runs off the request path. A dashed box happens only sometimes.*
 
-## One current state
+## Where the agent is stored
 
 <p align="center">
   <img src="docs/images/components.png" alt="Five parts the agent can edit: tools, skills, prompts, methods, specialists" width="520">
 </p>
 
-`agent_state.json` is the current agent. It contains:
+Tools and skills are files in the workspace. Everything else is in `agent_state.json`:
 
 ```json
 {
-  "manifest": {},
-  "skills": {},
   "prompts": {},
   "overrides": {},
+  "skill_uses": {},
   "team": {},
   "since_review": 0,
   "corrections_since_review": 0,
@@ -116,29 +118,37 @@ the maintenance review, which runs off the request path. A dashed box happens on
 ```
 
 `overrides` holds rewritten methods of the object itself; `prompts` holds every prompt,
-including its identity. The snapshot is the whole agent.
+including its identity; `team` holds each specialist's identity, tools, and skills;
+`skill_uses` counts how often each skill was read; `traces` is recent history.
 
-There are no component versions or embedded historical revisions. Saving writes one atomic
-snapshot, so an interrupted write cannot leave a half-written agent.
+There are no component versions or embedded historical revisions. Every file is written
+atomically, so an interrupted write cannot leave half a tool or half a state.
+
+A state file from an older version still has its tools and skills inside. The first load moves
+them into files and keeps the old state beside it as `agent_state.json.before-files.bak`.
 
 `defaults.json` is only the factory seed. On first setup it is copied to
 `agent_state.json`. It is never merged over an existing agent, so pulling new source does not
 replace prompts or capabilities the agent has already changed.
 
-To start a genuinely new agent, move the current state and run setup again:
+To start a genuinely new agent, move the current state and its workspace, then run setup again:
 
 ```bash
-mv agent_state.json my-old-agent.json
+mkdir my-old-agent
+mv agent_state.json agent_workspace my-old-agent/
 ./setup.sh
 ```
 
 ## Workspace
 
-Runtime data is kept separate from the definition of the object:
+What the agent has learned stays out of git:
 
 ```text
-agent_state.json            current agent definition
+agent_state.json            prompts, team, method rewrites, recent history
 agent_workspace/
+├── tools/                  grown tools, one Python file each
+│   └── builtin/            the agent's rewrites of built-in tools
+├── skills/                 one folder per skill
 ├── memory.data             shared user/domain memory
 ├── traces.jsonl            append-only task observations
 ├── .secrets.json           local named secrets, mode 0600
@@ -151,19 +161,30 @@ restricted to that directory.
 
 ## Tools and skills
 
-A tool is one Python function stored in the manifest:
+Both kinds are read again before every model step. You can add or edit a file by hand, or the
+agent can do it with bash, and the change is live on the next step without a restart.
 
-```json
-{
-  "percent_change": {
-    "description": "Compute percentage change between two values.",
-    "code": "def percent_change(self, old: float, new: float) -> float: ..."
-  }
-}
+**A tool** is a Python file that defines a function with the same name as the file:
+
+```python
+"""Compute percentage change between two values."""
+
+def percent_change(self, old: float, new: float) -> float:
+    return (new - old) / old * 100
 ```
 
-Before registration, the harness parses the source and verifies that it contains exactly one
-correctly named top-level function whose first argument is `self`. A replacement uses the same
+The first docstring is the description the model sees. Imports, constants, and helper functions
+in the file work as usual. The first argument must be `self`, which gives the tool the shared
+memory (`self._raw_read()`), secrets (`self._secret("NAME")`), and every other grown tool. If a
+file will not load, the other tools keep working. Calling the broken one says which file to fix,
+and the `tools` command marks it.
+
+Built-in tools have the same shape and live in `tools/` at the top of this repo. A grown tool
+cannot take a built-in's name. The agent changes a built-in with `assign_method`, which saves its
+version in `agent_workspace/tools/builtin/`. Delete that file and restart to get the original back.
+
+When the agent drafts a tool with `grow_tool`, the harness first checks that the code holds exactly
+one correctly named top-level function whose first argument is `self`. A replacement uses the same
 name, so callers keep one stable interface.
 
 <p align="center">
@@ -174,19 +195,28 @@ name, so callers keep one stable interface.
 draft must be exactly one top-level function whose first argument is `self`. Teal is where the
 tool is kept. Two failed drafts in a row tell the model to stop and change its approach.*
 
-A skill is lighter-weight:
+**A skill** is a folder. Only `SKILL.md` is required:
 
-```json
-{
-  "pricing": {
-    "when": "when preparing a customer price",
-    "body": "Confirm quantity and deadline; always include lead time.",
-    "uses": 3
-  }
-}
+```text
+skills/pricing/
+├── SKILL.md            when to use it, then the instructions
+├── rate-card.md        any other files or folders
+└── tools/
+    └── quote.py        tools that belong to this skill
 ```
 
-Only the skill name and trigger normally enter context. Its body loads on demand.
+```markdown
+---
+name: pricing
+description: "when preparing a customer price"
+---
+
+Confirm quantity and deadline; always include lead time.
+```
+
+Only the folder name and `description` normally enter context. `read_skill` loads the
+instructions, lists the other files, and makes the skill's tools callable until you type `new`.
+If a skill's tool shares a name with a grown tool, the grown tool wins.
 
 ## Corrections and self-review
 
@@ -262,9 +292,9 @@ uv pip install --python .venv/bin/python '.[dev]'
 Run the gates:
 
 ```bash
-.venv/bin/ruff check agent.py llm.py tests
-.venv/bin/mypy agent.py llm.py
-.venv/bin/python -m pytest --cov=agent --cov=llm
+.venv/bin/ruff check agent.py llm.py registry.py settings.py tools tests
+.venv/bin/mypy agent.py llm.py registry.py settings.py tools
+.venv/bin/python -m pytest --cov=agent --cov=registry --cov=tools --cov=llm
 ```
 
 The tests use a fake client and do not call a model provider.
@@ -273,6 +303,9 @@ The tests use a fake client and do not call a model provider.
 
 ```text
 agent.py          object, self-modification loop, and terminal UI
+tools/            built-in tools, one file each
+registry.py       reads and writes grown tools and skills as files
+settings.py       caps and timeouts
 llm.py            provider boundary
 defaults.json     first-run seed only
 setup.sh          environment and first-run state creation

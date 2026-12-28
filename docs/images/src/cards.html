@@ -5,16 +5,16 @@
   <div class="wash"></div>
   <div class="brand">BlackArc<i></i></div>
   <h1>One object.<br>Five parts it can edit.</h1>
-  <p class="deck">Everything the agent is lives in one file. The model reads it every turn and changes it while it works.</p>
+  <p class="deck">Tools and skills are files. The rest is one JSON file. The model reads them every turn and changes them while it works.</p>
 
   <div class="withrail" style="margin-top:38px">
     <div class="steps" style="margin-top:0">
       <div class="step"><span class="badge">1</span>
-        <div><h3>Tools</h3><p>Python methods it wrote and bound to itself. Same name replaces.</p></div>
+        <div><h3>Tools</h3><p>Python files it wrote for itself. Same name replaces.</p></div>
         <svg class="art" viewBox="0 0 190 56" fill="none"><rect x="6" y="14" width="40" height="28" rx="3" stroke="#C7D6E8" stroke-width="2"/><path d="M54 28 H96" stroke="#0073FE" stroke-width="2"/><rect x="104" y="14" width="40" height="28" rx="3" fill="#0073FE"/><path d="M152 28 H182" stroke="#9CC2FF" stroke-width="2" stroke-dasharray="4 4"/></svg>
       </div>
       <div class="step"><span class="badge">2</span>
-        <div><h3>Skills</h3><p>Prose judgment. Only the name rides along; the body loads on demand.</p></div>
+        <div><h3>Skills</h3><p>Folders of judgment. Only the name rides along; the rest loads on demand.</p></div>
         <svg class="art" viewBox="0 0 190 56" fill="none"><path d="M10 14 H120" stroke="#0073FE" stroke-width="2.5" stroke-linecap="round"/><path d="M10 28 H150" stroke="#C7D6E8" stroke-width="2" stroke-linecap="round"/><path d="M10 42 H96" stroke="#C7D6E8" stroke-width="2" stroke-linecap="round"/></svg>
       </div>
       <div class="step"><span class="badge">3</span>
@@ -31,7 +31,7 @@
       </div>
     </div>
     <div class="rail">
-      <div class="note"><b>agent_state.json</b><p>holds parts 1 to 5. One atomic snapshot.</p></div>
+      <div class="note"><b>On disk</b><p>Parts 1 and 2 are files in the workspace. Parts 3 to 5 are in agent_state.json.</p></div>
       <div class="note"><b>defaults.json</b><p>seeds a new agent once. Never merged over a grown one.</p></div>
       <div class="note"><b>Memory</b><p>facts about your world. Kept in the workspace, beside the agent.</p></div>
     </div>
@@ -54,7 +54,7 @@
       <span class="tx">Memory, tool, skill, prompt, method, or specialist.</span></div>
     <div class="arw">&rarr;</div>
     <div class="box"><span class="lb">Agent</span><span class="ti">Repair it</span>
-      <span class="tx">Change that part and say what changed. Saved to state.</span></div>
+      <span class="tx">Change that part and say what changed. Saved to disk.</span></div>
     <div class="arw">&rarr;</div>
     <div class="box on"><span class="lb">Review</span><span class="ti">Look back</span>
       <span class="tx">Every 5 tasks, or after 2 corrections. Prunes, merges, fills gaps.</span></div>

@@ -234,7 +234,8 @@ images/                 header, diagrams, and cards
 └── src/                diagram and card sources; edit these, then re-render
 ```
 
-`agent_state.json` and `agent_workspace/` are the live agent. They are gitignored. Everything
+`agent_state.json` and `agent_workspace/` are the live agent. Each snapshot puts its state, tools,
+and skills in one JSON file so two steps can be compared. They are gitignored. Everything
 the run produced that is worth keeping is in `results/`.
 
 To compare the agent before and after a step:
