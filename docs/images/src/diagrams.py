@@ -23,13 +23,13 @@ def the_object():
     d = Diagram(960, 640, aria="One turn of simple-agent. On the left, an azure request path: your task, "
                 "act() assembling the prompt and tool list from the current state, the model choosing a lever, "
                 "the lever running, then the answer and a save. On the right, an orange container of "
-                "self-modification levers, a teal box for agent_state.json, and a purple maintenance box.")
+                "self-modification levers, a teal box for the agent's files, and a purple maintenance box.")
     d.header(60, 26, "ONE TURN", "per task", role="azure")
-    d.header(560, 26, "THE AGENT ITSELF", "one file + its levers", role="teal")
+    d.header(560, 26, "THE AGENT ITSELF", "its files + its levers", role="teal")
 
     you = d.box(60, 40, 340, 56, "You", "a task at the > prompt, or !fb <correction>")
     act = d.box(60, 148, 340, 62, "SelfBuildingAgent.act()",
-                "system prompt + tool list, rebuilt from state", role="azure", emph=True, tag="HARNESS")
+                "system prompt + tool list, rebuilt from files", role="azure", emph=True, tag="HARNESS")
     model = d.box(60, 262, 340, 62, "Model", "answers, or picks one lever", role="azure", emph=True, tag="PROVIDER")
     lever = d.box(60, 376, 340, 62, "Lever runs", "bash · a grown tool · a specialist", role="azure")
     out = d.box(60, 490, 340, 56, "Answer + meter", "context, cost, time · state saved", role="azure", tint=True)
@@ -42,9 +42,9 @@ def the_object():
     for i, b in enumerate([you, act, model, lever, out], 1):
         d.step(i, b)
 
-    st = d.box(558, 40, 342, 98, "agent_state.json", ["manifest · skills · prompts", "overrides · team · traces",
-                                                      "one atomic snapshot, the whole agent"],
-               role="teal", tint=True, tag="STATE")
+    st = d.box(558, 40, 342, 98, "The agent on disk", ["tools/<name>.py", "skills/<name>/SKILL.md",
+                                                       "agent_state.json: prompts, team, history"],
+               role="teal", tint=True, tag="FILES")
     lv = d.container(558, 196, 342, 236, "Levers", "the object edits itself", role="orange")
     d.box(578, 254, 304, 50, "grow_tool · grow_skill", "save what worked")
     d.box(578, 310, 304, 50, "assign_method", "rewrite run, act, review, live")
@@ -60,8 +60,8 @@ def the_object():
             label_pos=P(480, 532))
     d.strip(30, 590, 900, 30, "agent.py + llm.py on Python 3.11, the ground under every box above")
     return d.figure("object", "Solid azure is one turn: your task goes in, the model picks a lever, the lever runs, "
-                    "and the answer comes back. Orange is the set of levers that change the agent itself. Teal is "
-                    "agent_state.json, the one file that is the agent; every turn is rebuilt from it. Purple is the "
+                    "and the answer comes back. Orange is the set of levers that change the agent itself. Teal is the "
+                    "agent on disk: tool files, skill folders, and agent_state.json. Purple is the "
                     "maintenance review, which runs off the request path. A dashed box happens only sometimes.")
 
 
@@ -76,7 +76,7 @@ def gap_to_tool():
             ("grow_tool", "drafts one\nPython method", "azure", {"emph": True}),
             ("Validate", "one function,\nself first", "orange", {}),
             ("Bind", "method on\nthe object", "azure", {}),
-            ("Save", "manifest in\nagent_state.json", "teal", {}),
+            ("Save", "a file in\ntools/", "teal", {}),
             ("Next turn", "calls it like\nany tool", "azure", {})]
     x, bw, gapw = 20, 104, 18
     boxes = []
@@ -107,7 +107,7 @@ def boundary():
     h = d.box(468, 55, 474, 62, "HARNESS · AGENT.PY", "redacts stored secret values from output and traces",
               role="orange", tint=True, center=True, upper=True, title_size=12.5, sub_size=11)
     ws = d.box(468, 150, 474, 75, "AGENT_WORKSPACE/",
-               ["memory.data · traces.jsonl · team/", ".secrets.json, mode 0600, never in git"],
+               ["tools/ · skills/ · memory.data · team/", ".secrets.json, mode 0600, never in git"],
                role="teal", tint=True, center=True, upper=True, title_size=13, sub_size=11)
     sh = d.box(468, 258, 474, 62, "BASH + GROWN TOOLS", "your OS authority · timeout · not a sandbox",
                role="azure", tint=True, center=True, upper=True, title_size=12.5, sub_size=11)

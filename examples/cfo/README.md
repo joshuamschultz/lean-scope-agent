@@ -198,6 +198,11 @@ Checked by reading every answer in [`results/transcript.md`](results/transcript.
   are ground truth, so word them carefully.
 - **One wording slip.** The August report says the Bracken increase is "three months in
   (March-August)". It is six months in; it was the third report to carry it.
+- **The recorded run hit a summary bug, now fixed.** `defaults.json` was missing the `compact`
+  prompt. When the conversation outgrew its window, in steps 7 and 11, the oldest messages (28,
+  then 19) were dropped with no summary. The tools, skills, and books were safe on disk, but
+  steps 9 to 11 worked without that part of the chat. `results/` is left as it was recorded, so
+  the snapshots still lack the prompt. A new run starts from the fixed `defaults.json`.
 - **Same session or not matters.** Steps 1 to 11 ran in one conversation. Steps 9 and 11 kept
   the new format partly because the format correction was still in the chat. Step 12 shows the
   skill alone was enough.
@@ -229,7 +234,8 @@ images/                 header, diagrams, and cards
 └── src/                diagram and card sources; edit these, then re-render
 ```
 
-`agent_state.json` and `agent_workspace/` are the live agent. They are gitignored. Everything
+`agent_state.json` and `agent_workspace/` are the live agent. Each snapshot puts its state, tools,
+and skills in one JSON file so two steps can be compared. They are gitignored. Everything
 the run produced that is worth keeping is in `results/`.
 
 To compare the agent before and after a step:

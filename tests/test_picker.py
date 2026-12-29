@@ -1,0 +1,271 @@
+"""Choosing which tools and skills the model sees for one task."""
+import json
+from pathlib import Path
+
+import pytest
+from test_files import DOUBLE, make, reopen
+
+import settings
+from agent import FAILED, SelfBuildingAgent
+from picker import MODEL, Picker, match_words
+
+ITEMS = {"tool:invoice_total": "Add up the lines of an invoice.",
+         "tool:weather_report": "Look up the weather in a city.",
+         "skill:pricing": "when preparing a customer price"}
+
+
+class FakeJev:
+    """Stands in for the network: records requests, answers from a rule."""
+
+    def __init__(self, wanted: set[str], problem: Exception | None = None) -> None:
+        self.wanted, self.problem, self.sent = wanted, problem, []
+
+    def __call__(self, body: dict) -> dict:
+        self.sent.append(body)
+        if self.problem:
+            raise self.problem
+        return {"answers": {q: {"type": "noul", "noul": 0.9 if q.split(":", 1)[1] in self.wanted
+                                else 0.02} for q in body["questions"]},
+                "usage": {"input_tokens": 1000, "output_tokens": 5}}
+
+
+# ---------------- the picker ----------------
+
+def test_jev_is_asked_one_yes_no_question_per_item() -> None:
+    jev = FakeJev({"pricing"})
+
+    pick = Picker("key", send=jev).score("quote Acme", "USER: hi", ITEMS)
+
+    body = jev.sent[0]
+    assert body["model"] == MODEL
+    assert body["state"] == {"request": "quote Acme", "earlier_conversation": "USER: hi"}
+    assert set(body["questions"]) == set(ITEMS)
+    assert {q["type"] for q in body["questions"].values()} == {"noul"}
+    assert ITEMS["skill:pricing"] in body["questions"]["skill:pricing"]["instructions"]
+    assert pick.by == "jev" and pick.scores["skill:pricing"] == 0.9
+    assert pick.tokens == 1000 and pick.cost_usd == pytest.approx(0.000042)
+
+
+def test_a_large_library_is_split_across_requests() -> None:
+    jev = FakeJev({"t7"})
+
+    pick = Picker("key", send=jev).score("x", "", {f"tool:t{i}": "d" for i in range(250)})
+
+    assert [len(b["questions"]) for b in sorted(jev.sent, key=lambda b: -len(b["questions"]))] \
+        == [100, 100, 50]
+    assert len(pick.scores) == 250 and pick.scores["tool:t7"] == 0.9 and pick.tokens == 3000
+
+
+@pytest.mark.parametrize("jev", [
+    FakeJev(set(), TimeoutError("too slow")),
+    lambda body: {"answers": {}},
+    lambda body: {"unexpected": 1},
+])
+def test_when_jev_fails_words_decide_and_the_reason_is_kept(jev) -> None:
+    pick = Picker("key", send=jev).score("total this invoice", "", ITEMS)
+
+    assert pick.by == "words" and pick.problem
+    assert max(pick.scores, key=lambda k: pick.scores[k]) == "tool:invoice_total"
+
+
+def test_without_a_key_nothing_is_sent() -> None:
+    jev = FakeJev(set())
+
+    assert Picker(None, send=jev).score("invoice", "", ITEMS).by == "words"
+    assert jev.sent == []
+
+
+def test_word_match_uses_rare_words_and_ignores_filler() -> None:
+    scores = match_words("What is the weather in the city?", ITEMS)
+
+    assert scores["tool:weather_report"] == 1.0
+    assert scores["skill:pricing"] == 0.0
+    assert set(match_words("zzz", ITEMS).values()) == {0.0}
+
+
+# ---------------- inside the agent ----------------
+
+def stock(tmp_path: Path, tools: int = 300) -> None:
+    """A library far bigger than one task needs."""
+    folder = tmp_path / "ws/tools"
+    folder.mkdir(parents=True, exist_ok=True)
+    for i in range(tools):
+        (folder / f"filler_{i}.py").write_text(
+            f'"""Filler number {i}, for a job nobody asked about, described at some length."""\n\n'
+            f"def filler_{i}(self) -> int:\n    return {i}\n")
+    (folder / "double.py").write_text(DOUBLE)
+    for name, when in (("pricing", "when preparing a price"), ("gardening", "when planting")):
+        (tmp_path / "ws/skills" / name).mkdir(parents=True, exist_ok=True)
+        (tmp_path / "ws/skills" / name / "SKILL.md").write_text(
+            f"---\nname: {name}\ndescription: {when}\n---\n\nBody of {name}.")
+
+
+def picking(tmp_path: Path, wanted: set[str], *replies: object, **kw) -> SelfBuildingAgent:
+    stock(tmp_path, **kw)
+    agent = make(tmp_path, *replies)
+    agent.picker = Picker("key", send=FakeJev(wanted))
+    return agent
+
+
+def test_only_picked_tools_and_skills_reach_the_model(tmp_path: Path) -> None:
+    agent = picking(tmp_path, {"double", "pricing"}, [("double", {"value": 4})], "8")
+
+    result = agent.run("double 4")
+
+    shown = agent.client.seen[0]
+    assert "double" in shown["tools"] and "bash" in shown["tools"]
+    assert not [t for t in shown["tools"] if t.startswith("filler")]
+    assert "- pricing:" in shown["system"] and "gardening" not in shown["system"]
+    assert "301 more" in shown["system"] and "find_tools" in shown["tools"]
+    assert result["calls"][0]["result"] == "8"
+
+
+def test_the_window_stays_small_with_hundreds_of_tools(tmp_path: Path) -> None:
+    agent = picking(tmp_path, {"double"}, "ok")
+    agent._refresh()
+    everything = len(json.dumps(agent._tools_schema()))
+
+    agent.run("double 4")
+
+    assert len(json.dumps(agent._tools_schema())) < everything / 3
+
+
+def test_a_small_library_is_loaded_whole_without_asking(tmp_path: Path) -> None:
+    agent = picking(tmp_path, set(), "ok", tools=5)
+
+    agent.run("anything")
+
+    assert {"double", "filler_0"} <= set(agent.client.seen[0]["tools"])
+    assert "find_tools" not in agent.client.seen[0]["tools"]
+    assert agent.picker.send.sent == []
+
+
+def test_no_picker_loads_everything(tmp_path: Path) -> None:
+    stock(tmp_path, tools=40)
+    agent = make(tmp_path, "ok")
+
+    agent.run("anything")
+
+    assert "filler_39" in agent.client.seen[0]["tools"]
+
+
+def test_every_yes_from_jev_is_loaded_but_word_matches_are_capped(tmp_path: Path) -> None:
+    agent = picking(tmp_path, {f"filler_{i}" for i in range(50)}, "ok", "ok")
+
+    agent.run("filler job")
+    agent.picker = Picker(None)
+    agent.run("filler job")
+
+    by_jev, by_words = ([t for t in s["tools"] if t.startswith("filler")]
+                        for s in agent.client.seen)
+    assert len(by_jev) == 50
+    assert len(by_words) == settings.WORDS_TOOLS
+
+
+def test_find_tools_loads_what_the_picker_missed(tmp_path: Path) -> None:
+    agent = picking(tmp_path, set(), [("find_tools", {"query": "double an integer"})],
+                    [("double", {"value": 4})], "8")
+    first = agent.picker.send
+
+    def send(body: dict) -> dict:
+        first.wanted = {"double"} if "double an" in body["state"]["request"] else set()
+        return first(body)
+
+    agent.picker = Picker("key", send=send)
+    result = agent.run("do my sums")
+
+    assert "double" not in agent.client.seen[0]["tools"]
+    assert "double" in agent.client.seen[1]["tools"]
+    assert [c["result"] for c in result["calls"]][1] == "8"
+
+
+def test_a_hidden_tool_or_skill_still_works_by_name(tmp_path: Path) -> None:
+    agent = picking(tmp_path, set(), [("double", {"value": 4}),
+                                      ("read_skill", {"name": "pricing"})], "ok", "ok")
+
+    result = agent.run("go")
+    agent.run("again")
+
+    assert [c["ok"] for c in result["calls"]] == [True, True]
+    assert "double" in agent.client.seen[1]["tools"]
+    assert "- pricing:" in agent.client.seen[2]["system"]      # read, so it stays
+
+
+def test_growth_during_a_task_is_visible_at_once(tmp_path: Path) -> None:
+    write = "printf 'def three(self) -> int:\\n    return 3\\n' > tools/three.py"
+    agent = picking(tmp_path, set(), [("bash", {"command": write})], [("three", {})], "ok")
+
+    result = agent.run("make a tool")
+
+    assert "three" in agent.client.seen[1]["tools"]
+    assert result["calls"][1]["result"] == "3"
+
+
+def test_the_picker_sees_the_conversation_but_no_secrets(tmp_path: Path) -> None:
+    agent = picking(tmp_path, set(), "Acme owes 5.", "ok")
+    agent.secret_store("TOKEN", "s3kr3t")
+    agent.run("what does Acme owe?")
+
+    agent.run("double that with s3kr3t")
+
+    state = agent.picker.send.sent[-1]["state"]
+    assert "Acme owes 5." in state["earlier_conversation"]
+    assert state["request"] == "double that with [REDACTED:TOKEN]"
+
+
+def test_a_specialist_picks_from_its_own_tools(tmp_path: Path) -> None:
+    agent = picking(tmp_path, {"filler_3"}, "done")
+    agent._refresh()
+    agent.create_specialist("sam", "You are Sam.", [f"filler_{i}" for i in range(30)], "fills")
+
+    agent.call_specialist("sam", "fill three")
+
+    shown = [t for t in agent.client.seen[0]["tools"] if t.startswith("filler")]
+    assert shown == ["filler_3"]
+    assert len(agent.team["sam"]["tools"]) == 30
+
+
+def test_picks_are_kept_in_history_and_shown_to_feedback(tmp_path: Path) -> None:
+    agent = picking(tmp_path, {"double"}, "ok", "fixed")
+    agent.run("double 4")
+    state = tmp_path / "state.json"
+    agent.save(str(state))
+
+    loaded = reopen(tmp_path, state).traces[0]["loaded"]
+    agent.feedback("wrong tool")
+
+    assert loaded["tools"] == ["double"] and loaded["by"] == "jev" and loaded["of"] == 303
+    assert "loaded by jev: double" in agent.client.seen[1]["messages"][-1]["content"]
+
+
+def test_a_first_review_does_not_load_the_whole_library(tmp_path: Path) -> None:
+    agent = picking(tmp_path, set(), "nothing to fix")
+
+    agent.review()
+
+    assert not [t for t in agent.client.seen[0]["tools"] if t.startswith("filler")]
+    assert agent.picker.send.sent == []
+
+
+def test_pick_cost_counts_towards_the_session(tmp_path: Path) -> None:
+    agent = picking(tmp_path, set(), "ok")
+
+    agent.run("x")
+
+    assert agent.cost_usd == pytest.approx(4 * 0.000042)       # 303 items, four requests
+
+
+def test_a_tool_runs_from_a_library_too_big_for_a_command_line(tmp_path: Path) -> None:
+    agent = make(tmp_path)
+    folder = tmp_path / "ws/tools"
+    folder.mkdir()
+    for i in range(100):
+        (folder / f"big_{i}.py").write_text(
+            f"def big_{i}(self) -> int:\n    return {i}\n" + "# padding\n" * 3000)
+    (folder / "double.py").write_text(DOUBLE)
+    (folder / "quad.py").write_text(
+        "def quad(self, value: int) -> int:\n    return self.double(self.double(value))\n")
+    agent._refresh()
+
+    assert agent._run_sandboxed("quad", {"value": 4}) == "16"
+    assert agent.find_tools("x").startswith(FAILED)            # nothing is hidden

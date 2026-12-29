@@ -18,7 +18,7 @@ else
     fi
 fi
 
-mkdir -p agent_workspace/team
+mkdir -p agent_workspace/team agent_workspace/tools agent_workspace/skills
 if [ ! -f agent_workspace/.secrets.json ]; then
     printf '{}' > agent_workspace/.secrets.json
     chmod 600 agent_workspace/.secrets.json

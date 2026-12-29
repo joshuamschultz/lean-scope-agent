@@ -96,13 +96,13 @@ def test_self_modified_components_round_trip(agent: SelfBuildingAgent, tmp_path:
     state = tmp_path / "agent_state.json"
     agent.prompts = {"identity": "changed", "draft": "current draft"}
     agent.grow_skill("brief", "when writing", "Use fewer words.")
-    agent.manifest["answer"] = {
+    agent._keep_tool("answer", {
         "description": "Return the answer.",
         "code": "def answer(self) -> int:\n    return 42",
-    }
+    })
     agent.save(str(state))
 
-    loaded = SelfBuildingAgent(client=object(), workspace=str(tmp_path / "loaded"))
+    loaded = SelfBuildingAgent(client=object(), workspace=agent.workspace)
     loaded.load(str(state))
 
     assert loaded.prompts == agent.prompts
@@ -114,10 +114,9 @@ def test_defaults_are_a_complete_current_state() -> None:
     defaults = json.loads(Path("defaults.json").read_text())
 
     assert set(defaults) == {
-        "manifest",
-        "skills",
         "prompts",
         "overrides",
+        "skill_uses",
         "team",
         "since_review",
         "corrections_since_review",
@@ -182,7 +181,7 @@ def test_method_override_round_trips(agent: SelfBuildingAgent, tmp_path: Path) -
 
     agent.save(str(state))
 
-    loaded = SelfBuildingAgent(client=object(), workspace=str(tmp_path / "loaded"))
+    loaded = SelfBuildingAgent(client=object(), workspace=agent.workspace)
     loaded.load(str(state))
 
     assert loaded.status() == "custom"
