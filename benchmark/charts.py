@@ -65,8 +65,8 @@ def totals():
             f'<svg width="1096" height="430" viewBox="0 0 1096 430">{body}</svg></div>')
 
 
-def growth():
-    """First request against library size. Version 3 stays flat."""
+def growth(names, card, title):
+    """First request against library size, for the agents named."""
     rows = DATA["scale"]
     left, right, top, bottom, high = 80, 860, 20, 340, 15000
 
@@ -82,7 +82,8 @@ def growth():
         out.append(text(at(row["skills"], 0)[0], bottom + 28, str(row["skills"]), 15, MUTED,
                         "middle", MONO))
     out.append(text((left + right) / 2, bottom + 58, "Skills in the library", 16, MUTED, "middle"))
-    for name, color in (("simple-agent-2", V2), ("simple-agent-3", V3)):
+    for name in names:
+        color = V3 if name == "simple-agent-3" else V2
         points = [at(r["skills"], r[f"{name}_first_window"]) for r in rows]
         out.append(f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in points)}" '
                    f'fill="none" stroke="{color}" stroke-width="2.5" stroke-linejoin="round"/>')
@@ -92,10 +93,13 @@ def growth():
         out.append(text(x + 40, y - 2, name, 18, weight=600))
         out.append(text(x + 40, y + 22, f"{rows[-1][name + '_first_window']:,.0f} tokens", 16,
                         MUTED, font=MONO))
-    return (f'<div class="card bm" id="benchmark-growth"><h2>The library grows. The request stays '
-            f'about the same.</h2><p>Mean input tokens in the first request of a task, six tasks at each '
+    return (f'<div class="card bm" id="{card}"><h2>{title}</h2><p>Mean input tokens in the first request of a task, six tasks at each '
             f'library size.</p><svg width="1096" height="410" viewBox="0 0 1096 410">'
             f'{"".join(out)}</svg></div>')
 
 
-print(CSS, totals(), growth(), sep="\n")
+print(CSS, totals(),
+      growth(("simple-agent-2", "simple-agent-3"), "benchmark-growth",
+             "The bigger the library, the more picking saves."),
+      growth(("simple-agent-3",), "request-size",
+             "The library grows. The request stays about the same."), sep="\n")
