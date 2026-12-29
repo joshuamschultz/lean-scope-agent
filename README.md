@@ -1,172 +1,128 @@
 <p align="center">
-  <img src="assets/header.jpg" alt="simple-agent: one Python object that builds and rewrites its own capabilities" width="100%">
+  <img src="assets/header.jpg" alt="simple-agent-3: an agent that builds its own tools and skills, and loads only the ones each task needs" width="100%">
 </p>
 
-# simple-agent
+# simple-agent-3
 
-A proof of concept for two ideas:
+An agent that builds its own tools and skills, and shows the model only the ones your task needs.
 
-1. An agent can be represented as one ordinary object.
-2. That object can change what it is by building and rewriting its own capabilities.
+## Why it matters
 
-The implementation deliberately avoids an agent framework. `SelfBuildingAgent` owns its
-tools, skills, prompts, memory, specialists, conversation, and maintenance loop. Its tools are
-Python files, its skills are folders, and the rest of its definition is one JSON file. It can
-edit all of them while it works.
+An agent gets more useful as you teach it more. It also gets slower to read and more expensive, because most agents show the model their whole list of tools and skills on every request. Two hundred skills means two hundred descriptions, even if you asked what 15% of 240 is.
 
-**See it work:** [examples/cfo](examples/cfo/) is a recorded run. A fresh agent learns a
-fictional manufacturer's books, takes three corrections, writes its own tools, and gets a
-month-end report down to two tool calls.
+This one asks a small, cheap model to pick first. I ran it against [simple-agent-2](https://github.com/joshuamschultz/simple-agent-2), which lists everything, on the same skills and the same tasks:
 
-## Quickstart
+| Skills in the library | simple-agent-2, first request | simple-agent-3, first request | Cost per task |
+|---:|---:|---:|---:|
+| 40 | 6,356 tokens | 5,288 tokens | 15% lower |
+| 100 | 8,198 tokens | 5,338 tokens | 31% lower |
+| 160 | 10,128 tokens | 5,320 tokens | 42% lower |
+| 234 | 12,478 tokens | 5,399 tokens | 50% lower |
 
-Requires Python 3.11+.
+Both agents got every answer right. The [full results](#benchmark) include where the savings are small.
+
+## What it does
+
+- Writes its own tools as Python files, and its own skills as folders with a `SKILL.md`.
+- Picks which of them the model sees, using [Jev](https://docs.typesafe.ai), a small decision model.
+- Looks ahead. The first pick of a session also loads what you are likely to ask for next.
+- Learns from corrections. `!fb` fixes the cause of a wrong answer and keeps the fix.
+- Reviews its own work every five tasks, and builds the tool it wishes it had.
+- Splits off specialists, each with its own tools, skills and instructions.
+
+There is no agent framework underneath. It is one Python class, `SelfBuildingAgent`, and everything it learns is a file you can open and edit.
+
+## Quick start
+
+You need Python 3.11 or newer.
 
 ```bash
-git clone https://github.com/joshuamschultz/simple-agent-2
-cd simple-agent-2
+git clone https://github.com/joshuamschultz/simple-agent-3
+cd simple-agent-3
 ./setup.sh
 ```
 
-Add one provider key to `.env`, then run:
+Put an Anthropic key in `.env`. Add `TYPESAFE_API_KEY` too if you want Jev to pick (without it, a plain word match does the job). Then:
 
 ```bash
 python3 agent.py
 ```
 
-The default provider is Anthropic. Select another provider with:
+## Screenshots
 
-```bash
-python3 agent.py --provider openai
+<p align="center">
+  <img src="docs/images/session.png" alt="A terminal session. The agent is asked for a reorder point; Jev picks 3 of 40 skills, the agent reads one and answers 148 units. A second question picks 1 of 40 and answers $46.90 per unit." width="100%">
+</p>
+
+*A recorded session with 40 skills in the library. The `picked` line is Jev choosing, and the `read a note` line is the agent opening the skill it needs.*
+
+For a longer story, [examples/cfo](examples/cfo/) is a full recorded run. A new agent learns a fictional manufacturer's books, takes three corrections, writes its own tools, and gets the month-end report down to two tool calls.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A([Your task]) --> B{Jev: needed now?<br/>Asked for next?}
+    L[(Tools and skills<br/>as files)] --> B
+    B -->|every yes| C[Main model]
+    C -->|something missing| F[find_tools]
+    F --> C
+    C --> D([Answer])
+    C -->|learned something| L
 ```
 
-Local providers supported by `arcllm`, such as Ollama, need no API key.
+### Picking
 
-### Options
+1. With 20 tools and skills or fewer, the agent loads them all. Past that, Jev picks before each task.
+2. Jev answers one yes or no question per tool and skill. It reads your request, the recent conversation, and every earlier request in the session.
+3. On the first task of a session it answers a second question: might this person ask for it next?
+4. The tool list then stays the same for the whole session. A later task can add a tool. Nothing is taken away until you type `new`.
+5. The skills picked for a task are listed with that task's message.
 
-```text
---provider NAME     model provider (default: anthropic)
---model ID          model id (default: the provider's default model)
---allow-network     tell the agent it may use the network
---allow-spawn       let the agent start one-off sub-agents (max depth 2)
---picker NAME       who picks tools and skills per task: auto, jev, words, off (default: auto)
---no-questions      never stop to ask you; the agent decides by itself
---quiet             hide the live activity lines
---state PATH        prompts, team, history (default: agent_state.json next to agent.py)
---workspace PATH    tools, skills, memory (default: agent_workspace/ next to agent.py)
-```
+Built-in tools such as `grow_tool`, `grow_skill` and `assign_method` are always loaded and are never put to Jev. Specialists stay listed too, and each one picks from its own set.
 
-State and workspace are found next to `agent.py`, so you can run it from any folder.
-Only one session can hold a state file at a time; a second one exits instead of racing it.
+Step 4 is there because my first design got it wrong. It rebuilt the lists for every task, and since those lists sit ahead of the conversation, the provider charged full price to read the whole chat again each time. Long chats cost 81% more than simple-agent-2. With a fixed list they cost 4% less.
 
-## The object
+If Jev misses something, the agent can search the rest with `find_tools`. If Jev is down, the word match picks. Every pick is saved in the history, so a review can spot a description that misled it and rewrite it.
 
-The core is `SelfBuildingAgent` in `agent.py`. The model-facing side stays small: one shell,
-a short descriptive identity, and a meter. Everything else is a lever the model may pull. Each
-lever is one file in `tools/`:
-
-- `bash` is the one execution tool: the model builds whatever the task needs — scripts, files,
-  installs, calls — in the workspace, with a timeout it sets.
-- `grow_tool` saves what works: drafted, validated, and written to its own Python file.
-  Same name replaces, so repairing beats forking.
-- `assign_method` rewrites one of the object's own methods — the loop, the review, even the
-  drafting behavior — live, saved with its state, and rebound on load. `agent.run = run`,
-  the way any Python object takes a new function.
-- `grow_skill` writes reusable judgment to a skill folder; `read_skill` loads it on demand,
-  along with any tools in that folder.
-- `find_tools` searches the tools and skills that were not loaded for this task.
-- `forget_tool` and `forget_skill` remove what no longer earns its place.
-- `read_tool`, `read_prompt`, and `read_method` show the current source before a rewrite.
-- `update_prompt` and `update_identity` rewrite how the object thinks and acts.
-- `create_specialist` moves a coherent capability subset into a persistent child view;
-  `call_specialist` hands it work and `dissolve_specialist` folds it back.
-- `spawn_agent` runs one task in a throwaway sub-agent (only with `--allow-spawn`). Anything
-  it had to build to finish is kept.
-- `ask_user` asks you a question, but only when a person is at the terminal.
-- `survey` reads a large workspace source in bounded parts.
-- `compact` and `status` are the model's context management: it drops old exchanges itself,
-  with a note of what must survive, and reads its meter (context, cost, time) after every turn.
-
-The model chooses when to use those levers. The Python harness validates, executes, stores,
-and exposes the result on the next model step.
+### The object
 
 <p align="center">
   <img src="docs/images/object.png" alt="One turn: task, act(), model, lever, answer. Beside it: the agent's files, the levers that write it, and the maintenance review." width="100%">
 </p>
 
-*Solid blue is one turn: your task goes in, the model picks a lever, the lever runs, and the
-answer comes back. Orange is the set of levers that change the agent itself. Teal is
-the agent on disk: tool files, skill folders, and `agent_state.json`. Every turn is rebuilt from
-them. Purple is the maintenance review, which runs off the request path. A dashed box happens only sometimes.*
+*Blue is one turn. Orange is the set of built-in tools that change the agent itself. Teal is the agent on disk. Purple is the review.*
 
-## Where the agent is stored
+Each built-in tool is one file in `tools/`. The ones that matter most:
 
-<p align="center">
-  <img src="docs/images/components.png" alt="Five parts the agent can edit: tools, skills, prompts, methods, specialists" width="520">
-</p>
+| Tool | What it changes |
+|---|---|
+| `bash` | Nothing by itself. It runs whatever the task needs, in the workspace |
+| `grow_tool` | Saves working code as a tool. The same name replaces the old one |
+| `grow_skill` | Saves know-how as a skill |
+| `assign_method` | Rewrites one of the agent's own methods while it runs |
+| `update_prompt`, `update_identity` | Rewrites how it thinks |
+| `create_specialist`, `call_specialist` | Moves a group of tools and skills into a named helper |
+| `forget_tool`, `forget_skill` | Removes what no longer earns its place |
+| `find_tools` | Searches what was not picked |
 
-Tools and skills are files in the workspace. Everything else is in `agent_state.json`:
-
-```json
-{
-  "prompts": {},
-  "overrides": {},
-  "skill_uses": {},
-  "team": {},
-  "since_review": 0,
-  "corrections_since_review": 0,
-  "traces": []
-}
-```
-
-`overrides` holds rewritten methods of the object itself; `prompts` holds every prompt,
-including its identity; `team` holds each specialist's identity, tools, and skills;
-`skill_uses` counts how often each skill was read; `traces` is recent history.
-
-There are no component versions or embedded historical revisions. Every file is written
-atomically, so an interrupted write cannot leave half a tool or half a state.
-
-A state file from an older version still has its tools and skills inside. The first load moves
-them into files and keeps the old state beside it as `agent_state.json.before-files.bak`.
-
-`defaults.json` is only the factory seed. On first setup it is copied to
-`agent_state.json`. It is never merged over an existing agent, so pulling new source does not
-replace prompts or capabilities the agent has already changed.
-
-To start a genuinely new agent, move the current state and its workspace, then run setup again:
-
-```bash
-mkdir my-old-agent
-mv agent_state.json agent_workspace my-old-agent/
-./setup.sh
-```
-
-## Workspace
-
-What the agent has learned stays out of git:
+### Files
 
 ```text
-agent_state.json            prompts, team, method rewrites, recent history
+agent_state.json            prompts, specialists, rewritten methods, recent history
 agent_workspace/
 ├── tools/                  grown tools, one Python file each
 │   └── builtin/            the agent's rewrites of built-in tools
 ├── skills/                 one folder per skill
-├── memory.data             shared user/domain memory
-├── traces.jsonl            append-only task observations
-├── .secrets.json           local named secrets, mode 0600
-├── out_*.txt               oversized tool output
+├── memory.data             facts about your world
+├── traces.jsonl            full history
+├── .secrets.json           named secrets, readable only by you
 └── team/                   specialist workspaces
 ```
 
-Put files the agent should use inside `agent_workspace/`. Model-directed file reads are
-restricted to that directory.
+All of it stays out of git. Files are read again before every model step, so you can edit one by hand and the change is live on the next step.
 
-## Tools and skills
-
-Both kinds are read again before every model step. You can add or edit a file by hand, or the
-agent can do it with bash, and the change is live on the next step without a restart.
-
-**A tool** is a Python file that defines a function with the same name as the file:
+A **tool** is a function with the same name as its file. The first docstring is what the model and Jev read:
 
 ```python
 """Compute percentage change between two values."""
@@ -175,179 +131,138 @@ def percent_change(self, old: float, new: float) -> float:
     return (new - old) / old * 100
 ```
 
-The first docstring is the description the model sees. Imports, constants, and helper functions
-in the file work as usual. The first argument must be `self`, which gives the tool the shared
-memory (`self._raw_read()`), secrets (`self._secret("NAME")`), and every other grown tool. If a
-file will not load, the other tools keep working. Calling the broken one says which file to fix,
-and the `tools` command marks it.
+`self` gives it the shared memory (`self._raw_read()`), secrets (`self._secret("NAME")`) and every other grown tool. If a file will not load, the others keep working and the agent is told which one to fix.
 
-Built-in tools have the same shape and live in `tools/` at the top of this repo. A grown tool
-cannot take a built-in's name. The agent changes a built-in with `assign_method`, which saves its
-version in `agent_workspace/tools/builtin/`. Delete that file and restart to get the original back.
-
-When the agent drafts a tool with `grow_tool`, the harness first checks that the code holds exactly
-one correctly named top-level function whose first argument is `self`. A replacement uses the same
-name, so callers keep one stable interface.
-
-<p align="center">
-  <img src="docs/images/gap-to-tool.png" alt="Eight steps from a task with a gap to a saved tool the next turn can call" width="100%">
-</p>
-
-*One gap becoming a tool, left to right. Blue is the running turn. Orange is the one gate: the
-draft must be exactly one top-level function whose first argument is `self`. Teal is where the
-tool is kept. Two failed drafts in a row tell the model to stop and change its approach.*
-
-**A skill** is a folder. Only `SKILL.md` is required:
-
-```text
-skills/pricing/
-├── SKILL.md            when to use it, then the instructions
-├── rate-card.md        any other files or folders
-└── tools/
-    └── quote.py        tools that belong to this skill
-```
+A **skill** is a folder. Only `SKILL.md` is required, and it can carry reference files and its own `tools/`:
 
 ```markdown
 ---
 name: pricing
-description: "when preparing a customer price"
+description: "Use when preparing a customer price."
 ---
 
-Confirm quantity and deadline; always include lead time.
+Confirm quantity and deadline. Always include lead time.
 ```
 
-Only the folder name and `description` normally enter context. `read_skill` loads the
-instructions, lists the other files, and makes the skill's tools callable until you type `new`.
-If a skill's tool shares a name with a grown tool, the grown tool wins.
+Write the description with care. It is all Jev sees.
 
-## Loading only what a task needs
+State from simple-agent-2 moves into files the first time you load it, with a backup beside it as `agent_state.json.before-files.bak`.
 
-Up to 20 tools and skills, the agent loads them all. Past that, a picker runs once before each
-task. It reads your request, the recent conversation, and every tool and skill description, and
-only the ones it says yes to go in front of the main model. Built-in tools and specialists are
-always there. A specialist picks from its own set.
+### Learning
 
-The picker is [Jev](https://docs.typesafe.ai), a small decision model. It answers one yes/no
-question per tool and skill, in batches of 100 sent together. On 150 labelled requests over 194
-public skills, the right skill was loaded 144 times, a median of 6 were loaded, and an answer took
-about 0.2 seconds. Add `TYPESAFE_API_KEY` to `.env` to use it. Without a key, or if Jev fails, a
-plain word match picks instead; it found the right skill 122 times in the same test.
-
-When the picker misses something, the agent can call `find_tools` to search the rest. Each pick is
-saved with the task, so feedback and review can see that a description misled it and rewrite the
-description.
-
-Changing the tool list between tasks also resets the provider's prompt cache. In a long
-conversation over a small library, `--picker off` can cost less.
-
-## Corrections and self-review
-
-Use `!fb` when an answer is wrong:
+Type `!fb` when an answer is wrong:
 
 ```text
 !fb use the existing supplier lookup before saying no supplier exists
 ```
 
-The correction becomes a new task that must repair its cause—data, tool, skill, prompt,
-method, identity, or specialist—not merely apologize.
+The agent has to repair the cause, whether that is a tool, a skill, a prompt or a fact in memory.
 
-Every few tasks, maintenance reviews recent real exchanges alongside the current capability
-inventory. It looks for repeated manual work, unused or overlapping capabilities, missed
-skills, recurring corrections, and unreachable stored data. Type `review` to run it now.
+A review also runs after every five tasks, or sooner after two corrections. It looks back over the last 50 tasks for work it keeps doing by hand, skills it missed and tools nobody uses, then changes itself. In one test I asked for five landed costs in a row. The review noticed, wrote a `landed_cost` tool, tested it, and updated the skill to match.
+
+## Benchmark
+
+Both agents ran on Claude Sonnet 5 with the same 40 skills for a fictional parts business. There are 24 short tasks: 20 need one skill, and 4 need none. Each skill holds a house rule (duty on price only, 2.5% handling), so a guess comes out wrong. Each task ran three times on its own, and three times inside a 12-task chat.
 
 <p align="center">
-  <img src="docs/images/corrections.png" alt="!fb, find the source, repair it, look back in review" width="100%">
+  <img src="docs/images/benchmark.png" alt="Four bar charts comparing the two agents on first request tokens, total input tokens, cost and seconds, for fresh tasks and long chats" width="100%">
 </p>
 
-## Terminal commands
+| Measure, per task | Fresh task: v2 | v3 | Change | Long chat: v2 | v3 | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| Tokens in the first request | 6,357 | 5,223 | -18% | 8,465 | 7,695 | -9% |
+| Input tokens, whole task | 11,943 | 10,363 | -13% | 15,736 | 14,348 | -9% |
+| Cost, Jev included | $0.0296 | $0.0255 | -14% | $0.0106 | $0.0101 | -4% |
+| Seconds | 2.78 | 2.95 | no clear change | 2.34 | 2.35 | no clear change |
+| Right answers | 72 of 72 | 72 of 72 | same | 72 of 72 | 72 of 72 | same |
+| Opened the right skill | 72 of 72 | 72 of 72 | same | 72 of 72 | 72 of 72 | same |
 
-```text
-!secret NAME       store a named secret without putting its value in chat
-!secrets           list secret names
-!fb TEXT           correct the last result and repair its cause
-review             run maintenance now
-new                clear the conversation only
-tools              list grown tools
-skills             list skills
-skill NAME         read a skill
-team               list specialists
-identity           show the current assembled system prompt
-raw                show shared memory
-history            show recent task traces
-cost               show this session's model cost
-exit               save and exit
+Jev picked the right skill all 120 times one was needed. A pick took about 0.17 seconds and cost $0.0002.
+
+At 40 skills the savings are modest. They grow with the library:
+
+<p align="center">
+  <img src="docs/images/benchmark-growth.png" alt="Line chart of first request tokens at 40, 100, 160 and 234 skills. simple-agent-2 rises from 6,356 to 12,478. simple-agent-3 stays near 5,300." width="100%">
+</p>
+
+What this does not show:
+
+- The tasks are short and each one fits one skill. Vague requests are harder to pick for.
+- It is not faster. The time saved on reading goes to the pick.
+- The larger libraries add skills from a [public list](https://github.com/typesafe-ai/typesafe-public-examples), with six tasks at each size.
+- Looking ahead is a guess. On eight new opening requests it found 17 of the 25 follow-on skills I had marked by hand.
+- Reviews were off during the test, for both agents.
+
+Every run is in [benchmark/results](benchmark/results/), and the skills are in [benchmark/skills](benchmark/skills/). To repeat it (about $7 in model calls, and it needs both keys):
+
+```bash
+python3 benchmark/run.py prepare ~/simple-agent-benchmark
+python3 benchmark/run.py run ~/simple-agent-benchmark
+python3 benchmark/run.py scale ~/simple-agent-benchmark
+python3 benchmark/summary.py
 ```
 
-## Execution and privacy boundary
+## Options and commands
 
-<p align="center">
-  <img src="docs/images/boundary.png" alt="Model provider on one side of the network; on your machine, the harness, the workspace, and bash" width="100%">
-</p>
+```text
+--provider NAME     model provider (default: anthropic)
+--model ID          model id (default: the provider's own default)
+--picker NAME       who picks: auto, jev, words, off (default: auto; off loads everything)
+--allow-network     tell the agent it may use the network
+--allow-spawn       let the agent start one-off sub-agents
+--no-questions      never stop to ask you
+--quiet             hide the live activity lines
+--state PATH        where the agent's state lives
+--workspace PATH    where its tools, skills and memory live
+```
 
-*Blue marks where work runs: the provider's model, and your shell. Orange is the harness, which
-strips known secret values before anything is logged or sent. Teal is local storage. The dashed
-line is the network; only what enters the model's context crosses it.*
+Inside a session:
 
-The shell and generated Python run in a separate process with a timeout, but they are not a
-hostile-code sandbox: they run with the local user's operating-system authority. Use this
-project as trusted personal automation; use a disposable container before pointing an untrusted
-model at valuable files or credentials.
+```text
+!fb TEXT            correct the last answer and repair its cause
+!secret NAME        store a secret without putting it in the chat
+!secrets            list secret names
+review              run a review now
+new                 start a new conversation; the next pick starts over
+tools, skills       list what it has grown
+skill NAME          read one skill
+team                list specialists
+identity            show the current system prompt
+raw, history, cost  show memory, recent tasks, money spent
+exit                save and leave
+```
 
-Network use is off by instruction by default and enabled with `--allow-network`; this flag is
-not an operating-system firewall. Filesystem access initiated through `survey` stays inside the
-workspace, but arbitrary generated Python cannot be securely confined by Python itself.
+## Privacy and safety
 
-Anything placed into model context is sent to the configured model provider. That may include
-user messages, selected workspace file contents, tool results, memory, prompts, and review
-inventory. With a TypeSafe key and more than 20 tools and skills, your request, recent conversation,
-and tool and skill descriptions also go to TypeSafe. Known stored secret values are redacted from tool output and traces, but do not put
-secrets directly into chat. Use `!secret NAME` instead. Shell commands receive it as the
-`SECRET_NAME` environment variable; grown tools read it with `self._secret("NAME")`.
+- Whatever enters the model's context goes to your model provider. With a TypeSafe key and more than 20 tools and skills, your requests, recent conversation, and tool and skill descriptions also go to TypeSafe.
+- Stored secrets are removed from tool output, history and what Jev gets. Do not type a secret into the chat. Use `!secret`.
+- The shell and the grown tools run as you, on your machine, with a time limit. That is not a sandbox. A review has been seen searching the whole disk for a file. Use a throwaway container if there is anything on the machine you would not hand over.
+- `--allow-network` is an instruction to the model. It is not a firewall.
+- Grown tools are checked for shape, not proven right.
+- One person, one machine. Two sessions cannot share a state file.
 
 ## Development
 
-Install the pinned development tools:
-
 ```bash
 uv pip install --python .venv/bin/python '.[dev]'
-```
-
-Run the gates:
-
-```bash
-.venv/bin/ruff check agent.py llm.py picker.py registry.py settings.py tools tests
+.venv/bin/ruff check agent.py llm.py picker.py registry.py settings.py tools tests benchmark
 .venv/bin/mypy agent.py llm.py picker.py registry.py settings.py tools
-.venv/bin/python -m pytest --cov=agent --cov=picker --cov=registry --cov=tools --cov=llm
+.venv/bin/python -m pytest
 ```
 
-The tests use a fake client and do not call a model provider.
-
-## Project layout
+The tests use a fake model and cost nothing.
 
 ```text
-agent.py          object, self-modification loop, and terminal UI
-tools/            built-in tools, one file each
-picker.py         asks Jev which tools and skills a task needs
-registry.py       reads and writes grown tools and skills as files
-settings.py       caps and timeouts
-llm.py            provider boundary
-defaults.json     first-run seed only
-setup.sh          environment and first-run state creation
-tests/            focused harness tests
-docs/images/      README diagrams; edit docs/images/src/, then re-render
-examples/cfo/     a recorded walkthrough: data, runner, results
-vendor/           pinned local arcllm distribution
+agent.py          the class, the loop and the terminal
+picker.py         asks Jev what a task needs
+registry.py       reads and writes tools and skills as files
+settings.py       every limit and threshold
+llm.py            the one file that knows about model providers
+tools/            built-in tools
+benchmark/        skills, tasks, runner and results
+examples/cfo/     the recorded walkthrough
 ```
 
-The project remains intentionally compact. Split a subsystem only when doing so makes the two
-core ideas easier to see or independently test—not simply to make files shorter.
+## License
 
-## Current limitations
-
-- Generated tools are syntax- and shape-checked, not proven correct.
-- Self-review is model judgment, not a correctness guarantee.
-- The state is single-user and local; there is no synchronization or concurrent writer support.
-- Conversation compaction is lossy. Durable facts belong in memory, not only in chat.
-- Secrets are access-restricted plaintext, not OS-keychain entries.
-
-MIT licensed. Take it apart.
+MIT. See [LICENSE](LICENSE). Take it apart.

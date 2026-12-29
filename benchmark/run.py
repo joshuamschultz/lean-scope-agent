@@ -2,6 +2,7 @@
 
     python3 benchmark/run.py prepare DIR     clone both agents into DIR and give each the skills
     python3 benchmark/run.py run DIR         run every task on both (about $5 of model calls)
+    python3 benchmark/run.py scale DIR       six tasks each at 40 to 234 skills (about $2)
 
 Two ways of working, because they cost differently:
     fresh   every task starts a new conversation
@@ -16,6 +17,7 @@ number comes from the provider's own usage report, not an estimate.
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 import shutil
@@ -23,15 +25,20 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 AGENTS = ("simple-agent-2", "simple-agent-3")
-GITHUB = "git@github.com:joshuamschultz/{}.git"
+GITHUB = "https://github.com/joshuamschultz/{}.git"
 REPEATS = 3
 FRESH_PARTS = 2          # each repeat's fresh tasks are split over this many processes
 CHAT_LENGTH = 12
+SCALE = (40, 100, 160, 234)      # our 40 skills, then more from a public list of 194
+SCALE_TASKS = ("landed", "reorder", "latefee", "partno", "incident", "percent")
+PUBLIC_SKILLS = ("https://raw.githubusercontent.com/typesafe-ai/typesafe-public-examples/"
+                 "pub-20261213-b20456/cookbooks/skill_suggestion/hermes_roster.json")
 FORMAT = "\n\nEnd with one last line in the form ANSWER: <the answer only>."
 
 
@@ -59,6 +66,23 @@ def prepare(folder: Path) -> None:
                     dirs_exist_ok=True)                      # version 3 keeps them as folders
 
 
+def add_public_skills(copy: Path, size: int) -> None:
+    """Grow one agent's library to `size`. Names and descriptions are real;
+    the bodies are left out, because no task here needs them."""
+    roster = json.loads(Path(os.environ["BENCH_ROSTER"]).read_text())[:size - 40]
+    state = json.loads((copy / "state.json").read_text())
+    for item in roster:
+        when = item["description_full"]
+        if "skills" in state:
+            state["skills"].setdefault(item["name"], {"when": when, "body": "-", "uses": 0})
+        folder = copy / "ws/skills" / item["name"]
+        if "skills" not in state and not folder.exists():
+            folder.mkdir(parents=True)
+            (folder / "SKILL.md").write_text(
+                f"---\nname: {item['name']}\ndescription: {json.dumps(when)}\n---\n\n-\n")
+    (copy / "state.json").write_text(json.dumps(state))
+
+
 def is_right(output: str, wanted: str) -> bool:
     lines = re.findall(r"ANSWER:\s*(.+)", output)
     if not lines:
@@ -77,12 +101,12 @@ def is_right(output: str, wanted: str) -> bool:
 def worker(home: Path, mode: str, repeat: int, part: int) -> None:
     """One process: some tasks on one agent. Prints one JSON line per task."""
     sys.path.insert(0, str(home))
-    import os
-
     import agent as module
     tasks = json.loads((HERE / "tasks.json").read_text())
     random.Random(repeat).shuffle(tasks)                     # same order for both agents
-    size = CHAT_LENGTH if mode == "chat" else len(tasks) // FRESH_PARTS
+    if mode == "scale":                                      # here `repeat` is the library size
+        tasks = [t for t in tasks if t["id"] in SCALE_TASKS]
+    size = CHAT_LENGTH if mode == "chat" else len(tasks) // (FRESH_PARTS if mode == "fresh" else 1)
     tasks = tasks[part * size:(part + 1) * size]
     usage: list = []
     salt = ""
@@ -93,6 +117,8 @@ def worker(home: Path, mode: str, repeat: int, part: int) -> None:
         copy = Path(tempfile.mkdtemp(prefix="bench_"))
         shutil.copytree(home / "agent_workspace", copy / "ws")
         shutil.copy(home / "agent_state.json", copy / "state.json")
+        if mode == "scale":
+            add_public_skills(copy, repeat)
         fresh = module.SelfBuildingAgent(workspace=str(copy / "ws"))
         fresh.load(str(copy / "state.json"))
         fresh.tasks_since_maintenance = -10**6               # no self-review mid-test
@@ -113,7 +139,7 @@ def worker(home: Path, mode: str, repeat: int, part: int) -> None:
 
     current = new_agent()
     for position, task in enumerate(tasks):
-        if mode == "fresh" and position:
+        if mode != "chat" and position:
             current = new_agent()
         usage.clear()
         spent, started = current.cost_usd, time.perf_counter()
@@ -139,10 +165,20 @@ def worker(home: Path, mode: str, repeat: int, part: int) -> None:
 
 def run(folder: Path, repeats: int = REPEATS) -> None:
     """Both agents at the same time and under the same load, so time compares fairly."""
+    start(folder, "runs.jsonl", [(name, mode, repeat, part) for repeat in range(repeats)
+                                 for mode in ("fresh", "chat") for part in range(2) for name in AGENTS])
+
+
+def scale(folder: Path) -> None:
+    roster = Path(tempfile.mkdtemp(prefix="bench_")) / "roster.json"
+    urllib.request.urlretrieve(PUBLIC_SKILLS, roster)
+    os.environ["BENCH_ROSTER"] = str(roster)
+    start(folder, "scale.jsonl", [(name, "scale", size, 0) for size in SCALE for name in AGENTS])
+
+
+def start(folder: Path, save_as: str, jobs: list[tuple]) -> None:
     results = HERE / "results"
     results.mkdir(exist_ok=True)
-    jobs = [(name, mode, repeat, part) for repeat in range(repeats) for mode in ("fresh", "chat")
-            for part in range(2) for name in AGENTS]
     lines: list[str] = []
     for i in range(0, len(jobs), 12):
         started = [(job, subprocess.Popen(
@@ -154,7 +190,7 @@ def run(folder: Path, repeats: int = REPEATS) -> None:
             lines += [line for line in out.splitlines() if line.startswith("{")]
             if process.returncode:
                 print("FAILED", job, err[-600:], file=sys.stderr)
-    (results / "runs.jsonl").write_text("\n".join(lines) + "\n")
+    (results / save_as).write_text("\n".join(lines) + "\n")
     print(f"{len(lines)} task runs saved")
 
 
@@ -164,5 +200,7 @@ if __name__ == "__main__":
         prepare(folder)
     elif command == "run":
         run(folder, int(sys.argv[3]) if len(sys.argv) > 3 else REPEATS)
+    elif command == "scale":
+        scale(folder)
     elif command == "worker":
         worker(folder, sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))

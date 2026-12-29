@@ -1,0 +1,41 @@
+<!-- a recorded session, as printed; only the command list line is left out -->
+<div class="card" id="session" style="width:1200px;height:auto;background:#0B1220;padding:34px 40px;border:0"><pre style="font:400 16px/1.55 'JetBrains Mono';color:#E9EAEB;margin:0;white-space:pre-wrap">[loaded: 0 tools, 40 skills, team of 0, identity 2668 chars]
+[anthropic · claude-sonnet-5 · picker: jev, above 20 tools and skills]
+
+&gt; We use 12 of these seals a day and the supplier takes 9 days. At what stock level should we buy more?
+  <span style="color:#7F8DA6">⌕ picked           </span><span style="color:#5A9CFF">3 of 40 (jev)</span>           reorder-point, purchase-approval, incoming-…
+  <span style="color:#7F8DA6">↳ read a note      </span><span style="color:#4ADE80">reorder-point</span>           Use when deciding at what stock level to re…
+  <span style="color:#4ADE80">✓ answered</span>
+
+**Reorder point = 148 units**
+
+Calculation per our reorder-point rule:
+- Daily use × lead time = 12 × 9 = 108
+- Apply 37% safety stock: 108 × 1.37 = 147.96
+- Round up → **148**
+
+So reorder when stock falls to 148 seals (assuming the 12/day figure reflects your actual average daily use — ideally from the last 90 days of data).
+
+  · 2 model calls · 3.6s waiting on the model · 3.8s total
+context: 5 messages, carried note 0 chars
+this turn: 2 model calls, $0.0278, 3.8s
+session: $0.0278 over 2 calls
+&gt; They cost $40 each with $3.50 freight and 6% duty. What do they really cost us?
+  <span style="color:#7F8DA6">⌕ picked           </span><span style="color:#5A9CFF">1 of 40 (jev)</span>           landed-cost
+  <span style="color:#7F8DA6">↳ read a note      </span><span style="color:#4ADE80">landed-cost</span>             Use when working out what an imported or pu…
+  <span style="color:#4ADE80">✓ answered</span>
+
+**Landed cost = $46.90 per unit**
+
+| Line | Calculation | Amount |
+|---|---|---|
+| Unit price | — | $40.00 |
+| Inbound freight | $3.50/unit | $3.50 |
+| Duty | 6% × $40.00 (price only, not freight) | $2.40 |
+| Handling | 2.5% × $40.00 | $1.00 |
+| **Total landed cost** | | **$46.90** |
+
+  · 2 model calls · 2.9s waiting on the model · 3.0s total
+context: 10 messages, carried note 0 chars
+this turn: 2 model calls, $0.0101, 3.0s
+session: $0.0379 over 4 calls</pre></div>

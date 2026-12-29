@@ -60,6 +60,14 @@ def main() -> None:
     chat = {a: [[r["cost_usd"] for r in RUNS if r["agent"] == a and r["mode"] == "chat"
                  and r["position"] == i] for i in range(12)] for a in AGENTS}
     out["chat_cost_by_task"] = {a: [st.mean(x) for x in chat[a]] for a in AGENTS}
+    scale = [json.loads(x) for x in (HERE / "results/scale.jsonl").read_text().splitlines()]
+    out["scale"] = [{"skills": size, "runs_each": len(scale) // 8, **{
+        f"{a}_{name}": st.mean(measure(r) for r in scale if r["agent"] == a and r["repeat"] == size)
+        for a in AGENTS for name, measure in MEASURES.items()}}
+        for size in sorted({r["repeat"] for r in scale})]
+    for row in out["scale"]:
+        print(row["skills"], "skills:", *(f"{a[-1]}: {row[a + '_first_window']:.0f} tokens "
+              f"${row[a + '_cost_usd']:.4f}  right {row[a + '_right']:.0%}" for a in AGENTS))
     print("\njev:", out["jev"])
     print("chat cost by position:", {a: [round(x, 4) for x in v]
                                      for a, v in out["chat_cost_by_task"].items()})
