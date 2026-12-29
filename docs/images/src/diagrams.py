@@ -20,7 +20,7 @@ from diagram import Diagram, P, page  # noqa: E402
 
 def the_object():
     """Two planes: one turn on the left, the stored definition and its upkeep on the right."""
-    d = Diagram(960, 640, aria="One turn of simple-agent. On the left, an azure request path: your task, "
+    d = Diagram(960, 640, aria="One turn of Lean Scope Agent. On the left, an azure request path: your task, "
                 "act() assembling the prompt and tool list from the current state, the model choosing a lever, "
                 "the lever running, then the answer and a save. On the right, an orange container of "
                 "self-modification levers, a teal box for the agent's files, and a purple maintenance box.")
@@ -122,5 +122,5 @@ def boundary():
 
 
 if __name__ == "__main__":
-    (HERE / "diagrams.html").write_text(page([the_object(), gap_to_tool(), boundary()], "simple-agent diagrams"))
+    (HERE / "diagrams.html").write_text(page([the_object(), gap_to_tool(), boundary()], "Lean Scope Agent diagrams"))
     print("wrote diagrams.html")

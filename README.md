@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/header.jpg" alt="simple-agent-3: an agent that builds its own tools and skills, and loads only the ones each task needs" width="100%">
+  <img src="assets/header.jpg" alt="Lean Scope Agent: an agent that builds its own tools and skills, and loads only the ones each task needs" width="100%">
 </p>
 
-# simple-agent-3
+# Lean Scope Agent
 
 An agent that builds its own tools and skills, and shows the model only the ones your task needs.
 
@@ -36,8 +36,8 @@ There is no agent framework underneath. It is one Python class, `SelfBuildingAge
 You need Python 3.11 or newer.
 
 ```bash
-git clone https://github.com/joshuamschultz/simple-agent-3
-cd simple-agent-3
+git clone https://github.com/joshuamschultz/lean-scope-agent
+cd lean-scope-agent
 ./setup.sh
 ```
 
@@ -218,9 +218,9 @@ uv pip install --python .venv/bin/python '.[dev]'
 
 The tests use a fake model and cost nothing.
 
-## Compared with simple-agent-2
+## Compared with Lean Adapt Agent
 
-[simple-agent-2](https://github.com/joshuamschultz/simple-agent-2) is the version before this one. It keeps its tools and skills in one JSON file and lists all of them on every request. Its state moves into files the first time you load it here, with a backup beside it as `agent_state.json.before-files.bak`.
+[Lean Adapt Agent](https://github.com/joshuamschultz/lean-adapt-agent) is the version before this one. It keeps its tools and skills in one JSON file and lists all of them on every request. Its state moves into files the first time you load it here, with a backup beside it as `agent_state.json.before-files.bak`.
 
 I ran both on the same skills and the same tasks. Both ran on Claude Sonnet 5 with the same 40 skills for a fictional parts business. There are 24 short tasks: 20 need one skill, and 4 need none. Each skill holds a house rule (duty on price only, 2.5% handling), so a guess comes out wrong. Each task ran three times on its own, and three times inside a 12-task chat.
 
@@ -241,7 +241,7 @@ Jev picked the right skill all 120 times one was needed. A pick took about 0.17 
 
 At 40 skills the savings are modest. They grow with the library:
 
-| Skills in the library | simple-agent-2, first request | simple-agent-3, first request | Cost per task |
+| Skills in the library | Lean Adapt Agent, first request | Lean Scope Agent, first request | Cost per task |
 |---:|---:|---:|---:|
 | 40 | 6,356 tokens | 5,288 tokens | 15% lower |
 | 100 | 8,198 tokens | 5,338 tokens | 31% lower |
@@ -249,7 +249,7 @@ At 40 skills the savings are modest. They grow with the library:
 | 234 | 12,478 tokens | 5,399 tokens | 50% lower |
 
 <p align="center">
-  <img src="docs/images/benchmark-growth.png" alt="Line chart of first request tokens at 40, 100, 160 and 234 skills. simple-agent-2 rises from 6,356 to 12,478. simple-agent-3 stays near 5,300." width="100%">
+  <img src="docs/images/benchmark-growth.png" alt="Line chart of first request tokens at 40, 100, 160 and 234 skills. Lean Adapt Agent rises from 6,356 to 12,478. Lean Scope Agent stays near 5,300." width="100%">
 </p>
 
 What this does not show:
