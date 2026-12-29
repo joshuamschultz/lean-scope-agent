@@ -6,7 +6,7 @@
 
 An agent that builds its own tools and skills, and shows the model only the ones your task needs.
 
-**See it work:** [examples/cfo](examples/cfo/) is a full recorded run. A new agent starts with 50 finance skills and a fictional manufacturer's books. It takes three corrections, writes two tools, rewrites four of its skills, and goes from about 15 tool calls per answer to between 3 and 5 per report.
+**See it work:** [examples/cfo](examples/cfo/) is a full recorded run. A new agent starts with 50 finance skills and a fictional manufacturer's books. It takes three corrections, writes five tools and a new skill, and remembers what it learned in a new conversation. Told a sales commission rule once, it got five months right to the cent.
 
 ## Why it matters
 
@@ -124,7 +124,8 @@ agent_workspace/
 ├── tools/                  grown tools, one Python file each
 │   └── builtin/            the agent's rewrites of built-in tools
 ├── skills/                 one folder per skill
-├── memory.data             facts about your world
+├── memory.md               facts about your world, shown at the start of every conversation
+├── memory.data             records its grown tools keep
 ├── traces.jsonl            full history
 ├── .secrets.json           named secrets, readable only by you
 └── team/                   specialist workspaces
@@ -164,9 +165,13 @@ Type `!fb` when an answer is wrong:
 !fb use the existing supplier lookup before saying no supplier exists
 ```
 
-The agent has to repair the cause, whether that is a tool, a skill, a prompt or a fact in memory.
+The agent has to repair the cause, whether that is a tool, a skill, a prompt or a fact in `memory.md`.
 
-A review also runs after every five tasks, or sooner after two corrections. It looks back over the last 50 tasks for work it keeps doing by hand, skills it missed and tools nobody uses, then changes itself. In one test I asked for five landed costs in a row. The review noticed, wrote a `landed_cost` tool, tested it, and updated the skill to match.
+A review also runs after every five tasks, or sooner after two corrections. It reads back over the last 50 tasks in full, with the skills it opened and what is in memory. It looks for work it keeps doing by hand, skills it missed and tools nobody uses, then changes itself. It has 24 steps and is told how many are left. If it runs out, it is recorded as failed.
+
+In the [CFO example](examples/cfo/) the agent wrote one overdue letter in a house style it was told once. The next review saved that style as a skill, and the later letters followed it.
+
+`memory.md` is a plain text file. The agent edits it with `bash`, and you can edit it too.
 
 ## Options and commands
 

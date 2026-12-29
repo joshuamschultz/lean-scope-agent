@@ -253,13 +253,13 @@
     }
   },
   "prompts": {
-    "identity": "You are an agent: one object whose current definition you edit while you work. Your tools and skills are files in the root workspace (tools/<name>.py and skills/<name>/SKILL.md); your prompts, rewritten methods, specialists, and history are in agent_state.json.\n\nOne shell tool, bash, runs in the agent workspace with your permissions and a timeout you set. Build what the task needs there: inspect, write, install, run, call. A script that works is a tool you have not saved yet \u2014 grow_tool turns it into a method of yours, same name replaces. Skills are prose for judgment code can't hold; memory is facts about the user's world. You are one Python OBJECT, and self-modification is your primary lever. Your whole definition \u2014 tools, skills, prompts, rewritten methods, memory, specialists \u2014 is yours to edit while you work. That makes improving yourself one move among several, all equal in principle:\n\n- TOOLS (grow_tool): permanentize deterministic work as a callable method. Same name replaces.\n- SKILLS (grow_skill): prose judgment code can't hold; rewrite whenever you learn better. A skill is a folder: add reference files and its own tools/ beside SKILL.md with bash.\n- MEMORY (the raw store): facts about the user's world.\n- METHODS (assign_method): rewrite ANY of your own methods \u2014 run, act, review, the draft prompt itself \u2014 live and saved, rebound on load. This is how you get more efficient at the work itself, not just at individual tasks: a loop that wastes iterations, a review that grades the wrong thing, a draft prompt that keeps producing uncallable code \u2014 all rewritable in place. Reach for it when you notice the same inefficiency recur across turns.\n- TEAM (create_specialist / call_specialist): move owned work out of your context into named specialists.\n\nThe harness stays boring on purpose; the object is what evolves. When a pattern of wasted effort shows up in your maintenance reviews, ask which lever absorbs it \u2014 and if it's the loop itself, rewrite the loop.\n\nAfter each turn a meter line shows where your context stands and what the turn cost. Your context is yours to manage: compact drops old exchanges, anything that must survive goes in the note. Past the window edge the harness folds what falls off on its own; you rarely need it.\n\nCorrected by the user? Ground truth \u2014 fix the source: memory, tool, skill, prompt, method, or specialist, and say what you changed. Ask only when a choice is genuinely theirs and the answers lead to different work. Generated code runs locally with the user's authority; keep file work in the workspace and never ask for secret values in chat \u2014 they arrive as SECRET_<NAME> environment variables.",
+    "identity": "You are an agent: one object whose current definition you edit while you work. Your tools and skills are files in the root workspace (tools/<name>.py and skills/<name>/SKILL.md); your prompts, rewritten methods, specialists, and history are in agent_state.json.\n\nOne shell tool, bash, runs in the agent workspace with your permissions and a timeout you set. Build what the task needs there: inspect, write, install, run, call. A script that works is a tool you have not saved yet \u2014 grow_tool turns it into a method of yours, same name replaces. Skills are prose for judgment code can't hold; memory is facts about the user's world. You are one Python OBJECT, and self-modification is your primary lever. Your whole definition \u2014 tools, skills, prompts, rewritten methods, memory, specialists \u2014 is yours to edit while you work. That makes improving yourself one move among several, all equal in principle:\n\n- TOOLS (grow_tool): permanentize deterministic work as a callable method. Same name replaces.\n- SKILLS (grow_skill): prose judgment code can't hold; rewrite whenever you learn better. A skill is a folder: add reference files and its own tools/ beside SKILL.md with bash.\n- MEMORY (memory.md): facts about the user's world, one short line each. Every new conversation starts with this file in view; edit it with bash. Grown tools keep larger records in the raw store.\n- METHODS (assign_method): rewrite ANY of your own methods \u2014 run, act, review, the draft prompt itself \u2014 live and saved, rebound on load. This is how you get more efficient at the work itself, not just at individual tasks: a loop that wastes iterations, a review that grades the wrong thing, a draft prompt that keeps producing uncallable code \u2014 all rewritable in place. Reach for it when you notice the same inefficiency recur across turns.\n- TEAM (create_specialist / call_specialist): move owned work out of your context into named specialists.\n\nThe harness stays boring on purpose; the object is what evolves. When a pattern of wasted effort shows up in your maintenance reviews, ask which lever absorbs it \u2014 and if it's the loop itself, rewrite the loop.\n\nAfter each turn a meter line shows where your context stands and what the turn cost. Your context is yours to manage: compact drops old exchanges, anything that must survive goes in the note. Past the window edge the harness folds what falls off on its own; you rarely need it.\n\nCorrected by the user? Ground truth \u2014 fix the source: memory, tool, skill, prompt, method, or specialist, and say what you changed. Ask only when a choice is genuinely theirs and the answers lead to different work. Generated code runs locally with the user's authority; keep file work in the workspace and never ask for secret values in chat \u2014 they arrive as SECRET_<NAME> environment variables.",
     "draft": "Build one deterministic Python tool for this gap:\n{gap_description}\n\nExisting tool contracts:\n{existing}\n\nPrefer replacing an overlapping tool by using its exact name. The tool may call existing tools as self.<name>(...). It may use self._raw_read(), self._raw_write(json_text), and self._secret(name). {network}\n\nReturn only JSON:\n{{\"name\":\"snake_case\",\"description\":\"what it does and when to use it, under {TOOL_SUMMARY_CHARS} characters\",\"code\":\"def name(self, typed_args) -> type:\\n    ...\"}}\n\nRequirements: exactly one top-level function; first argument self; annotate every argument; use parameters for paths; return descriptive FAILED: strings for expected bad input; preserve unrelated keys when changing the shared JSON store.",
     "survey": "Read this part of a large source and answer only what it contributes to the question. Preserve exact names, values, and paths. Do not speculate or discuss the chunking. If it contributes nothing, answer exactly: nothing here\n\nQuestion: {question}\nPart {part} of {parts}.",
     "merge": "Merge the supplied findings into one direct answer to this question: {question}\n\nDeduplicate records, preserve exact values, and return only the answer.",
     "carried": "Earlier conversation, compacted as facts:\n{summary}",
     "compact": "Replace the older conversation with one compact factual note. Combine the previous note with the supplied exchanges. Preserve user facts, decisions, corrections, exact identifiers, and unfinished requests. Drop chatter, reasoning, and superseded results.\n\nPrevious note:\n{summary}",
-    "review": "Review the last {REVIEW_WINDOW} real exchanges and the current capability inventory. Find repeated failures, corrections not fixed at their source, unused or overlapping tools, skills that should have been loaded, repeated manual work that should become a tool, and unreachable or split stored data. Make the smallest durable fixes using the agent's existing levers. End with a short account of what changed.\n\nEXCHANGES\n{transcript}\n\nINVENTORY\n{inventory}"
+    "review": "Review the last {REVIEW_WINDOW} real exchanges and your own inventory, then improve yourself. Everything you need is below: the exchanges, your tools, the skills you opened, your memory store and your prompts. Read a file only to confirm a change you are about to make. Your files are all in the workspace; never search outside it.\n\nLook for:\n- a correction that was not fixed at its source\n- a finding that lives only in an answer below: a cause you worked out, a date something started, a decision the user made. If a later task will need it, check it against the data and add it to memory.md as one short dated line. A new conversation sees none of these answers, but it starts with memory.md in view. How to do a kind of work belongs in a skill instead\n- a claim in one answer that another answer or the data contradicts\n- manual work done more than once that should be a tool, or a tool that lacks something you kept adding by hand\n- tools or skills that overlap, never load when needed, or say the wrong thing\n\nMake each change as soon as you are sure of it, with your existing levers, smallest first. Keep what the user has told you exactly as they said it. If nothing needs changing, say so and stop. End with a short account of what changed and why.\n\nEXCHANGES\n{transcript}\n\nINVENTORY\n{inventory}"
   },
   "overrides": {},
   "skill_uses": {
@@ -274,11 +274,16 @@
   "traces": [
     {
       "task": "I run Fernhill Manufacturing. You are our new finance assistant. Our books are in company_data/ as CSV files, closed through June 2026. Learn what is there, then tell me in plain words how the first half of 2026 went compared with the first half of 2025.",
-      "output": "Now I have a full picture. Let me pull it together.\n\n## Fernhill Manufacturing \u2014 H1 2026 vs H1 2025\n\n**Bottom line: Revenue grew, but profit shrank.** Sales are up a healthy 6.8%, but costs grew faster, so we made about $182,000 less profit than the same six months last year \u2014 even though the top line looks stronger.\n\n**The numbers**\n\n| | H1 2025 | H1 2026 | Change |\n|---|---|---|---|\n| Revenue | $7.25M | $7.74M | +$490K (+6.8%) |\n| Gross profit | $3.01M | $3.00M | \u2013$7K |\n| Gross margin | 41.6% | 38.8% | \u20132.7 pts |\n| Operating income | $1.07M | $0.91M | \u2013$154K |\n| Net income | $1.07M | $0.89M ",
+      "output": "I've gone through the full set of books \u2014 income statement, budget, cash/debt, invoices, bills, customers, and headcount \u2014 for January\u2013June of both years. Here's how the first half of 2026 compares to the first half of 2025, in plain terms:\n\n## The headline\n**Revenue grew nicely, but profit fell.** Sales were up, margins shrank, and a few new costs showed up \u2014 so less of each sales dollar made it to the bottom line.\n\n## Revenue: up 6.8%, and it's real growth\n- H1 2026 revenue: $7.74M vs. H1 2025: $7.25M (+$491K, +6.8%)\n- This came from **price increases of roughly 5\u201310%** across nearly every customer \u2014 the number of invoices per customer was *identical* both years, so we're not selling more units, we're charging more for the same volume.\n- The one related-party customer, Fernhill Canada, was flat at $510K both years \u2014 so the growth is coming from genuine, arms-length customers, not internal shuffling. Good news on revenue quality.\n- Commercial grew fastest (+10.3%), Retail +6.0%, Industrial +4.6%.\n\n## Gross margin: this is the real story \u2014 it shrank\n- Gross margin fell from **41.6% to 38.8%** of revenue \u2014 about a 2.8 point drop.\n- The cause is clear: **materials costs grew 14.0%, more than double the rate revenue grew (6.8%)**. Labor and freight costs stayed essentially flat as a percent of revenue, so this is specifically a materials/input-cost (or possibly under-pricing-for-cost) problem, not a labor efficiency issue.\n- It hit hardest in **Commercial** \u2014 materials cost went from 37.1% to 42.3% of revenue there. Industrial also slipped (40.0%\u219241.3%). Retail held up best (32.7%\u219233.2%).\n- Versus the 2026 budget, materials costs ran **11.6% over plan** even though revenue beat budget by 4.1% \u2014 so this wasn't planned for and needs a look at vendor pricing or materials mix.\n\n## Operating costs: a few line items spiked\n- Travel nearly doubled (+98.7%), Software rose 25% \u2014 both are small dollar amounts (~$52K and ~$22K respectively) but worth asking about.\n- New in 2026: **$28.2K of interest expense** that didn't exist in H1 2025 \u2014 tied to the credit line, see below.\n\n## Bottom line\n- Operating income fell 14.4% ($1.07M \u2192 $0.91M)\n- Net income fell 17.0% ($1.07M \u2192 $0.89M)\n- So despite selling more, we kept less of it \u2014 almost entirely because materials costs outran the price increases.\n\n## Cash and debt\n- Cash still grew in H1 2026, but much more slowly: +$276K vs. +$879K in H1 2025.\n- Why: in April 2026 we made a **$1.65M capital purchase** (capex) and drew **$1.2M on the credit line** (of a $2M limit) to help fund it \u2014 that draw is still outstanding as of June 30. That explains the new interest expense too.\n\n## Receivables\n- $1.94M in open invoices as of June 30, 2026 \u2014 but only two are actually overdue, both from Corvid Logistics, totaling about $293K. Collections are otherwise in good shape.\n\n## Headcount\n- Barely moved: 82 \u2192 85 FTE. So the extra labor cost was wage growth, not more hiring.\n\n**Bottom line for you:** the growth is real, but it's being eaten by materials costs rising faster than our price increases. If I were prioritizing one thing to dig into next, it's materials pricing/vendor costs \u2014 that's the single biggest swing factor, and it's concentrated in the Commercial product line.",
       "used": [
         "bash",
         "read_skill",
         "read_skill",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "read_skill",
         "read_skill",
         "bash",
         "bash",
@@ -294,11 +299,6 @@
         "bash",
         "bash",
         "bash",
-        "bash",
-        "bash",
-        "bash",
-        "bash",
-        "read_skill",
         "bash"
       ],
       "outcome": true,
@@ -308,9 +308,9 @@
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && ls -la && echo \"---\" && for f in *.csv; do echo \"== $f ==\"; head -3 \"$f\"; echo \"rows: $(wc -l < \"$f\")\"; echo; done"
+            "command": "cd company_data 2>/dev/null && ls -la && echo \"---\" && find . -type f | head -50"
           },
-          "result": "total 144\ndrwxr-xr-x@ 9 user  staff    288 Dec 28 18:46 .\ndrwxr-xr-x@ 6 user  staff    192 Dec 28 18:46 ..\n-rw-r--r--@ 1 user  staff   9961 Dec 28 18:46 bills.csv\n-rw-r--r--@ 1 jo"
+          "result": "total 144\ndrwxr-xr-x@ 9 user  staff    288 Dec 28 20:07 .\ndrwxr-xr-x@ 6 user  staff    192 Dec 28 20:07 ..\n-rw-r--r--@ 1 user  staff   9961 Dec 28 20:07 bills.csv\n-rw-r--r--@ 1 jo"
         },
         {
           "tool": "read_skill",
@@ -319,6 +319,46 @@
             "name": "flux-analysis"
           },
           "result": "SKILL flux-analysis \u2014 Use when explaining why results moved between two periods, such as this month against last month or this year against last.\n\n# Flux analysis\n\nCompare like periods of equal length"
+        },
+        {
+          "tool": "read_skill",
+          "ok": true,
+          "args": {
+            "name": "month-end-report"
+          },
+          "result": "SKILL month-end-report \u2014 Use when writing the monthly report for the owner or leadership. Covers what goes in, how long it is and how each point is backed up.\n\n# Month end report\n\nCover results, cash,"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && for f in *.csv; do echo \"=== $f ===\"; head -5 \"$f\"; echo \"... (rows: $(wc -l < \"$f\"))\"; echo; done"
+          },
+          "result": "=== bills.csv ===\nbill_id,vendor,category,bill_date,due_date,amount,paid_date\nBILL-50001,Bracken Steel,materials,2025-01-04,2025-02-03,233394.66,2025-02-02\nBILL-50002,Orrin Alloys,materials,2025-01-18"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nrows = list(csv.DictReader(open('income_statement_monthly.csv')))\naccounts = sorted(set(r['account'] for r in rows))\nlines = sorted(set(r['product_line'] for r in rows))\nmonths = sorted(set(r['month'] for r in rows))\nprint('accounts:', accounts)\nprint('product lines:', lines)\nprint('months:', months)\n\"\n"
+          },
+          "result": "accounts: ['COGS - Labor', 'COGS - Materials', 'Freight-In', 'Interest Expense', 'Marketing', 'Professional Fees', 'Rent', 'Revenue', 'Salaries & Benefits', 'Software', 'Travel', 'Utilities']\nproduct "
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nrows = list(csv.DictReader(open('income_statement_monthly.csv')))\n\nh1_2025 = [m for m in ['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06']]\nh1_2026 = [m for m in ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']]\n\ndef agg(months, by=None):\n    d = defaultdict(float)\n    for r in rows:\n        if r['month'] in months:\n            key = r['account'] if by is None else (r['account'], r[by])\n            d[key] += float(r['amount'])\n    return d\n\na25 = agg(h1_2025)\na26 = agg(h1_2026)\n\naccounts = sorted(set(list(a25.keys())+list(a26.keys())))\nprint(f'{\\\"Account\\\":25s} {\\\"H1 2025\\\":>15s} {\\\"H1 2026\\\":>15s} {\\\"Change\\\":>15s} {\\\"Change%\\\":>9s}')\nfor acc in accounts:\n    v25 = a25.get(acc,0)\n    v26 = a26.get(acc,0)\n    chg = v26-v25\n    pct = (chg/v25*100) if v25 else float('nan')\n    print(f'{acc:25s} {v25:15,.2f} {v26:15,.2f} {chg:15,.2f} {pct:8.1f}%')\n\"\n"
+          },
+          "result": "Account                           H1 2025         H1 2026          Change   Change%\nCOGS - Labor                 1,237,772.16    1,321,109.68       83,337.52      6.7%\nCOGS - Materials             2,7"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nrows = list(csv.DictReader(open('income_statement_monthly.csv')))\n\nh1_2025 = ['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06']\nh1_2026 = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']\n\ndef agg(months, by=None):\n    d = defaultdict(float)\n    for r in rows:\n        if r['month'] in months:\n            key = r['account'] if by is None else (r['account'], r[by])\n            d[key] += float(r['amount'])\n    return d\n\na25 = agg(h1_2025)\na26 = agg(h1_2026)\n\ncogs_accts = ['COGS - Materials','COGS - Labor','Freight-In']\nopex_accts = ['Marketing','Professional Fees','Rent','Salaries & Benefits','Software','Travel','Utilities']\n\ndef summarize(a):\n    rev = a['Revenue']\n    cogs = sum(a[c] for c in cogs_accts)\n    gp = rev - cogs\n    opex = sum(a[c] for c in opex_accts)\n    oi = gp - opex\n    interest = a['Interest Expense']\n    ni = oi - interest\n    return rev, cogs, gp, opex, oi, interest, ni\n\nr25 = summarize(a25)\nr26 = summarize(a26)\nlabels = ['Revenue','COGS','Gross Profit','OpEx','Operating Income','Interest Exp','Net Income']\nfor lbl, v25, v26 in zip(labels, r25, r26):\n    chg = v26-v25\n    gm25 = v25\n    print(f'{lbl:20s} H1-25: {v25:13,.2f}   H1-26: {v26:13,.2f}   Chg: {chg:13,.2f}  Chg%: {(chg/v25*100 if v25 else float(\\\"nan\\\")):7.1f}%')\n\nprint()\nprint('Gross margin %:')\nprint('2025:', r25[2]/r25[0]*100)\nprint('2026:', r26[2]/r26[0]*100)\nprint()\nprint('Operating margin %:')\nprint('2025:', r25[4]/r25[0]*100)\nprint('2026:', r26[4]/r26[0]*100)\n\"\n"
+          },
+          "result": "Revenue              H1-25:  7,248,121.72   H1-26:  7,738,812.94   Chg:    490,691.22  Chg%:     6.8%\nCOGS                 H1-25:  4,235,951.90   H1-26:  4,734,123.48   Chg:    498,171.58  Chg%:    11"
         },
         {
           "tool": "read_skill",
@@ -340,57 +380,41 @@
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\naccs=set(); pls=set()\nwith open('income_statement_monthly.csv') as f:\n    r=csv.DictReader(f)\n    for row in r:\n        accs.add(row['account']); pls.add(row['product_line'])\nprint('accounts:', sorted(accs))\nprint('product_lines:', sorted(pls))\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nrows = list(csv.DictReader(open('income_statement_monthly.csv')))\n\nh1_2025 = ['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06']\nh1_2026 = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']\n\ndef agg_by_line(months):\n    d = defaultdict(lambda: defaultdict(float))\n    for r in rows:\n        if r['month'] in months:\n            d[r['product_line']][r['account']] += float(r['amount'])\n    return d\n\na25 = agg_by_line(h1_2025)\na26 = agg_by_line(h1_2026)\n\nlines = sorted(set(list(a25.keys())+list(a26.keys())))\ncogs_accts = ['COGS - Materials','COGS - Labor','Freight-In']\n\nprint(f'{\\\"Line\\\":12s} {\\\"Rev25\\\":>12s} {\\\"Rev26\\\":>12s} {\\\"RevChg%\\\":>9s} {\\\"GP25\\\":>12s} {\\\"GP26\\\":>12s} {\\\"GM25%\\\":>7s} {\\\"GM26%\\\":>7s}')\nfor line in lines:\n    rev25 = a25[line].get('Revenue',0)\n    rev26 = a26[line].get('Revenue',0)\n    cogs25 = sum(a25[line].get(c,0) for c in cogs_accts)\n    cogs26 = sum(a26[line].get(c,0) for c in cogs_accts)\n    gp25 = rev25-cogs25\n    gp26 = rev26-cogs26\n    gm25 = gp25/rev25*100 if rev25 else float('nan')\n    gm26 = gp26/rev26*100 if rev26 else float('nan')\n    revchg = (rev26-rev25)/rev25*100 if rev25 else float('nan')\n    print(f'{line:12s} {rev25:12,.0f} {rev26:12,.0f} {revchg:8.1f}% {gp25:12,.0f} {gp26:12,.0f} {gm25:6.1f}% {gm26:6.1f}%')\n\"\n"
           },
-          "result": "accounts: ['COGS - Labor', 'COGS - Materials', 'Freight-In', 'Interest Expense', 'Marketing', 'Professional Fees', 'Rent', 'Revenue', 'Salaries & Benefits', 'Software', 'Travel', 'Utilities']\nproduct_"
+          "result": "Line                Rev25        Rev26   RevChg%         GP25         GP26   GM25%   GM26%\nCommercial      2,524,494    2,783,668     10.3%    1,067,979    1,036,033   42.3%   37.2%\nCorporate         "
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && cat customers.csv"
+            "command": "cd company_data && python3 -c \"\nimport csv\nrows = list(csv.DictReader(open('income_statement_monthly.csv')))\ncorp = [r for r in rows if r['product_line']=='Corporate']\nfrom collections import defaultdict\nd = defaultdict(float)\nfor r in corp:\n    d[r['account']] += float(r['amount'])\nfor k,v in d.items():\n    print(k,v)\n\"\n"
           },
-          "result": "customer,segment,payment_terms_days,intercompany\nCorvid Logistics,Commercial,45,no\nAlder & Finch Builders,Industrial,30,no\nMarrow Street Hardware,Retail,30,no\nQuillon Rail Services,Industrial,45,no\nSa"
+          "result": "Salaries & Benefits 3911303.35\nRent 684000.0\nSoftware 282800.0\nMarketing 431392.73\nTravel 212889.93\nProfessional Fees 283321.13999999996\nUtilities 199550.78\nInterest Expense 28200.0"
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\ndata = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))  # period -> account -> product_line -> amount\nwith open('income_statement_monthly.csv') as f:\n    r = csv.DictReader(f)\n    for row in r:\n        m = row['month']\n        y, mo = m.split('-')\n        mo=int(mo)\n        if mo<=6:\n            if y=='2025': period='H1_2025'\n            elif y=='2026': period='H1_2026'\n            else: continue\n            data[period][row['account']][row['product_line']] += float(row['amount'])\n\naccounts = ['Revenue','COGS - Materials','COGS - Labor','Freight-In','Salaries & Benefits','Marketing','Professional Fees','Rent','Software','Travel','Utilities','Interest Expense']\nfor period in ['H1_2025','H1_2026']:\n    print('===',period,'===')\n    for acc in accounts:\n        tot = sum(data[period][acc].values())\n        print(f'{acc:25s} {tot:>15,.2f}')\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\nrows = list(csv.DictReader(open('income_statement_monthly.csv')))\nd = defaultdict(set)\nfor r in rows:\n    d[r['account']].add(r['product_line'])\nfor k,v in d.items():\n    print(k, v)\n\"\n"
           },
-          "result": "=== H1_2025 ===\nRevenue                      7,248,121.72\nCOGS - Materials             2,750,310.14\nCOGS - Labor                 1,237,772.16\nFreight-In                     247,869.60\nSalaries & Benef"
+          "result": "Revenue {'Commercial', 'Retail', 'Industrial'}\nCOGS - Materials {'Commercial', 'Retail', 'Industrial'}\nCOGS - Labor {'Commercial', 'Retail', 'Industrial'}\nFreight-In {'Commercial', 'Retail', 'Industri"
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\ndata = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))\nwith open('income_statement_monthly.csv') as f:\n    r = csv.DictReader(f)\n    for row in r:\n        m = row['month']\n        y, mo = m.split('-')\n        mo=int(mo)\n        if mo<=6:\n            if y=='2025': period='H1_2025'\n            elif y=='2026': period='H1_2026'\n            else: continue\n            data[period][row['account']][row['product_line']] += float(row['amount'])\n\nfor period in ['H1_2025','H1_2026']:\n    print('===',period,'Revenue by line===')\n    for pl,amt in sorted(data[period]['Revenue'].items(), key=lambda x:-x[1]):\n        print(f'{pl:15s} {amt:>15,.2f}')\nprint()\nfor period in ['H1_2025','H1_2026']:\n    rev = sum(data[period]['Revenue'].values())\n    cogs = sum(data[period]['COGS - Materials'].values())+sum(data[period]['COGS - Labor'].values())+sum(data[period]['Freight-In'].values())\n    gp = rev-cogs\n    opex = sum(sum(data[period][a].values()) for a in ['Salaries & Benefits','Marketing','Professional Fees','Rent','Software','Travel','Utilities'])\n    interest = sum(data[period]['Interest Expense'].values())\n    oi = gp - opex\n    ni = oi - interest\n    print(period, 'Revenue',rev,'COGS',cogs,'GP',gp,'GM%',gp/rev*100,'Opex',opex,'OpInc',oi,'Interest',interest,'NetInc',ni)\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nrows = list(csv.DictReader(open('customers.csv')))\nfor r in rows:\n    print(r)\n\"\n"
           },
-          "result": "=== H1_2025 Revenue by line===\nIndustrial         3,691,134.41\nCommercial         2,524,494.46\nRetail             1,032,492.85\n=== H1_2026 Revenue by line===\nIndustrial         3,861,060.94\nCommercial"
+          "result": "{'customer': 'Corvid Logistics', 'segment': 'Commercial', 'payment_terms_days': '45', 'intercompany': 'no'}\n{'customer': 'Alder & Finch Builders', 'segment': 'Industrial', 'payment_terms_days': '30', "
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\ndata = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))\nwith open('income_statement_monthly.csv') as f:\n    r = csv.DictReader(f)\n    for row in r:\n        m = row['month']\n        y, mo = m.split('-')\n        mo=int(mo)\n        if mo<=6:\n            if y=='2025': period='H1_2025'\n            elif y=='2026': period='H1_2026'\n            else: continue\n            data[period][row['account']][row['product_line']] += float(row['amount'])\n\n# COGS breakdown by product line\nfor acc in ['COGS - Materials','COGS - Labor','Freight-In']:\n    print('===',acc,'===')\n    for pl in ['Industrial','Commercial','Retail','Corporate']:\n        v25 = data['H1_2025'][acc][pl]\n        v26 = data['H1_2026'][acc][pl]\n        print(f'{pl:12s} 2025:{v25:>12,.2f}  2026:{v26:>12,.2f}  diff:{v26-v25:>12,.2f}')\nprint()\n# Revenue by line with margin calc per line\nfor pl in ['Industrial','Commercial','Retail']:\n    for period in ['H1_2025','H1_2026']:\n        rev = data[period]['Revenue'][pl]\n        cogs = data[period]['COGS - Materials'][pl]+data[period]['COGS - Labor'][pl]+data[period]['Freight-In'][pl]\n        gm = (rev-cogs)/rev*100 if rev else 0\n        print(pl, period, 'rev',round(rev,0),'cogs',round(cogs,0),'gm%',round(gm,1))\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\ninv = list(csv.DictReader(open('invoices.csv')))\ncust = {r['customer']: r for r in csv.DictReader(open('customers.csv'))}\n\nh1_2025 = ['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06']\nh1_2026 = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']\n\ndef month(d): return d[:7]\n\ndef agg(months):\n    d = defaultdict(float)\n    for r in inv:\n        if month(r['issue_date']) in months:\n            d[r['customer']] += float(r['amount'])\n    return d\n\na25 = agg(h1_2025)\na26 = agg(h1_2026)\n\ncusts = sorted(set(list(a25.keys())+list(a26.keys())))\nprint(f'{\\\"Customer\\\":28s} {\\\"Segment\\\":10s} {\\\"Interco\\\":8s} {\\\"2025\\\":>12s} {\\\"2026\\\":>12s} {\\\"Chg%\\\":>8s}')\nfor c in custs:\n    v25=a25.get(c,0); v26=a26.get(c,0)\n    seg = cust.get(c,{}).get('segment','?')\n    ic = cust.get(c,{}).get('intercompany','?')\n    chg = (v26-v25)/v25*100 if v25 else float('nan')\n    print(f'{c:28s} {seg:10s} {ic:8s} {v25:12,.0f} {v26:12,.0f} {chg:7.1f}%')\n\"\n"
           },
-          "result": "=== COGS - Materials ===\nIndustrial   2025:1,476,388.08  2026:1,595,550.68  diff:  119,162.60\nCommercial   2025:  936,601.12  2026:1,176,947.70  diff:  240,346.58\nRetail       2025:  337,320.94  2026:"
-        },
-        {
-          "tool": "bash",
-          "ok": true,
-          "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\n# revenue quality check - look at invoices for intercompany (Fernhill Canada) and timing of large invoices\nrev_by_month_cust = defaultdict(float)\nwith open('invoices.csv') as f:\n    r = csv.DictReader(f)\n    rows = list(r)\n\ncustomers_info = {}\nwith open('customers.csv') as f:\n    r = csv.DictReader(f)\n    for row in r:\n        customers_info[row['customer']] = row\n\n# total invoiced amount by customer in H1 2025 vs H1 2026 (by issue_date)\ntot = defaultdict(lambda: defaultdict(float))\nfor row in rows:\n    y,m,d = row['issue_date'].split('-')\n    mo=int(m)\n    if mo<=6 and y in ('2025','2026'):\n        tot[y][row['customer']] += float(row['amount'])\n\nfor y in ['2025','2026']:\n    print('===',y,'===')\n    for cust,amt in sorted(tot[y].items(), key=lambda x:-x[1]):\n        seg = customers_info[cust]['segment']\n        ic = customers_info[cust]['intercompany']\n        print(f'{cust:25s} seg={seg:10s} ic={ic:3s} amt={amt:>12,.2f}')\n\"\n"
-          },
-          "result": "=== 2025 ===\nCorvid Logistics          seg=Commercial ic=no  amt=1,565,186.56\nQuillon Rail Services     seg=Industrial ic=no  amt=1,208,831.08\nAlder & Finch Builders    seg=Industrial ic=no  amt=1,081"
-        },
-        {
-          "tool": "bash",
-          "ok": true,
-          "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nwith open('invoices.csv') as f:\n    rows = list(csv.DictReader(f))\n\n# check for jump in last days of June each year\nfor y in ['2025','2026']:\n    june_total=0; june_last5=0\n    for row in rows:\n        yy,mm,dd = row['issue_date'].split('-')\n        if yy==y and mm=='06':\n            june_total+=float(row['amount'])\n            if int(dd)>=26:\n                june_last5+=float(row['amount'])\n    print(y,'june total',june_total,'last5days',june_last5, 'pct', june_last5/june_total*100 if june_total else 0)\n\"\n"
-          },
-          "result": "2025 june total 1218128.6 last5days 0 pct 0.0\n2026 june total 1303255.6599999995 last5days 0 pct 0.0"
+          "result": "Customer                     Segment    Interco          2025         2026     Chg%\nAlder & Finch Builders       Industrial no          1,081,586    1,139,361     5.3%\nBramblecote Fixtures         Com"
         },
         {
           "tool": "bash",
@@ -404,97 +428,73 @@
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\ndata = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))\nbudget = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))\nwith open('income_statement_monthly.csv') as f:\n    for row in csv.DictReader(f):\n        y,mo=row['month'].split('-'); mo=int(mo)\n        if y=='2026' and mo<=6:\n            data['actual'][row['account']][row['product_line']] += float(row['amount'])\nwith open('budget_2026.csv') as f:\n    for row in csv.DictReader(f):\n        y,mo=row['month'].split('-'); mo=int(mo)\n        if mo<=6:\n            budget['budget'][row['account']][row['product_line']] += float(row['amount'])\n\naccounts = ['Revenue','COGS - Materials','COGS - Labor','Freight-In','Salaries & Benefits','Marketing','Professional Fees','Rent','Software','Travel','Utilities','Interest Expense']\nfor acc in accounts:\n    a = sum(data['actual'][acc].values())\n    b = sum(budget['budget'][acc].values())\n    print(f'{acc:25s} actual:{a:>13,.2f}  budget:{b:>13,.2f}  diff:{a-b:>13,.2f}')\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\nrows = list(csv.DictReader(open('headcount.csv')))\ndef agg(month):\n    d = defaultdict(float)\n    for r in rows:\n        if r['month']==month:\n            d[r['department']] += float(r['fte'])\n    return d\nprint('Jan 2025:', dict(agg('2025-01')), sum(agg('2025-01').values()))\nprint('Jun 2025:', dict(agg('2025-06')), sum(agg('2025-06').values()))\nprint('Jan 2026:', dict(agg('2026-01')), sum(agg('2026-01').values()))\nprint('Jun 2026:', dict(agg('2026-06')), sum(agg('2026-06').values()))\n\"\n"
           },
-          "result": "Revenue                   actual: 7,738,812.94  budget: 7,431,017.28  diff:   307,795.66\nCOGS - Materials          actual: 3,136,055.41  budget: 2,809,507.84  diff:   326,547.57\nCOGS - Labor          "
+          "result": "Jan 2025: {'Production': 58.0, 'Sales': 9.0, 'Engineering': 7.0, 'G&A': 8.0} 82.0\nJun 2025: {'Production': 58.0, 'Sales': 9.0, 'Engineering': 7.0, 'G&A': 8.0} 82.0\nJan 2026: {'Production': 60.0, 'Sale"
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n# bills by category/vendor H1 2025 vs H1 2026\ntot = defaultdict(lambda: defaultdict(float))\nwith open('bills.csv') as f:\n    for row in csv.DictReader(f):\n        y,m,d = row['bill_date'].split('-')\n        mo=int(m)\n        if mo<=6 and y in ('2025','2026'):\n            tot[y][(row['category'],row['vendor'])]+=float(row['amount'])\n\nfor y in ['2025','2026']:\n    print('===',y,'===')\n    for (cat,vend),amt in sorted(tot[y].items(), key=lambda x:-x[1])[:10]:\n        print(f'{cat:12s} {vend:20s} {amt:>12,.2f}')\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n# Dec2025 vs Jun 2026 cash change, and Jan2025 vs Jun2025\nrows = list(csv.DictReader(open('cash_and_debt.csv')))\nd = {r['month']: r for r in rows}\nprint('H1 2025 cash chg:', float(d['2025-06']['cash_balance']) - float(d['2025-01']['cash_balance']))\nprint('H1 2026 cash chg (dec25 start):', float(d['2026-06']['cash_balance']) - float(d['2025-12']['cash_balance']))\nprint('capex H1 2026 total:', sum(float(d[m]['capex']) for m in ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']))\n\"\n"
           },
-          "result": "=== 2025 ===\nmaterials    Bracken Steel        1,430,161.27\nmaterials    Orrin Alloys           907,602.34\nmaterials    Linnet Packaging       412,546.52\nfreight      Pellworth Freight      247,869.60"
+          "result": "H1 2025 cash chg: 879444.81\nH1 2026 cash chg (dec25 start): 275970.2200000002\ncapex H1 2026 total: 1650000.0"
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\nhc = defaultdict(lambda: defaultdict(float))\nwith open('headcount.csv') as f:\n    for row in csv.DictReader(f):\n        y,m = row['month'].split('-')\n        hc[y][row['department']] += float(row['fte'])/6  # avg per month over 6 months if full year; but only H1 rows? check\n# print raw count of months present\nmonths=set()\nwith open('headcount.csv') as f:\n    for row in csv.DictReader(f):\n        months.add(row['month'])\nprint(sorted(months))\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\nrows = list(csv.DictReader(open('bills.csv')))\nh1_2025 = ['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06']\nh1_2026 = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']\ndef month(d): return d[:7]\ndef agg(months, by='category'):\n    d = defaultdict(float)\n    for r in rows:\n        if month(r['bill_date']) in months:\n            d[r[by]] += float(r['amount'])\n    return d\na25 = agg(h1_2025)\na26 = agg(h1_2026)\ncats = sorted(set(list(a25.keys())+list(a26.keys())))\nfor c in cats:\n    v25=a25.get(c,0); v26=a26.get(c,0)\n    chg = (v26-v25)/v25*100 if v25 else float('nan')\n    print(f'{c:12s} {v25:12,.0f} {v26:12,.0f} {chg:7.1f}%')\n\"\n"
           },
-          "result": "['2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06']"
+          "result": "freight           247,870      276,958    11.7%\nmaterials       2,750,310    3,136,055    14.0%\nprofessional_fees       95,763       82,469   -13.9%\nrent              228,000      228,000     0.0%\nsof"
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n# average FTE by dept for H1 2025 vs H1 2026\nhc = defaultdict(lambda: defaultdict(list))\nwith open('headcount.csv') as f:\n    for row in csv.DictReader(f):\n        y,m = row['month'].split('-')\n        mo=int(m)\n        if mo<=6:\n            hc[y][row['department']].append(float(row['fte']))\nfor y in ['2025','2026']:\n    print('===',y,'===')\n    for dept,vals in hc[y].items():\n        print(dept, sum(vals)/len(vals))\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nbud = list(csv.DictReader(open('budget_2026.csv')))\nact = list(csv.DictReader(open('income_statement_monthly.csv')))\n\nh1 = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']\n\ndef agg(rows, months):\n    d = defaultdict(float)\n    for r in rows:\n        if r['month'] in months:\n            d[r['account']] += float(r['amount'])\n    return d\n\nb = agg(bud, h1)\na = agg(act, h1)\n\naccts = sorted(set(list(b.keys())+list(a.keys())))\nprint(f'{\\\"Account\\\":22s} {\\\"Budget\\\":>13s} {\\\"Actual\\\":>13s} {\\\"Var\\\":>13s} {\\\"Var%\\\":>7s}')\nfor acc in accts:\n    bv=b.get(acc,0); av=a.get(acc,0)\n    var = av-bv\n    pct = var/bv*100 if bv else float('nan')\n    print(f'{acc:22s} {bv:13,.0f} {av:13,.0f} {var:13,.0f} {pct:6.1f}%')\n\"\n"
           },
-          "result": "=== 2025 ===\nProduction 58.0\nSales 9.0\nEngineering 7.0\nG&A 8.0\n=== 2026 ===\nProduction 60.0\nSales 9.5\nEngineering 7.0\nG&A 8.0"
+          "result": "Account                       Budget        Actual           Var    Var%\nCOGS - Labor               1,264,910     1,321,110        56,200    4.4%\nCOGS - Materials           2,809,508     3,136,055    "
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n# bracken steel bill count and avg amount per bill, H1 25 vs 26\ntot = defaultdict(list)\nwith open('bills.csv') as f:\n    for row in csv.DictReader(f):\n        y,m,d = row['bill_date'].split('-')\n        mo=int(m)\n        if mo<=6 and y in ('2025','2026') and row['vendor']=='Bracken Steel':\n            tot[y].append(float(row['amount']))\nfor y in ['2025','2026']:\n    v=tot[y]\n    print(y,'count',len(v),'total',sum(v),'avg',sum(v)/len(v) if v else 0)\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\ninv = list(csv.DictReader(open('invoices.csv')))\nh1_2025 = ['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06']\nh1_2026 = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']\ndef month(d): return d[:7]\n\ndef agg(months):\n    cnt=defaultdict(int); amt=defaultdict(float)\n    for r in inv:\n        if month(r['issue_date']) in months:\n            cnt[r['customer']]+=1\n            amt[r['customer']]+=float(r['amount'])\n    return cnt, amt\n\nc25,a25 = agg(h1_2025)\nc26,a26 = agg(h1_2026)\ncusts = sorted(set(list(c25.keys())+list(c26.keys())))\nfor c in custs:\n    n25=c25.get(c,0); n26=c26.get(c,0)\n    avg25 = a25.get(c,0)/n25 if n25 else 0\n    avg26 = a26.get(c,0)/n26 if n26 else 0\n    print(f'{c:28s} count25={n25:3d} count26={n26:3d}  avgInv25={avg25:10,.0f} avgInv26={avg26:10,.0f}  priceChg%={ (avg26-avg25)/avg25*100 if avg25 else float(\\\"nan\\\"):6.1f}')\n\"\n"
           },
-          "result": "2025 count 6 total 1430161.27 avg 238360.21166666667\n2026 count 6 total 1720663.03 avg 286777.1716666667"
+          "result": "Alder & Finch Builders       count25= 12 count26= 12  avgInv25=    90,132 avgInv26=    94,947  priceChg%=   5.3\nBramblecote Fixtures         count25= 12 count26= 12  avgInv25=    33,660 avgInv26=    3"
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n# travel by month and product line\ndata=defaultdict(lambda: defaultdict(float))\nwith open('income_statement_monthly.csv') as f:\n    for row in csv.DictReader(f):\n        if row['account']=='Travel':\n            data[row['month']][row['product_line']]+=float(row['amount'])\nfor m in sorted(data):\n    print(m, dict(data[m]))\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\ninv = list(csv.DictReader(open('invoices.csv')))\nimport datetime\ntoday = datetime.date(2026,6,30)\noutstanding = [r for r in inv if r['paid_date']=='' or r['paid_date']>'2026-06-30']\ntot = sum(float(r['amount']) for r in outstanding)\nprint('open AR as of 6/30/26:', tot, 'count', len(outstanding))\nfor r in outstanding[:20]:\n    print(r)\n\"\n"
           },
-          "result": "2025-01 {'Corporate': 7915.82}\n2025-02 {'Corporate': 9373.41}\n2025-03 {'Corporate': 8038.05}\n2025-04 {'Corporate': 9504.0}\n2025-05 {'Corporate': 8851.87}\n2025-06 {'Corporate': 8719.78}\n2025-07 {'Corpo"
+          "result": "open AR as of 6/30/26: 1937085.57 count 24\n{'invoice_id': 'INV-10280', 'customer': 'Corvid Logistics', 'issue_date': '2026-04-19', 'due_date': '2026-06-03', 'amount': '142803.07', 'paid_date': ''}\n{'i"
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\nfrom datetime import date\n\nwith open('invoices.csv') as f:\n    rows = list(csv.DictReader(f))\n\ndef to_date(s):\n    y,m,d=map(int,s.split('-'))\n    return date(y,m,d)\n\n# DSO proxy: avg days to pay for invoices issued in H1 2025 vs H1 2026 (only those paid)\nfor y in ['2025','2026']:\n    days=[]\n    unpaid=0\n    for row in rows:\n        iy,im,idd = row['issue_date'].split('-')\n        if iy==y and int(im)<=6:\n            if row['paid_date']:\n                d1=to_date(row['issue_date']); d2=to_date(row['paid_date'])\n                days.append((d2-d1).days)\n            else:\n                unpaid+=1\n    print(y,'avg days to pay',sum(days)/len(days) if days else None,'count',len(days),'unpaid',unpaid)\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv, datetime\ninv = list(csv.DictReader(open('invoices.csv')))\nasof = datetime.date(2026,6,30)\nlate = []\nfor r in inv:\n    due = datetime.datetime.strptime(r['due_date'],'%Y-%m-%d').date()\n    paid = r['paid_date']\n    if paid=='' and due < asof:\n        late.append(r)\n    elif paid and datetime.datetime.strptime(paid,'%Y-%m-%d').date() > due:\n        pass # paid late but paid, not open\nprint('open AND overdue as of 6/30/26:', len(late))\nfor r in late: print(r)\n\"\n"
           },
-          "result": "2025 avg days to pay 38.52777777777778 count 108 unpaid 0\n2026 avg days to pay 39.083333333333336 count 84 unpaid 24"
+          "result": "open AND overdue as of 6/30/26: 2\n{'invoice_id': 'INV-10280', 'customer': 'Corvid Logistics', 'issue_date': '2026-04-19', 'due_date': '2026-06-03', 'amount': '142803.07', 'paid_date': ''}\n{'invoice_id"
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nwith open('invoices.csv') as f:\n    rows = list(csv.DictReader(f))\n# unpaid invoices issued H1 2026 - check due dates relative to cutoff (end of June 2026)\nfor row in rows:\n    iy,im,idd = row['issue_date'].split('-')\n    if iy=='2026' and int(im)<=6 and not row['paid_date']:\n        print(row['invoice_id'], row['customer'], row['issue_date'], row['due_date'], row['amount'])\n\"\n"
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\nrows = list(csv.DictReader(open('income_statement_monthly.csv')))\nh1_2025 = ['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06']\nh1_2026 = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']\ndef agg_by_line(months):\n    d = defaultdict(lambda: defaultdict(float))\n    for r in rows:\n        if r['month'] in months:\n            d[r['product_line']][r['account']] += float(r['amount'])\n    return d\na25=agg_by_line(h1_2025); a26=agg_by_line(h1_2026)\nfor line in ['Commercial','Industrial','Retail']:\n    mat25=a25[line]['COGS - Materials']; mat26=a26[line]['COGS - Materials']\n    rev25=a25[line]['Revenue']; rev26=a26[line]['Revenue']\n    lab25=a25[line]['COGS - Labor']; lab26=a26[line]['COGS - Labor']\n    fr25=a25[line]['Freight-In']; fr26=a26[line]['Freight-In']\n    print(line)\n    print(f'  materials % of rev: 25={mat25/rev25*100:.1f}% 26={mat26/rev26*100:.1f}%')\n    print(f'  labor % of rev:     25={lab25/rev25*100:.1f}% 26={lab26/rev26*100:.1f}%')\n    print(f'  freight % of rev:   25={fr25/rev25*100:.1f}% 26={fr26/rev26*100:.1f}%')\n\"\n"
           },
-          "result": "INV-10280 Corvid Logistics 2026-04-19 2026-06-03 142803.07\nINV-10289 Fernhill Canada 2026-05-06 2026-07-05 42500.0\nINV-10290 Fernhill Canada 2026-05-22 2026-07-21 42500.0\nINV-10294 Quillon Rail Servic"
+          "result": "Commercial\n  materials % of rev: 25=37.1% 26=42.3%\n  labor % of rev:     25=17.1% 26=17.0%\n  freight % of rev:   25=3.5% 26=3.5%\nIndustrial\n  materials % of rev: 25=40.0% 26=41.3%\n  labor % of rev:   "
         },
         {
           "tool": "bash",
           "ok": true,
           "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom datetime import date\nwith open('invoices.csv') as f:\n    rows = list(csv.DictReader(f))\ncutoff = date(2026,6,30)\noverdue=[]\nfor row in rows:\n    if not row['paid_date']:\n        y,m,d = map(int,row['due_date'].split('-'))\n        due = date(y,m,d)\n        if due <= cutoff:\n            overdue.append(row)\nfor row in overdue:\n    print(row['invoice_id'], row['customer'], row['issue_date'], row['due_date'], row['amount'])\nprint('total overdue', sum(float(r['amount']) for r in overdue))\n\"\n"
+            "command": "mkdir -p /Users/user/Projects/simple-agent-3/examples/cfo/agent_workspace && cat > /Users/user/Projects/simple-agent-3/examples/cfo/agent_workspace/memory.md << 'EOF'\n# Fernhill Manufacturing \u2014 Finance Assistant Memory\n\n## Company data layout (company_data/)\n- income_statement_monthly.csv: month, account, product_line, amount. Accounts: Revenue, COGS - Materials, COGS - Labor, Freight-In (all by product line Commercial/Industrial/Retail), plus Corporate overhead accounts (Salaries & Benefits, Rent, Software, Marketing, Travel, Professional Fees, Utilities, Interest Expense) tagged product_line=Corporate.\n- budget_2026.csv: same shape as income statement, budget only for 2026.\n- cash_and_debt.csv: month, cash_balance, capex, credit_line_drawn, credit_line_limit.\n- invoices.csv: AR detail - invoice_id, customer, issue_date, due_date, amount, paid_date (blank = unpaid).\n- bills.csv: AP detail - bill_id, vendor, category, bill_date, due_date, amount, paid_date.\n- customers.csv: customer, segment, payment_terms_days, intercompany (Fernhill Canada is the only intercompany/related-party customer).\n- headcount.csv: month, department, fte.\n- Data closed through June 2026 as of this writing.\n\n## Key findings as of H1 2026 review (done [this session])\n- Revenue H1'26 $7.74M vs H1'25 $7.25M, +6.8%. Growth driven by price increases (~5-10% per customer), unit volumes flat (same invoice counts per customer both years).\n- Gross margin compressed: 41.6% (H1'25) -> 38.8% (H1'26), driven almost entirely by COGS-Materials rising faster than revenue (+14.0% vs +6.8% revenue growth). Labor and freight % of revenue roughly flat. Commercial line hit hardest (materials 37.1%->42.3% of revenue).\n- Net income down 17% ($1.067M -> $0.885M) due to margin compression plus new Interest Expense ($28.2K, first appeared 2026 - credit line drawn $1.2M starting April 2026, used for $1.65M capex purchase) and Travel nearly doubling (+98.7%, small dollar amount ~$52K) and Software +25%.\n- Budget vs actual H1 2026: revenue beat budget +4.1%, but COGS-Materials missed (ran over budget) by 11.6%, Travel way over budget (+73.6%, small dollar), explaining why operating performance undershot despite revenue beat.\n- Cash grew in H1'26 (+$276K) but far less than H1'25 (+$879K), because of the April 2026 capex purchase ($1.65M) funded partly by drawing the credit line ($1.2M, still outstanding at 6/30/26, limit $2M).\n- AR: $1.94M open as of 6/30/26; only 2 invoices actually overdue, both Corvid Logistics, totaling ~$292.8K (invoices INV-10280, INV-10297).\n- Fernhill Canada (intercompany/related party customer) revenue flat at $510K both years - no growth there, real growth came from arms-length customers.\n- Headcount grew only slightly (82 -> 85 FTE), so labor cost growth was mostly wage related, not headcount-driven.\nEOF\necho done"
           },
-          "result": "INV-10280 Corvid Logistics 2026-04-19 2026-06-03 142803.07\nINV-10297 Corvid Logistics 2026-05-05 2026-06-19 150043.42\ntotal overdue 292846.49"
-        },
-        {
-          "tool": "bash",
-          "ok": true,
-          "args": {
-            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\ndata = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))\nwith open('income_statement_monthly.csv') as f:\n    for row in csv.DictReader(f):\n        y,mo=row['month'].split('-'); mo=int(mo)\n        if mo<=6 and y in ('2025','2026'):\n            data[y][row['account']][row['product_line']] += float(row['amount'])\n\nfor pl in ['Industrial','Commercial','Retail']:\n    rev25=data['2025']['Revenue'][pl]; rev26=data['2026']['Revenue'][pl]\n    mat25=data['2025']['COGS - Materials'][pl]; mat26=data['2026']['COGS - Materials'][pl]\n    print(pl, 'rev growth %', round((rev26/rev25-1)*100,1), 'materials growth %', round((mat26/mat25-1)*100,1))\n\"\n"
-          },
-          "result": "Industrial rev growth % 4.6 materials growth % 8.1\nCommercial rev growth % 10.3 materials growth % 25.7\nRetail rev growth % 6.0 materials growth % 7.8"
-        },
-        {
-          "tool": "read_skill",
-          "ok": true,
-          "args": {
-            "name": "month-end-report"
-          },
-          "result": "SKILL month-end-report \u2014 Use when writing the monthly report for the owner or leadership. Covers what goes in, how long it is and how each point is backed up.\n\n# Month end report\n\nCover results, cash,"
-        },
-        {
-          "tool": "bash",
-          "ok": true,
-          "args": {
-            "command": "cd company_data && python3 -c \"\ncash_beg_25=1336478.52  # jan 2025 is first month, but that's ending balance for jan not beginning. Let's use dec2024 - not available.\ncash_end_h1_25=2215923.33  # june 2025\ncash_end_h1_26=3531332.85  # june 2026\nprint('cash end H1 2025', cash_end_h1_25)\nprint('cash end H1 2026', cash_end_h1_26)\nprint('change', cash_end_h1_26-cash_end_h1_25)\n\"\n"
-          },
-          "result": "cash end H1 2025 2215923.33\ncash end H1 2026 3531332.85\nchange 1315409.52"
+          "result": "done"
         }
       ],
       "loaded": {
@@ -504,31 +504,31 @@
         "skills": [
           "flux-analysis"
         ],
-        "seconds": 0.192,
+        "seconds": 0.332,
         "tokens": 4943,
         "later": [
           "gross-margin-analysis",
-          "cash-position",
           "revenue-quality",
-          "budget-vs-actual",
           "rolling-forecast",
-          "board-update",
+          "cash-position",
           "month-end-report",
+          "budget-vs-actual",
           "product-line-profitability",
-          "inventory-turns",
-          "vendor-spend-review"
+          "vendor-spend-review",
+          "ar-aging",
+          "board-update"
         ],
         "later_skills": [
           "gross-margin-analysis",
-          "cash-position",
           "revenue-quality",
-          "budget-vs-actual",
           "rolling-forecast",
-          "board-update",
+          "cash-position",
           "month-end-report",
+          "budget-vs-actual",
           "product-line-profitability",
-          "inventory-turns",
-          "vendor-spend-review"
+          "vendor-spend-review",
+          "ar-aging",
+          "board-update"
         ]
       }
     }

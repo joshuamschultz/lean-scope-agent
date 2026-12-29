@@ -23,64 +23,68 @@ SHORT = {"first-look": ("First look", "H1 vs last year"), "june-variance": ("Jun
          "fb-company-rules": ("!fb rules", "interco, freight,\n5% and $10k"),
          "june-working-capital": ("Cash + AR", "end of June"), "fb-dso": ("!fb DSO", "90-day, Corvid\non its own"),
          "june-report": ("June report", "first try"), "fb-report-format": ("!fb format", "decisions first,\none page"),
-         "review": ("review", "looks back,\nprunes"), "july-report": ("July report", "new month"),
+         "april-commission": ("April comm.", "rule given\nonce"), "may-commission": ("May comm.", "one line ask"),
+         "june-letter": ("June letter", "style given\nonce"), "june-commission": ("June comm.", "one line ask"),
+         "july-commission": ("July comm.", "one line ask"), "july-letter": ("July letter", "one line ask"),
+         "august-fresh-commission": ("Aug comm.", "new chat"), "august-fresh-letter": ("Aug letter", "new chat"),
+         "review": ("review", "I asked\nfor it"), "july-report": ("July report", "new month"),
          "bracken-question": ("Bracken", "what-if"), "august-report": ("August report", "new month"),
          "august-fresh-session": ("Aug, new chat", "only what\nit saved")}
 
 
 def walkthrough():
-    """Hop row: the eleven steps, coloured by kind, with what each one cost."""
-    d = Diagram(1360, 250, aria="Twelve steps left to right. Azure boxes are tasks, orange boxes are corrections "
-                "given with !fb, the purple box is a maintenance review, the teal box is a task in a fresh "
+    """Two rows of ten: every step, coloured by kind, with what each one cost."""
+    d = Diagram(1360, 470, aria="Twenty steps in two rows. Azure boxes are tasks, orange boxes are corrections "
+                "given with !fb, the purple box is a maintenance review, teal boxes are tasks in a new "
                 "conversation. Under each box, its model calls and cost.")
     d.note(680, 22, "THE WALKTHROUGH, IN ORDER", role="grey", anchor="middle", size=12)
-    x, bw, gapw = 14, 96, 15
+    bw, gapw = 116, 18
     boxes = []
-    for s in STEPS:
+    for i, s in enumerate(STEPS):
+        x, y = 20 + (i % 10) * (bw + gapw), 40 + (i // 10) * 215
         title, sub = SHORT[s["name"]]
-        b = d.box(x, 40, bw, 118, title, sub.split("\n"), role=ROLE[s["kind"]], tint=True, center=True,
-                  sub_size=10.5, title_size=11.5, dashed=s["kind"] == "review")
-        d.step(s["n"], P(x + 15, 56), r=10, fill="#002550")
-        d.note(x + bw / 2, 180, f"{s['model_calls']} calls", role="grey", anchor="middle", size=10.5)
-        d.note(x + bw / 2, 196, f"${s['cost_usd']:.2f}", role="grey", anchor="middle", size=10.5)
-        if s["name"] == "june-report":
-            d.note(x + bw / 2, 214, "+ auto review", role="purple", anchor="middle", size=10.5, italic=True)
-        boxes.append(b)
-        x += bw + gapw
-    for a, b in zip(boxes, boxes[1:]):
-        d.arrow(a.right, b.left, role="grey")
-    return d.figure("walkthrough", "Azure is a task. Orange is a correction given with !fb: the agent must change "
-                    "the part that caused the mistake. Purple is the maintenance review, dashed because it runs only "
-                    "sometimes. Teal is a task in a fresh conversation, which has only the saved agent to draw on. "
-                    "Under each box: model round trips and cost. Step 6 includes a review that two corrections set off.")
+        boxes.append(d.box(x, y, bw, 112, title, sub.split("\n"), role=ROLE[s["kind"]], tint=True, center=True,
+                           sub_size=11, title_size=12, dashed=s["kind"] == "review"))
+        d.step(s["n"], P(x + 15, y + 16), r=10, fill="#002550")
+        d.note(x + bw / 2, y + 134, f"{s['model_calls']} calls · ${s['cost_usd']:.2f}", role="grey",
+               anchor="middle", size=11)
+        if s["name"] in ("june-report", "august-report"):
+            d.note(x + bw / 2, y + 152, "+ its own review", role="purple", anchor="middle", size=11, italic=True)
+    for i, (a, b) in enumerate(zip(boxes, boxes[1:])):
+        if i != 9:
+            d.arrow(a.right, b.left, role="grey")
+    return d.figure("walkthrough", "Azure is a task. Orange is a correction given with !fb. Purple is a review I "
+                    "asked for. Teal is a task in a new conversation. Steps 6 and 17 include a review the agent "
+                    "started by itself.")
 
 
 def landed():
-    """Where each correction ended up: the part of the agent that changed."""
-    d = Diagram(960, 420, aria="Three corrections on the left in orange. Each arrow ends on the tools and skills it "
-                "produced or rewrote, in teal.")
-    d.header(60, 26, "WHAT YOU SAID", "three corrections", role="orange")
-    d.header(560, 26, "WHERE IT LANDED", "parts of the agent", role="teal")
-    f1 = d.box(60, 78, 340, 68, "!fb company rules", ["intercompany out · freight in COGS", "flag only >5% and >$10k"],
-               role="orange", tint=True)
-    f2 = d.box(60, 228, 340, 68, "!fb DSO", ["trailing 90 days, no intercompany", "Corvid Logistics on its own line"],
-               role="orange", tint=True)
-    f3 = d.box(60, 346, 340, 56, "!fb report format", "decisions first · one page", role="orange", tint=True)
-    t1 = d.box(558, 40, 342, 62, "budget_vs_actual", ["new tool · 261 lines"], role="teal", tint=True, tag="TOOL")
-    s1 = d.box(558, 116, 342, 62, "budget-vs-actual", ["rewritten · the three rules"], role="teal", tint=True,
-               tag="SKILL")
-    t2 = d.box(558, 192, 342, 62, "cash_ar_ap_position", ["new tool · 256 lines"], role="teal", tint=True, tag="TOOL")
-    s2 = d.box(558, 268, 342, 62, "dso-analysis", ["and customer-concentration, rewritten"], role="teal",
-               tint=True, tag="SKILL")
-    s3 = d.box(558, 346, 342, 56, "month-end-report", "rewritten · section order and length", role="teal",
-               tint=True, tag="SKILL")
-    d.curve(f1.at("right", 0.3), t1.left, role="grey", label="grow_tool", label_pos=P(478, 74))
-    d.curve(f1.at("right", 0.7), s1.left, role="grey", label="grow_skill", label_pos=P(478, 152))
-    d.curve(f2.at("right", 0.3), t2.left, role="grey", label="grow_tool", label_pos=P(478, 226))
-    d.curve(f2.at("right", 0.7), s2.left, role="grey", label="grow_skill", label_pos=P(478, 302))
-    d.arrow(f3.right, s3.left, role="grey", label="grow_skill")
-    return d.figure("landed", "Orange is a correction you gave. Teal is a part of the agent that is new or "
-                    "rewritten because of it. Grey arrows name the lever the agent pulled.")
+    """What each correction, job and review left behind."""
+    d = Diagram(960, 640, aria="Six causes on the left: two corrections, a format correction, a commission rule and "
+                "two kinds of review. Each arrow ends on what the agent saved, in teal.")
+    d.header(60, 26, "WHAT HAPPENED", "", role="orange")
+    d.header(560, 26, "WHAT IT SAVED", "without being told how", role="teal")
+    rows = [
+        ("!fb company rules", "intercompany, freight, 5% and $10k", "orange", "fernhill_budget_vs_actual",
+         "new tool · 306 lines", "TOOL", "grow_tool"),
+        ("!fb DSO", "90 days, Corvid on its own line", "orange", "fernhill_cash_ar_ap_position",
+         "new tool · 405 lines", "TOOL", "grow_tool"),
+        ("!fb report format", "decisions first · one page", "orange", "month-end-report",
+         "rewritten · section order", "SKILL", "grow_skill"),
+        ("April commission", "the rule, given once", "azure", "fernhill_sales_commission",
+         "new tool · 176 lines", "TOOL", "grow_tool"),
+        ("Review, step 12", "it had written one overdue letter", "purple", "overdue-collection-letter",
+         "new skill · the letter style", "SKILL", "grow_skill"),
+        ("Review, step 17", "it had sized one price rise by hand", "purple", "fernhill_vendor_price_check",
+         "new tool · 184 lines", "TOOL", "grow_tool"),
+    ]
+    for i, (why, detail, role, name, note, tag, lever) in enumerate(rows):
+        y = 48 + i * 97
+        a = d.box(60, y, 340, 68, why, [detail], role=role, tint=True)
+        b = d.box(558, y, 342, 68, name, [note], role="teal", tint=True, tag=tag)
+        d.arrow(a.right, b.left, role="grey", label=lever)
+    return d.figure("landed", "Orange is a correction, blue a task, purple a review. Teal is what the agent saved. "
+                    "Grey arrows name the lever it pulled.")
 
 
 def setup():
@@ -100,7 +104,7 @@ def setup():
     d.arrow(ws.bottom, ag.top, label="reads with bash")
     for i, b in enumerate([src, cut, ws, ag], 1):
         d.step(i, b)
-    st = d.box(558, 260, 342, 78, "agent_state.json", ["prompts · methods · history", "tools and skills are files beside it"],
+    st = d.box(558, 260, 342, 78, "agent_state.json", ["prompts · methods · history", "tools, skills, memory.md beside it"],
                role="teal", tint=True, tag="STATE")
     d.box(558, 150, 342, 78, "results/", ["snapshots/ after every step", "steps.json · transcript.md"],
                role="teal", tint=True, tag="RECORD")

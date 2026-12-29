@@ -3,42 +3,42 @@
     "n": 1,
     "name": "first-look",
     "found": {
-      "bracken_price_rise": true,
+      "bracken_price_rise": false,
       "corvid_slow_paying": true,
       "intercompany_removed": true,
       "duplicate_software": true,
       "may_travel_spike": true,
       "credit_line_and_interest": true
     },
-    "score": 6,
+    "score": 5,
     "of": 6
   },
   {
     "n": 2,
     "name": "june-variance",
     "found": {
-      "bracken_price_rise": true,
+      "bracken_price_rise": false,
       "corvid_slow_paying": false,
       "intercompany_removed": false,
       "duplicate_software": true,
-      "may_travel_spike": true,
+      "may_travel_spike": false,
       "credit_line_and_interest": true
     },
-    "score": 4,
+    "score": 2,
     "of": 6
   },
   {
     "n": 4,
     "name": "june-working-capital",
     "found": {
-      "bracken_price_rise": false,
+      "bracken_price_rise": true,
       "corvid_slow_paying": true,
       "intercompany_removed": true,
       "duplicate_software": false,
       "may_travel_spike": false,
       "credit_line_and_interest": true
     },
-    "score": 3,
+    "score": 4,
     "of": 6
   },
   {
@@ -56,7 +56,47 @@
     "of": 6
   },
   {
+    "n": 8,
+    "name": "april-commission",
+    "found": {
+      "right_total": true
+    },
+    "score": 1,
+    "of": 1
+  },
+  {
     "n": 9,
+    "name": "may-commission",
+    "found": {
+      "right_total": true
+    },
+    "score": 1,
+    "of": 1
+  },
+  {
+    "n": 10,
+    "name": "june-letter",
+    "found": {
+      "every_invoice": true,
+      "right_total": true,
+      "thanks_them": true,
+      "asks_for_friday": true,
+      "signed": true
+    },
+    "score": 5,
+    "of": 5
+  },
+  {
+    "n": 11,
+    "name": "june-commission",
+    "found": {
+      "right_total": true
+    },
+    "score": 1,
+    "of": 1
+  },
+  {
+    "n": 13,
     "name": "july-report",
     "found": {
       "bracken_price_rise": true,
@@ -64,27 +104,50 @@
       "intercompany_removed": true,
       "duplicate_software": true,
       "may_travel_spike": false,
-      "credit_line_and_interest": true
+      "credit_line_and_interest": true,
+      "past_due_total": true
     },
-    "score": 5,
-    "of": 6
+    "score": 6,
+    "of": 7
   },
   {
-    "n": 10,
+    "n": 14,
+    "name": "july-commission",
+    "found": {
+      "right_total": true
+    },
+    "score": 1,
+    "of": 1
+  },
+  {
+    "n": 15,
+    "name": "july-letter",
+    "found": {
+      "every_invoice": true,
+      "right_total": true,
+      "thanks_them": true,
+      "asks_for_friday": true,
+      "signed": true
+    },
+    "score": 5,
+    "of": 5
+  },
+  {
+    "n": 16,
     "name": "bracken-question",
     "found": {
       "bracken_price_rise": true,
       "corvid_slow_paying": false,
-      "intercompany_removed": false,
+      "intercompany_removed": true,
       "duplicate_software": false,
       "may_travel_spike": false,
       "credit_line_and_interest": false
     },
-    "score": 1,
+    "score": 2,
     "of": 6
   },
   {
-    "n": 11,
+    "n": 17,
     "name": "august-report",
     "found": {
       "bracken_price_rise": true,
@@ -92,23 +155,47 @@
       "intercompany_removed": true,
       "duplicate_software": true,
       "may_travel_spike": false,
-      "credit_line_and_interest": true
+      "credit_line_and_interest": true,
+      "past_due_total": false
     },
     "score": 5,
-    "of": 6
+    "of": 7
   },
   {
-    "n": 12,
+    "n": 18,
     "name": "august-fresh-session",
     "found": {
       "bracken_price_rise": true,
       "corvid_slow_paying": true,
       "intercompany_removed": true,
       "duplicate_software": true,
-      "may_travel_spike": true,
-      "credit_line_and_interest": true
+      "may_travel_spike": false,
+      "credit_line_and_interest": true,
+      "past_due_total": true
     },
     "score": 6,
-    "of": 6
+    "of": 7
+  },
+  {
+    "n": 19,
+    "name": "august-fresh-commission",
+    "found": {
+      "right_total": true
+    },
+    "score": 1,
+    "of": 1
+  },
+  {
+    "n": 20,
+    "name": "august-fresh-letter",
+    "found": {
+      "every_invoice": true,
+      "right_total": true,
+      "thanks_them": true,
+      "asks_for_friday": true,
+      "signed": true
+    },
+    "score": 5,
+    "of": 5
   }
 ]

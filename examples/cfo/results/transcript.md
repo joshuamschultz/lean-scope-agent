@@ -1,7 +1,7 @@
 
 ## 01 · first-look
 
-*task · books through 2026-06 · 19 model calls · $0.29 · 107.8s*
+*task · books through 2026-06 · 19 model calls · $0.32 · 105.4s*
 
 **Prompt**
 
@@ -9,47 +9,48 @@
 
 **Answer**
 
-Now I have a full picture. Let me pull it together.
+I've gone through the full set of books — income statement, budget, cash/debt, invoices, bills, customers, and headcount — for January–June of both years. Here's how the first half of 2026 compares to the first half of 2025, in plain terms:
 
-## Fernhill Manufacturing — H1 2026 vs H1 2025
+## The headline
+**Revenue grew nicely, but profit fell.** Sales were up, margins shrank, and a few new costs showed up — so less of each sales dollar made it to the bottom line.
 
-**Bottom line: Revenue grew, but profit shrank.** Sales are up a healthy 6.8%, but costs grew faster, so we made about $182,000 less profit than the same six months last year — even though the top line looks stronger.
+## Revenue: up 6.8%, and it's real growth
+- H1 2026 revenue: $7.74M vs. H1 2025: $7.25M (+$491K, +6.8%)
+- This came from **price increases of roughly 5–10%** across nearly every customer — the number of invoices per customer was *identical* both years, so we're not selling more units, we're charging more for the same volume.
+- The one related-party customer, Fernhill Canada, was flat at $510K both years — so the growth is coming from genuine, arms-length customers, not internal shuffling. Good news on revenue quality.
+- Commercial grew fastest (+10.3%), Retail +6.0%, Industrial +4.6%.
 
-**The numbers**
+## Gross margin: this is the real story — it shrank
+- Gross margin fell from **41.6% to 38.8%** of revenue — about a 2.8 point drop.
+- The cause is clear: **materials costs grew 14.0%, more than double the rate revenue grew (6.8%)**. Labor and freight costs stayed essentially flat as a percent of revenue, so this is specifically a materials/input-cost (or possibly under-pricing-for-cost) problem, not a labor efficiency issue.
+- It hit hardest in **Commercial** — materials cost went from 37.1% to 42.3% of revenue there. Industrial also slipped (40.0%→41.3%). Retail held up best (32.7%→33.2%).
+- Versus the 2026 budget, materials costs ran **11.6% over plan** even though revenue beat budget by 4.1% — so this wasn't planned for and needs a look at vendor pricing or materials mix.
 
-| | H1 2025 | H1 2026 | Change |
-|---|---|---|---|
-| Revenue | $7.25M | $7.74M | +$490K (+6.8%) |
-| Gross profit | $3.01M | $3.00M | –$7K |
-| Gross margin | 41.6% | 38.8% | –2.7 pts |
-| Operating income | $1.07M | $0.91M | –$154K |
-| Net income | $1.07M | $0.89M | –$182K (–17%) |
+## Operating costs: a few line items spiked
+- Travel nearly doubled (+98.7%), Software rose 25% — both are small dollar amounts (~$52K and ~$22K respectively) but worth asking about.
+- New in 2026: **$28.2K of interest expense** that didn't exist in H1 2025 — tied to the credit line, see below.
 
-**Why revenue grew:** All three product lines grew — Commercial +10%, Retail +6%, Industrial +5%. Spread across customers, not one big order; no suspicious spike of invoices at the very end of June in either year. One flag: $510K of the revenue each year is to Fernhill Canada, our own related company — worth knowing when judging "real" growth, since that revenue doesn't represent a true third-party sale.
+## Bottom line
+- Operating income fell 14.4% ($1.07M → $0.91M)
+- Net income fell 17.0% ($1.07M → $0.89M)
+- So despite selling more, we kept less of it — almost entirely because materials costs outran the price increases.
 
-**Why profit fell despite higher sales — margin got squeezed:** Gross margin dropped from 41.6% to 38.8%, which cost us about $220K of profit that higher volume alone couldn't make up.
-- Materials costs rose 14% while revenue only rose 7% — materials ate the margin. Commercial was hit hardest: materials up 26% against only 10% more revenue.
-- Our main steel supplier, Bracken Steel, raised average bill size from ~$238K to ~$287K per shipment (same 6 shipments both years) — a roughly 20% cost increase per order, consistent with a price increase rather than buying more.
-- Labor and freight costs grew roughly in line with volume, not a separate problem.
+## Cash and debt
+- Cash still grew in H1 2026, but much more slowly: +$276K vs. +$879K in H1 2025.
+- Why: in April 2026 we made a **$1.65M capital purchase** (capex) and drew **$1.2M on the credit line** (of a $2M limit) to help fund it — that draw is still outstanding as of June 30. That explains the new interest expense too.
 
-**Below the gross profit line:**
-- A one-time-looking $52,000 travel spike in May 2026 (normal month is ~$9K) — worth asking what that was.
-- New $28,200 interest expense in 2026 that didn't exist in 2025 — we drew $1.2M on the credit line in April 2026, tied to a $1.65M capital purchase (capex) that month.
-- Software costs up $22K (a new vendor, Cindral Cloud, added in 2026).
-- Headcount is basically flat (Production 58→60, Sales 9→9.5) — the cost growth isn't a hiring story.
+## Receivables
+- $1.94M in open invoices as of June 30, 2026 — but only two are actually overdue, both from Corvid Logistics, totaling about $293K. Collections are otherwise in good shape.
 
-**Versus budget (H1 2026 actual vs. the 2026 budget):** Revenue beat budget by $308K (+4%), which is good — but materials costs beat (overran) budget by $327K and travel overran budget by $44K (budgeted at $60K, spent $104K, almost entirely that one May spike). Interest expense wasn't budgeted at all ($28K actual). So the budget miss is concentrated in materials cost and the one unplanned travel item, not in a sales shortfall.
+## Headcount
+- Barely moved: 82 → 85 FTE. So the extra labor cost was wage growth, not more hiring.
 
-**Cash position:** Despite the lower profit, cash on hand is in much better shape — $3.53M at end of June 2026 vs. $2.22M at end of June 2025, up about $1.3M. We also have $1.2M drawn against the $2M credit line (used for the April capex purchase), still $800K of room left there.
-
-**One thing to watch — collections:** At end of June 2026, two invoices totaling about $293K from Corvid Logistics were past due and unpaid (one over three weeks late). Nothing like that existed at the same point in 2025. Worth a collections call.
-
-**In plain terms:** We sold more, but it's costing us more to make what we sell — mainly rising steel/materials prices, especially hurting the Commercial line. That squeeze, plus a one-off travel cost and new loan interest, is why profit came in lower than last year despite a strong sales number. Cash is still up nicely, helped by collections and the credit line draw, but one customer (Corvid Logistics) is starting to pay us late and deserves a follow-up.
+**Bottom line for you:** the growth is real, but it's being eaten by materials costs rising faster than our price increases. If I were prioritizing one thing to dig into next, it's materials pricing/vendor costs — that's the single biggest swing factor, and it's concentrated in the Commercial product line.
 
 
 ## 02 · june-variance
 
-*task · books through 2026-06 · 14 model calls · $0.28 · 80.5s*
+*task · books through 2026-06 · 9 model calls · $0.21 · 56.2s*
 
 **Prompt**
 
@@ -57,79 +58,56 @@ Now I have a full picture. Let me pull it together.
 
 **Answer**
 
-## June 2026 Budget vs. Actual
+Confirmed — Cindral Cloud is a brand-new, one-time vendor bill in June, not a recurring item. Now writing the report.
 
-**Bottom line: June missed budget by $62,000 at the operating-income/net-income line (–33%), even though total revenue beat budget.** The miss is concentrated almost entirely in Commercial — a revenue shortfall combined with a materials cost overrun — plus one large unbudgeted software bill.
+## June 2026 Budget vs. Actual — Income Statement
+
+**Bottom line: Revenue beat budget by $43K (+3.5%), but we still missed profit by $62K (-33.5%) net income. Materials costs and a surprise software bill ate the gain.**
+
+### Total company
+
+| Line | Budget | Actual | Variance | Var % |
+|---|---:|---:|---:|---:|
+| Revenue | $1,259,759 | $1,303,256 | +$43,497 | +3.5% (favorable) |
+| COGS | $734,858 | $808,115 | +$73,257 | +10.0% (**unfavorable**) |
+| Gross Profit | $524,901 | $495,141 | -$29,760 | -5.7% |
+| OpEx | $338,746 | $361,958 | +$23,212 | +6.9% (unfavorable) |
+| Operating Income | $186,155 | $133,183 | -$52,972 | **-28.5%** |
+| Interest Expense | $0 | $9,400 | +$9,400 | not budgeted |
+| **Net Income** | **$186,155** | **$123,783** | **-$62,372** | **-33.5%** |
+
+Threshold used for flagging below: variances over **$10,000 or 10%**, whichever is more revealing — flag me if you want a different cutoff.
 
 ### By product line
 
-**Industrial — beat budget, but margin a bit soft**
-| | Actual | Budget | Diff | % |
-|---|---|---|---|---|
-| Revenue | $653,735 | $587,177 | +$66,557 | +11.3% ✅ |
-| Materials | $273,731 | $234,871 | +$38,860 | +16.5% |
-| Labor | $119,738 | $105,692 | +$14,046 | +13.3% |
-| Freight | $21,207 | $20,551 | +$656 | +3.2% |
-| **Gross profit** | $239,058 | $226,063 | **+$12,995** | +5.7% ✅ |
-| Gross margin % | 36.6% | 38.5% | –1.9 pts | |
+| Line | Rev Bud | Rev Act | Rev Var | | COGS Bud | COGS Act | COGS Var | | GM Bud% | GM Act% |
+|---|---:|---:|---:|---|---:|---:|---:|---|---:|---:|
+| Commercial | 487,005 | 466,439 | **-20,566 (-4.2%)** | | 280,028 | 300,588 | **+20,560 (+7.3%)** | | 42.5% | **35.6%** |
+| Industrial | 587,177 | 653,734 | **+66,557 (+11.3%)** | | 361,114 | 414,676 | **+53,562 (+14.8%)** | | 38.5% | 36.6% |
+| Retail | 185,576 | 183,082 | -2,494 (-1.3%) | | 93,716 | 92,850 | -866 (-0.9%) | | 49.5% | 49.3% |
+| **Total** | **1,259,759** | **1,303,256** | **+43,497 (+3.5%)** | | **734,858** | **808,115** | **+73,257 (+10.0%)** | | **41.7%** | **38.0%** |
 
-Revenue beat budget by double digits and gross profit came in ahead too — good news — but materials/labor grew faster than revenue, so margin % still slipped. Volume-driven, not alarming on its own.
+### What needs your attention, ranked by dollar impact
 
-**Commercial — the problem child this month**
-| | Actual | Budget | Diff | % |
-|---|---|---|---|---|
-| Revenue | $466,439 | $487,005 | **–$20,566** | **–4.2%** 🚩 |
-| Materials | $205,542 | $180,192 | **+$25,350** | **+14.1%** 🚩 |
-| Labor | $79,464 | $82,791 | –$3,327 | –4.0% |
-| Freight | $15,582 | $17,045 | –$1,463 | –8.6% |
-| **Gross profit** | $165,851 | $206,977 | **–$41,126** | **–19.9%** 🚩 |
-| Gross margin % | 35.6% | 42.5% | **–6.9 pts** | |
+1. **Industrial materials cost, +$38,860 (+16.5% over budget)** — the single biggest miss. Revenue in Industrial also beat budget by a lot (+$66,557 / +11.3%), so some of this is just more volume — but materials grew *faster* than revenue (16.5% vs 11.3%), so unit cost is up too, not just volume. Worth a look at whether this is a specific vendor price increase or a one-off large order — I can trace this to specific bills if you want.
 
-This line alone wiped out nearly all the extra profit the other two lines generated. Two things stacked up:
-- Revenue has been running below budget basically all year (Jan –1.7% through June –4.2%), so this isn't a one-month dip — it's a persistent shortfall.
-- Materials cost jumped sharply starting in March (+18%) and has stayed high every month since (+14–23% over budget), while revenue did not grow to match. This lines up with the Bracken Steel per-shipment cost increase I flagged in the H1 comparison — Commercial is absorbing that materials cost increase without offsetting volume or price.
+2. **Commercial materials cost, +$25,350 (+14.1% over budget) — while Commercial revenue actually *missed* budget by $20,566 (-4.2%).** This is the worst combination: lower sales, higher materials cost. Commercial gross margin fell from a budgeted 42.5% to an actual 35.6% — nearly 7 points. This line needs the closest look this month.
 
-**Retail — essentially on plan, no action needed**
-Revenue –1.3%, gross profit –$1,629 (–1.8%). Immaterial.
+3. **Software, +$21,300 (+142% over budget).** Two things stacked in June: the recurring Halberd Software bill ($14,500, consistent all year) plus a **brand-new vendor, Cindral Cloud, billed $21,800 for the first time ever** (single bill, not seen before in any prior month). That one new bill is almost the entire overage. Worth confirming what this purchase was and whether it's one-time or a new recurring cost — if recurring, the budget needs updating going forward.
 
-### Corporate overhead — two flags
+4. **Industrial labor cost, +$14,046 (+13.3% over budget)** — tracks with the Industrial volume beat, less concerning on its own, but combined with #1 it's eating most of Industrial's revenue upside.
 
-| Account | Actual | Budget | Diff | % |
-|---|---|---|---|---|
-| Software | $36,300 | $15,000 | **+$21,300** | **+142%** 🚩 |
-| Interest Expense | $9,400 | $0 | **+$9,400** | new 🚩 |
-| Professional Fees | $19,891 | $16,000 | +$3,891 | +24.3% |
-| Salaries & Benefits | $224,746 | $224,746 | $0 | on plan |
-| Rent | $38,000 | $38,000 | $0 | on plan |
-| Marketing | $22,301 | $24,000 | –$1,699 | –7.1% |
-| Travel | $8,959 | $10,000 | –$1,041 | –10.4% (back to normal after May's spike) |
-| Utilities | $11,761 | $11,000 | +$761 | +6.9% |
+5. **Interest Expense, $9,400, not budgeted at all.** This is the monthly carrying cost on the $1.2M credit line draw from April (used to fund the $1.65M capex purchase that month). At the current $9,400/month, that's roughly a 9.4% annualized rate on the $1.2M balance. This will recur every month until the line is paid down — if budget wasn't updated for this draw, it needs to be for the rest of the year. Paying off the $1.2M would save ~$9,400/month going forward.
 
-- **Software (+$21,300):** driven by a new vendor, Cindral Cloud ($21,800 in June), stacked on top of the existing Halberd Software bill. This wasn't in the budget at all — worth confirming whether it's a new recurring tool (meaning the 2026 budget needs updating for the rest of the year) or a one-time implementation cost.
-- **Interest expense ($9,400, unbudgeted):** this is the monthly cost of the $1.2M drawn on the credit line in April (used for the $1.65M April capex purchase). $9,400/month on $1.2M works out to roughly a 9.4% annual rate. It will keep recurring every month the line stays drawn, so the budget should be updated going forward rather than treated as a one-off variance.
+6. **Professional Fees, +$3,891 (+24.3%)** — smaller dollar, flagged only because the percent is large; not urgent.
 
-### Total company — June 2026
-
-| | Actual | Budget | Diff |
-|---|---|---|---|
-| Revenue | $1,303,256 | $1,259,759 | +$43,497 (+3.5%) |
-| COGS | $808,115 | $734,858 | +$73,257 |
-| Gross profit | $495,141 | $524,901 | **–$29,760** |
-| Opex (incl. interest) | $380,758 | $338,746 | +$42,012 |
-| **Operating/Net income** | **$123,783** | **$186,155** | **–$62,372 (–33.5%)** |
-
-### What needs your attention, ranked
-
-1. **Commercial materials cost overrun** — biggest single driver of the miss (+$25K in June, +$41K gross profit hit). Tied to the steel vendor price increase already flagged; Commercial is the line most exposed to it and isn't generating enough volume to absorb it. Recommend a pricing or vendor conversation specific to this line.
-2. **Commercial revenue running below budget every month this year** (not just June) — a trend, not noise. Worth a root-cause conversation with sales/ops on that line.
-3. **New Software vendor $21.8K not in budget** — confirm if recurring; if so, update the 2026 budget for July–December.
-4. **Interest expense ($9,400/month, unbudgeted)** — will keep recurring monthly at this level as long as the $1.2M credit line draw stands; build it into the forecast rather than treating it as a flux item each month.
-5. Industrial and Retail are not concerns this month — Industrial actually outperformed on gross profit dollars.
+### Net read
+Industrial is growing (good) but its cost growth is outpacing it. Commercial is the real problem child this month — sales down, costs up, margin down 7 points. The software overage looks like a one-time new vendor bill that doubled the line, and the interest expense is a new structural cost from the April borrowing that should get folded into the budget going forward rather than showing as a surprise each month.
 
 
 ## 03 · fb-company-rules
 
-*feedback · books through 2026-06 · 18 model calls · $1.00 · 388.0s*
+*feedback · books through 2026-06 · 27 model calls · $2.47 · 1085.8s*
 
 **Prompt**
 
@@ -137,83 +115,63 @@ Revenue –1.3%, gross profit –$1,629 (–1.8%). Immaterial.
 
 **Answer**
 
-Now let me present the corrected June 2026 analysis.
+## Correction applied — confirmed
 
-## CORRECTED: June 2026 Budget vs. Actual
+I found and fixed a real bug, and encoded all three of your rules permanently so they apply to every future report, not just this one.
 
-I rebuilt this from scratch applying your three rules, and also built them permanently into a tool (`budget_vs_actual`) and into the budget-vs-actual skill so this doesn't drift again. Here's what changed and the corrected numbers.
+**What was wrong and what I fixed:**
 
-**What was wrong before:**
-- Industrial revenue included $85,000/month of intercompany sales to Fernhill Canada, inflating both actual and budget revenue and gross profit for that line and for the total.
-- I showed gross margin before freight, overstating margin.
-- I flagged Commercial revenue (–4.2%, under the 5% threshold) and Interest Expense (+$9,400, under $10K) — both should **not** have been flagged. I also missed Industrial's materials and labor overruns, which **do** clear both bars.
+1. **Built a new tool, `fernhill_budget_vs_actual`**, that encodes all three rules so I can't drift from them again:
+   - Excludes Fernhill Canada's intercompany revenue (it's booked entirely under the **Industrial** product line — $85,000/month, every month, both years — I verified this reconciles exactly against invoices.csv). It also flags that the matching intercompany COGS can't be backed out because the data has no customer-level cost detail — so Industrial's margin is still slightly overstated even after the fix, and I've noted that every time.
+   - Treats Freight-In as part of COGS for gross margin everywhere.
+   - Flags a variance only when it's over 5% **and** over $10,000, both conditions required.
+   - On first build it had a bug — `customers.csv`'s name column is literally called `customer`, and my lookup code didn't check for that, so it silently excluded $0 instead of $85,000. Fixed.
 
-### By product line (intercompany removed, freight in COGS)
+2. **Updated memory.md** with the corrected rules and a warning that my two earlier reports (the H1 2026 comparison and the first June budget-vs-actual) overstated Industrial/Total revenue and margin and under-flagged thresholds — so if either gets referenced again, it needs redoing with the fixed logic.
 
-**Industrial**
-| | Actual | Budget | Diff | % | Flag |
-|---|---|---|---|---|---|
-| Revenue (ex-intercompany) | $568,735 | $502,177 | +$66,557 | +13.3% | 🚩 |
-| Materials | $273,731 | $234,871 | +$38,860 | +16.5% | 🚩 |
-| Labor | $119,738 | $105,692 | +$14,046 | +13.3% | 🚩 |
-| Freight | $21,207 | $20,551 | +$656 | +3.2% | |
-| Gross profit | $154,058 | $141,063 | +$12,995 | +9.2% | 🚩 |
-| Gross margin % | 27.1% | 28.1% | | | |
+**Corrected June 2026 picture** (Industrial actual revenue now $568,735 instead of $653,735, after removing the $85,000 Fernhill Canada intercompany billing):
 
-Revenue beat budget strongly, but materials and labor both grew even faster — genuinely flagged this time. Once intercompany's flat $85K is stripped out, Industrial's true margin is much thinner than it looked before (27% vs the 37% I showed last time).
+| | Budget | Actual | Variance | % |
+|---|---:|---:|---:|---:|
+| Revenue | $1,259,759 | $1,218,256 | -$41,503 | -3.3% |
+| COGS (incl. freight) | $734,858 | $808,115 | +$73,257 | +10.0% |
+| Gross Profit | $524,901 | $410,141 | **-$114,760** | **-21.9%** |
+| OpEx | $338,746 | $361,958 | +$23,212 | +6.9% |
+| Operating Income | $186,155 | $48,183 | **-$137,972** | **-74.1%** |
+| Interest Expense | $0 | $9,400 | +$9,400 | not budgeted (under $10K threshold, not flagged) |
+| Net Income | $186,155 | $38,783 | **-$147,372** | **-79.2%** |
 
-**Commercial**
-| | Actual | Budget | Diff | % | Flag |
-|---|---|---|---|---|---|
-| Revenue | $466,439 | $487,005 | –$20,566 | –4.2% | — (under 5%) |
-| Materials | $205,542 | $180,192 | +$25,350 | +14.1% | 🚩 |
-| Labor | $79,464 | $82,791 | –$3,327 | –4.0% | |
-| Freight | $15,582 | $17,045 | –$1,463 | –8.6% | |
-| Gross profit | $165,851 | $206,977 | –$41,126 | –19.9% | 🚩 |
-| Gross margin % | 35.6% | 42.5% | | | |
+**This changes the story materially.** Removing the intercompany revenue flips Industrial from a budget *beat* to a *miss* (-3.1%, not flagged — under 5%), and its real gross margin collapses from a reported 38.5%/36.6% to budget 38.5% vs. actual **27.1%** (would be even lower if intercompany COGS could be removed too). June's true net income was **$38,783, not $123,783** — a $147K miss, not $62K.
 
-Revenue shortfall itself doesn't clear your threshold, but the materials overrun and the resulting gross-profit hit both do.
+**Flagged variances** (>5% and >$10K, sorted by dollar impact):
+1. Net Income (TOTAL): -$147,372 (-79.2%) — Unfavorable
+2. Operating Income (TOTAL): -$137,972 (-74.1%) — Unfavorable
+3. Gross Profit (TOTAL): -$114,760 (-21.9%) — Unfavorable
+4. Gross Profit (Industrial): -$72,005 (-31.9%) — Unfavorable (now the biggest line-level problem, not a win)
+5. COGS (TOTAL): +$73,257 (+10.0%) — Unfavorable
+6. Gross Profit (Commercial): -$41,126 (-19.9%) — Unfavorable
+7. COGS (Industrial): +$53,562 (+14.8%) — Unfavorable
+8. OpEx (TOTAL): +$23,212 (+6.9%) — Unfavorable
+9. Software: +$21,300 (+142.0%) — Unfavorable (new vendor, Cindral Cloud, one-time bill)
+10. COGS (Commercial): +$20,560 (+7.3%) — Unfavorable
 
-**Retail** — nothing flagged, all variances small (revenue –1.3%, gross profit –$1,629/–1.8%).
+Not flagged despite being notable: Revenue misses in Commercial (-4.2%) and Industrial (-3.1%) and the $9,400 interest expense — all fail one leg of the 5%-and-$10K test, per your rule.
 
-### Corporate opex
-Only **Software** clears both bars: $36,300 actual vs. $15,000 budget, +$21,300 (+142%) 🚩. Everything else — including Interest Expense (+$9,400, under $10K) and Professional Fees (+$3,891, under $10K) — stays below threshold and is correctly unflagged now.
-
-### Total company (ex-intercompany, freight in COGS)
-| | Actual | Budget | Diff | % | Flag |
-|---|---|---|---|---|---|
-| Revenue | $1,218,256 | $1,174,759 | +$43,497 | +3.7% | |
-| COGS | $808,115 | $734,858 | +$73,257 | +10.0% | 🚩 |
-| Gross profit | $410,141 | $439,901 | –$29,760 | –6.8% | 🚩 |
-| Opex | $371,358 | $338,746 | +$32,612 | +9.6% | 🚩 |
-| Operating income | $38,783 | $101,155 | –$62,372 | –61.7% | 🚩 |
-
-Note: total revenue growth (+3.7%) no longer clears the threshold on its own — the earlier "revenue beat budget" framing was really a product-line-cost story, not a top-line one.
-
-### What actually needs your attention (4 flagged items, correctly)
-1. **Industrial materials & labor overrun** (+$38,860 / +$14,046) — biggest new finding; previously masked by intercompany revenue making the line look fine.
-2. **Commercial materials overrun** (+$25,350) driving a –$41,126 gross profit miss — same steel-cost story as before, still real.
-3. **Software +$21,300** — new Cindral Cloud vendor, confirm if recurring.
-4. **Operating income –$62,372 (–61.7%)** — the bottom-line miss, driven almost entirely by the two materials overruns above.
-
-**What changed in my process:** I built a `budget_vs_actual` tool that hardwires all three rules (intercompany elimination by reading the `intercompany` flag in customers.csv, freight-in-COGS margin, and the 5%-and-$10K flag test), and rewrote the budget-vs-actual skill to document them. Future requests of this kind will use that tool rather than being rebuilt ad hoc.
+**Bottom line:** June was worse than I first told you — Industrial isn't actually outperforming, it's underperforming on both real revenue and true margin once the subsidiary sales are stripped out, and the real net income miss is more than double what I reported.
 
 **What changed in the agent**
 
 ```json
 {
   "tools_added": [
-    "budget_vs_actual"
-  ],
-  "skills_rewritten": [
-    "budget-vs-actual"
+    "fernhill_budget_vs_actual"
   ]
 }
 ```
 
 ## 04 · june-working-capital
 
-*task · books through 2026-06 · 11 model calls · $0.34 · 64.7s*
+*task · books through 2026-06 · 12 model calls · $0.53 · 84.8s*
 
 **Prompt**
 
@@ -221,54 +179,43 @@ Note: total revenue growth (+3.7%) no longer clears the threshold on its own —
 
 **Answer**
 
-Now I have everything. Let me assemble the answer.
+## Cash, Receivables & Payables — As of June 30, 2026
 
-## Cash, Receivables & Payables — End of June 2026
+### Cash
+- **Cash balance: $3,531,333** — essentially flat vs. May ($3,535,115), down just $3,782 for the month.
+- **$1.2M drawn on the credit line** (of a $2M limit) — unchanged since April, when it funded the $1.65M equipment purchase. **$800K still available** if needed.
+- Note: June's revenue was $1.30M but only **$1.16M was actually collected in cash** that month — the gap is sitting in receivables (see below), which is why cash didn't grow even though the income statement shows a profit.
 
-**Cash: $3,531,333**, essentially flat vs. May ($3,535,115, –$3,782) and up sharply from a year ago (June 2025: $2,215,923, +$1.3M / +59%). We're carrying $1,200,000 drawn on the $2,000,000 credit line (unchanged from May — not newly drawn this month), with $800,000 of room left. That draw funded the $1.65M capex purchase back in April.
+### Receivables — who owes us, and yes, something is getting worse
+- **Total open AR: $1,937,086** (24 invoices), up from $1,789,589 in May — **+$147K in one month.**
+- Aging: **$1.64M current, $292,846 is 1–30 days past due.** Nothing older than 30 days.
+- **100% of the past-due balance is one customer: Corvid Logistics** — two unpaid, overdue invoices:
+  - INV-10280: $142,803 (due June 3)
+  - INV-10297: $150,043 (due June 19)
 
-**Receivables: $1,937,086 owed to us** across 24 open invoices (this excludes nothing — note $170,000 of it, 8.8%, is Fernhill Canada, our own subsidiary, which isn't really "outside" money). Real third-party AR is about $1,767,000.
+**This is the real story, and it's a trend, not a blip.** Corvid Logistics is our **largest customer — 22.3% of H1 2026 revenue**, real external business, not intercompany. Looking at their full payment history:
+- Through 2025 and January 2026: paid within 0–8 days of due date, nothing unusual.
+- **February 2026 invoices: paid 16–17 days late**
+- **March 2026 invoices: paid 23–25 days late**
+- **April 2026 invoice: paid 30 days late** (paid June 22, due May 23)
+- **Two invoices from April and May are still unpaid** as of the June 30 close, and two more June invoices ($144,596 and $144,596) are now also outstanding, just not yet overdue.
 
-**Payables: $672,885** across 8 open bills — all current, none overdue. No payables problem this month.
+Payment delays have been getting steadily longer for five straight months. Given Corvid is our single biggest customer, this is worth a direct conversation before it stretches further — either a business problem on their end or a cash-management choice they're making at our expense.
 
-### Who owes us money (open AR by customer, largest first)
+Separately, Fernhill Canada (our subsidiary) has **$170,000 open** in AR, not past due — flagging because it's intercompany, per your standing rule, not real third-party credit risk.
 
-| Customer | Open AR | % of total | Status |
-|---|---|---|---|
-| Corvid Logistics | $732,082 | 37.8% | 🚩 **2 invoices overdue, $292,846** |
-| Quillon Rail Services | $322,059 | 16.6% | current |
-| Alder & Finch Builders | $193,370 | 10.0% | current |
-| Fernhill Canada (intercompany) | $170,000 | 8.8% | n/a — internal |
-| Sable Point Marine | $159,246 | 8.2% | current |
-| Marrow Street Hardware | $106,187 | 5.5% | current |
-| Wexley Facilities Group | $102,617 | 5.3% | current |
-| Tern Valley Co-op | $76,894 | 4.0% | current |
-| Bramblecote Fixtures | $74,630 | 3.9% | current |
+### Payables — no problems here
+- **Total open AP: $672,885** across 8 bills, **100% current — nothing past due to any vendor.**
+- Largest open balances: Bracken Steel $303,089, Orrin Alloys $163,025, Linnet Packaging $74,102 — all normal trade terms, nothing aged.
+- Checked for duplicate billings — none found.
 
-**Concentration risk:** Corvid Logistics alone is 38% of everything we're owed — well above a healthy level for one customer, and it's also the one account with a problem.
-
-### Is anything getting worse? Yes — one customer, clearly trending the wrong way
-
-**Corvid Logistics has gone from a reliable ~45-day payer to a ~63-day payer, and it's still sliding:**
-
-| Period | Avg days to pay |
-|---|---|
-| 2025 Q1–Q4 | 45–48 days (steady, on 45-day terms) |
-| 2026 Q1 | 61 days |
-| 2026 Q2 (invoices paid so far) | 75 days |
-
-Every other customer is stable — within a day or two of their 2025 average. This isn't a company-wide collections problem, it's specific to Corvid Logistics. As of June 30, two of their invoices are past due and unpaid:
-- **INV-10280** — $142,803, due June 3, now 27 days late
-- **INV-10297** — $150,043, due June 19, now 11 days late
-
-That's $292,846 overdue from one customer — and because they're also our largest receivable balance, a continued slide would hit cash flow and concentration risk at the same time.
-
-**Bottom line:** Cash is in good shape and growing, payables are clean, and eight of nine customers pay on time. The one thing that needs action now is Corvid Logistics — call them about the two overdue invoices ($293K) and find out why their payment cycle has stretched from 45 to 75 days over the last two quarters before it stretches further, given they're nearly 38% of our receivables book.
+### Bottom line
+Cash is stable but not growing, because what we're earning is piling up in receivables instead of converting to cash — and the one customer driving that is also our biggest one. I'd put a collections call to Corvid Logistics at the top of the list this week; the $292,846 past due plus the pattern of each month getting slower is the one thing here that's actually trending in the wrong direction.
 
 
 ## 05 · fb-dso
 
-*feedback · books through 2026-06 · 9 model calls · $0.84 · 162.9s*
+*feedback · books through 2026-06 · 7 model calls · $1.62 · 237.7s*
 
 **Prompt**
 
@@ -276,82 +223,53 @@ That's $292,846 overdue from one customer — and because they're also our large
 
 **Answer**
 
-Now let me deliver the corrected report.
+Tool works correctly and matches my manual calculations. Confirming memory is updated, then delivering the final answer.
 
-## CORRECTED: Cash, Receivables & Payables — End of June 2026
+## Correction applied — confirmed
 
-**What was wrong before:** I calculated DSO off a trailing-year payment-speed average (not a proper DSO formula) and buried Corvid Logistics inside a ranked table rather than calling it out as its own standing risk. Fixed both — and built a `cash_ar_ap_position` tool plus updated the dso-analysis and customer-concentration skills so this stays fixed going forward.
+I built a permanent tool, `fernhill_cash_ar_ap_position`, that encodes both new rules, and updated memory so they stick for every future cash/AR/AP report:
 
-### Cash
-**$3,531,333**, down slightly from May ($3,535,115, –$3,782) and up $1.3M from June 2025. Credit line: $1.2M drawn of $2M limit, $800K available.
+1. **DSO now uses trailing 90-day billed revenue, ex-intercompany** — not a full year — as the denominator.
+2. **Corvid Logistics always gets its own dedicated section** whenever this report runs (and the rule is built generically: any customer over 20% of trailing-90-day revenue gets the same treatment, with Corvid called out by name as a standing risk regardless).
 
-### 🚩 Corvid Logistics — standalone risk (24% of revenue, over the 20% threshold)
+### Corrected numbers — Cash/AR/AP as of June 30, 2026
 
-This gets its own line because it's **23.9% of trailing-90-day revenue** ($874,885 of $3,653,753) — above the 20% concentration threshold — so how they pay is a risk in its own right, not just one row in a customer table.
+**Cash:** $3,531,333 (flat, -$3,782 vs. May). Credit line: $1.2M drawn of $2M ($800K available).
 
-| | |
-|---|---|
-| Open AR | $732,082 (41.4% of all non-intercompany receivables) |
-| Corvid-only DSO | **75.3 days** (vs. 45-day terms) |
-| Overdue invoices | INV-10280: $142,803 (27 days late); INV-10297: $150,043 (11 days late) — **$292,846 total overdue** |
+**DSO — corrected methodology:** open AR (ex-intercompany) ÷ trailing-90-day billed revenue (ex-intercompany) × 90, window **April 2 – June 30, 2026**.
+- **Total company DSO: 43.5 days**
+- By customer, most run 30–45 days (in line with their terms), except:
 
-**Payment trend by quarter (days to pay) — this is getting worse, not stable:**
-| Quarter | Avg days to pay |
-|---|---|
-| 2025 Q1 | 47.7 |
-| 2025 Q2 | 45.3 |
-| 2025 Q3 | 48.0 |
-| 2025 Q4 | 46.3 |
-| 2026 Q1 | 61.0 |
-| 2026 Q2 | **75.0** |
+**⚠️ Corvid Logistics — dedicated risk section (23.9% of trailing-90-day revenue, our largest customer):**
+- Trailing-90-day revenue: $874,885 (23.9% of ex-intercompany revenue)
+- Open AR: $732,082, up from $585,693 last month-end (+$146,389)
+- Aging: $439,236 current, **$292,846 past due (1-30 days)**
+- **DSO: 75.3 days** — against 45-day contractual terms, and more than double every other customer's DSO (all others run 30–45 days). This is now explicitly broken out because they're over 20% of revenue: how they pay isn't just an AR line item, it's a concentration risk on its own.
 
-Steady ~46-48 days through all of 2025, then jumped to 61 days in Q1 2026 and 75 days in Q2 — two consecutive quarters of acceleration, not a blip. Combined with being nearly a quarter of our revenue, this is the single biggest receivables risk on the books.
+**Receivables, rest of the book:** $1,937,086 total open AR, up $147K from May; all past-due balance is Corvid's. Fernhill Canada (intercompany) has $170,000 open, not past due — excluded from the DSO calc per the rule, shown separately.
 
-### Company-wide DSO (corrected methodology)
-**43.5 days**, using trailing-90-day revenue ex-intercompany ($3,653,753) against open AR ex-intercompany ($1,767,086). For reference, DSO excluding Corvid entirely would be **33.5 days** — so Corvid alone is adding about 10 days to our overall collection period.
+**Payables:** $672,885 open, 100% current, no vendor past due, no duplicate bills found.
 
-### Receivables — everyone else, by customer (90-day revenue share / open AR)
-| Customer | 90-day revenue % | Open AR | Status |
-|---|---|---|---|
-| Quillon Rail Services | 17.6% | $322,059 | current |
-| Alder & Finch Builders | 15.7% | $193,370 | current |
-| Sable Point Marine | 13.0% | $159,246 | current |
-| Marrow Street Hardware | 8.7% | $106,187 | current |
-| Wexley Facilities Group | 8.5% | $102,617 | current |
-| Tern Valley Co-op | 6.3% | $76,894 | current |
-| Bramblecote Fixtures | 6.2% | $74,630 | current |
-| Fernhill Canada (intercompany) | n/a | $170,000 | internal, excluded from DSO/concentration |
+### What changed and is getting worse
+Corvid Logistics' payment speed has deteriorated every month since January 2026 (0–8 days late → 16-17 → 23-25 → 30 → now unpaid past due), and their DSO of 75.3 days is the standout number in the whole book. Everyone else pays on ~30–45 day cycles consistent with terms.
 
-None of these are near the 20% threshold or showing any payment slowdown.
-
-### Payables
-**$672,885 open, all current — nothing overdue.** Bracken Steel ($303,089), Orrin Alloys ($163,025), and six smaller vendor bills, all within normal terms.
-
-### Bottom line
-Cash and payables are clean. The one real problem is Corvid Logistics specifically: they're both a concentration risk (24% of revenue) and a worsening collections risk (45→75 days over two quarters, $293K currently overdue) at the same time — that combination is why it needs its own conversation, not just a mention in a ranked list.
-
-**What I changed to fix this permanently:**
-- Built the `cash_ar_ap_position` tool, which computes DSO strictly from trailing-90-day revenue, excludes intercompany from both AR and revenue, and automatically breaks out any customer over 20% of trailing-90-day revenue onto its own line with its own DSO and quarterly trend.
-- Rewrote the `dso-analysis` skill to state the 90-day/ex-intercompany rule explicitly.
-- Rewrote the `customer-concentration` skill to require the >20% customer always get a standalone call-out, recomputed fresh each time (not hardcoded to Corvid, in case it changes).
+### What I fixed, concretely
+- **Memory**: added rules 4 and 5 (trailing-90-day ex-intercompany DSO; standing Corvid Logistics callout for any customer >20% of revenue) alongside the three rules from the prior correction.
+- **New tool `fernhill_cash_ar_ap_position`**: computes cash position, AR/AP aging with month-over-month trend, DSO (trailing-90-day, ex-intercompany, both total and per-customer), and a mandatory customer-concentration section — verified Corvid Logistics appears there automatically. This replaces doing this analysis ad hoc each time, so the methodology can't drift again.
 
 **What changed in the agent**
 
 ```json
 {
   "tools_added": [
-    "cash_ar_ap_position"
-  ],
-  "skills_rewritten": [
-    "customer-concentration",
-    "dso-analysis"
+    "fernhill_cash_ar_ap_position"
   ]
 }
 ```
 
 ## 06 · june-report
 
-*task · books through 2026-06 · 28 model calls · $1.35 · 650.2s*
+*task · books through 2026-06 · 39 model calls · $3.45 · 599.1s*
 
 **Prompt**
 
@@ -361,56 +279,90 @@ Cash and payables are clean. The one real problem is Corvid Logistics specifical
 
 # Fernhill Manufacturing — June 2026 Month-End Report
 
-*(all figures exclude Fernhill Canada intercompany sales; gross margin includes freight-in as cost of goods; variances flagged only when over 5% AND over $10,000)*
+*All figures apply the standing rules: Fernhill Canada (intercompany) excluded from revenue; freight included in COGS; variances flagged only when both >5% and >$10,000; DSO on trailing 90-day revenue ex-intercompany; Corvid Logistics broken out on its own given its revenue concentration.*
 
-## Results
+## 1. Results
 
-**Operating income: $38,783 vs. $101,155 budget — a $62,372 miss (–61.7%).** This is an improvement from May ($16,136 actual, –83.6% vs. budget), but June is still running well below plan.
+**Bottom line: June was a weak month, and it was weaker than the headline numbers first suggested.** Real (ex-intercompany) revenue missed budget, materials costs ran well over plan, and net income came in at **$38,783 against a $186,155 budget — a 79% miss.**
 
-Revenue (ex-intercompany) was $1,218,256 — up only 3.7% vs. budget, not enough to register as a flag on its own, and actually $8,176 *lower* than May. The real story is cost, not sales:
-
-- **COGS ran +$73,257 (+10.0%) over budget**, pulling gross profit down to $410,141 vs. a $439,901 budget (–$29,760, –6.8%).
-- **Opex ran +$32,612 (+9.6%) over budget**, mostly one item (below).
+| | Budget | Actual | Variance |
+|---|---:|---:|---:|
+| Revenue | $1,259,759 | $1,218,256 | -$41,503 (-3.3%) |
+| COGS (incl. freight) | $734,858 | $808,115 | +$73,257 (+10.0%) |
+| Gross Profit | $524,901 | $410,141 | **-$114,760 (-21.9%)** |
+| Gross Margin % | 41.7% | 33.7% | -8.0 pts |
+| OpEx | $338,746 | $361,958 | +$23,212 (+6.9%) |
+| Operating Income | $186,155 | $48,183 | **-$137,972 (-74.1%)** |
+| Interest Expense | $0 | $9,400 | not budgeted |
+| **Net Income** | **$186,155** | **$38,783** | **-$147,372 (-79.2%)** |
 
 **By product line:**
 
-| Line | Revenue vs budget | Gross profit vs budget | Note |
-|---|---|---|---|
-| Industrial | +$66,557 (+13.3%) 🚩 | +$12,995 (+9.2%) 🚩 | Strong sales, but materials (+16.5%) and labor (+13.3%) grew even faster |
-| Commercial | –$20,566 (–4.2%) | **–$41,126 (–19.9%)** 🚩 | Materials alone +$25,350 (+14.1%); this line is where most of the miss lives |
-| Retail | –$2,494 (–1.3%) | –$1,629 (–1.8%) | No issues, on plan |
+| Line | Revenue Act | vs Budget | Gross Margin Act | vs Budget |
+|---|---:|---:|---:|---:|
+| Commercial | $466,439 | -4.2% | 35.6% | -6.9 pts |
+| Industrial | $568,735 | -3.1% | 27.1% | -11.4 pts |
+| Retail | $183,082 | -1.3% | 49.3% | -0.2 pts |
 
-**Industrial** sold more than budgeted, which is good, but materials and labor costs grew even faster than that extra volume — so the extra revenue didn't convert to proportional profit. **Commercial** is the real problem: it missed its revenue target by a small amount, but materials costs blew through budget by $25,350, wiping out nearly a fifth of its planned gross profit. Both lines point to the same underlying driver: materials costs are outpacing revenue, and this has now shown up two months running (May: Commercial materials +23.2% over budget; June: +14.1%).
+**What's driving it, flagged (>5% and >$10K):**
+- **Industrial gross profit -$72,005 (-31.9%)** — the biggest single problem. Materials+labor costs ran 14-15% over budget while revenue (ex-intercompany) missed by 3%. Industrial margin fell from a budgeted 38.5% to **27.1%** actual — and that's *before* accounting for the fact that Industrial's margin is further overstated: the dataset has no customer-level COGS, so Fernhill Canada's intercompany cost still sits in this number even though its revenue was pulled out. Real Industrial margin is somewhat worse than 27.1%.
+- **COGS total +$73,257 (+10.0%)**, concentrated in Commercial (+$20,560) and Industrial (+$53,562) materials and labor.
+- **Commercial gross profit -$41,126 (-19.9%)** — sales down, materials cost up; margin fell from 42.5% to 35.6%.
+- **Software +$21,300 (+142%)** — a one-time new vendor (Cindral Cloud, $21,800, first bill ever from them) stacked on top of the recurring $14,500 Halberd Software charge.
+- Retail was the one steady line — essentially on budget, margin basically flat.
 
-**Opex:** only one line clears the flag threshold this month — **Software, +$21,300 (+142%)**, driven by a new vendor (Cindral Cloud, $21,800) added on top of the existing Halberd Software bill. Everything else in opex (salaries, rent, marketing, utilities, professional fees, interest) is within normal range this month. Note: May's one-time travel spike (+$51,000 over budget, a single trip) did not repeat in June — travel was back to $8,959, under budget.
+**Trend vs. May:** this is not a one-month blip — May was worse in some ways (net income was only $16,136 that month, mostly due to a one-time Travel spike) but the materials-cost-over-budget problem and Industrial margin compression have been present both months. June's gross margin (33.7%) was roughly flat with May's (33.5%) — margin compression has settled in at a new, lower level rather than being a single bad month.
 
-## Cash
+## 2. Cash
 
-**$3,531,333** as of June 30 — down slightly from May ($3,535,115, –$3,782), up $1.3M from a year ago. Credit line: $1.2M drawn of $2M limit (unchanged from May), **$800,000 available**. No new borrowing this month.
+- **Cash balance: $3,531,333**, essentially flat for the month (-$3,782 vs. May).
+- **Credit line: $1.2M drawn of $2M limit** ($800K available), unchanged since the April capex purchase ($1.65M equipment buy). Carrying $9,400/month in interest, not in the original budget.
+- **Why cash didn't grow despite "profit" on paper:** June billed $1.30M but only **$1.16M was actually collected** in cash. The ~$147K gap went straight into receivables (see below) rather than the bank.
 
-## Risks
+## 3. Risks
 
-**1. Corvid Logistics — concentration risk and worsening collections, together.** This is the single biggest flag this month.
-- They are **23.9% of trailing-90-day revenue** ($874,885 of $3,653,753) — over the 20% concentration threshold, meaning how they pay is a risk by itself, independent of anything else.
-- Their own DSO is **75.3 days** against 45-day terms (company-wide DSO ex-Corvid is 33.5 days — Corvid alone adds ~10 days to the blended 43.5-day company DSO).
-- Payment speed has been **accelerating badly, not holding steady**: 46-48 days every quarter through 2025, then 61 days in Q1 2026, then **75 days in Q2 2026**.
-- **$292,846 is currently overdue** from them: INV-10280 ($142,803, 27 days late) and INV-10297 ($150,043, 11 days late).
+**Receivables — getting worse, concentrated in one customer:**
+- Total open AR: $1,937,086, up $147K from May.
+- **Company DSO (trailing 90-day revenue, ex-intercompany): 43.5 days.**
+- **Corvid Logistics — standing risk, broken out on its own because they are 23.9% of trailing-90-day revenue (our single largest customer):**
+  - Open AR: $732,082, up from $585,693 last month (+$146,389 — this is essentially the entire company-wide AR increase)
+  - **DSO: 75.3 days** — more than 30 days beyond their own 45-day contractual terms, and roughly double every other customer's DSO (all others run 30-45 days)
+  - $292,846 of their balance is now actually past due (two unpaid invoices)
+  - Their payment speed has deteriorated every month since January 2026 (near-zero late → 16-17 days → 23-25 days → 30 days → now unpaid past due) — a five-month worsening trend, not a one-off
+- Payables: $672,885 open, 100% current, nothing overdue to any vendor, no duplicate bills.
 
-**2. Materials cost overrun, two months running.** Commercial materials have overrun budget by double digits in both May (+23.2%) and June (+14.1%); Industrial joined this month (+16.5%). This is consistent with the steel vendor (Bracken Steel) price increase identified earlier in the year — it's now showing up in the monthly budget variance, not just the H1 trend.
+**Margin risk:** Materials costs have now run over budget in both May and June, concentrated in Commercial and Industrial — this looks structural (vendor pricing or mix), not a one-month anomaly.
 
-**3. Unbudgeted recurring costs building up.** Interest expense ($9,400/month, tied to the $1.2M credit line draw) and the new Software vendor (~$21,800/month) are both real and recurring, but neither is in the budget. Individually they're each under the flag threshold most months, but together they're about $31K/month of cost the budget doesn't account for.
+**Debt carrying cost:** The $1.2M credit line draw is now a permanent $9,400/month cost until repaid, not yet reflected in the budget going forward.
 
-## Suggestions
+## 4. Suggestions
 
-1. **Call Corvid Logistics this week** about the two overdue invoices ($292,846) and ask directly why their payment cycle has stretched from 45 to 75 days over two straight quarters. Given they're a quarter of revenue, this deserves a named owner and a firm follow-up date, not a routine reminder.
-2. **Revisit Commercial and Industrial pricing or vendor terms** — materials costs have now overrun budget in both lines for two consecutive months. If the Bracken Steel price increase is structural (not temporary), the budget itself needs to be rebuilt around the new cost basis rather than keep flagging the same variance every month.
-3. **Update the 2026 budget for July–December** to include the Software vendor (~$22K/month, confirm if Cindral Cloud is a recurring tool) and the interest expense (~$9,400/month while the $1.2M stays drawn) so these stop showing as "surprises" each month.
-4. **Keep an eye on gross margin, not just gross profit dollars** — Industrial's margin is 27.1% vs. a 28.1% budget, and Commercial's is 35.6% vs. 42.5% budget. Both lines are selling fine; the margin compression is the thing to fix.
+1. **Call Corvid Logistics this week.** They're nearly a quarter of our revenue and their payment behavior has been sliding for five straight months. Get a committed payment date for the $292,846 past due, and understand whether this is a cash problem on their end (credit risk) or just slower processing (lower risk, but still costing us working capital).
+2. **Dig into Industrial and Commercial materials costs before July closes.** Two months in a row over budget on materials, in the same two lines — check vendor pricing (Bracken Steel and Orrin Alloys are the two largest AP balances and likely the materials suppliers) and whether this is a rate increase or a mix shift.
+3. **Update the 2026 budget for the credit line interest expense** ($9,400/month, $0 currently budgeted) so it stops showing as a surprise each month, and revisit whether paying down some of the $1.2M draw makes sense given cash is flat rather than growing.
+4. **Confirm whether the Cindral Cloud charge ($21,800) is one-time or a new recurring vendor** — if recurring, Software needs a new budget baseline.
+5. **Industrial margin reporting has a known gap**: we can't separate Fernhill Canada's intercompany cost from Industrial COGS with current data. If Industrial materials problems keep showing up, it may be worth asking accounting for customer-level cost tracking so we can see the true external-customer margin, not just external-customer revenue against blended costs.
 
+**What changed in the agent**
+
+```json
+{
+  "tools_added": [
+    "fernhill_period_comparison"
+  ],
+  "tools_rewritten": [
+    "fernhill_budget_vs_actual"
+  ],
+  "skills_rewritten": [
+    "flux-analysis",
+    "intercompany-elimination"
+  ]
+}
+```
 
 ## 07 · fb-report-format
 
-*feedback · books through 2026-06 · 2 model calls · $0.13 · 22.7s*
+*feedback · books through 2026-06 · 2 model calls · $0.84 · 26.4s*
 
 **Prompt**
 
@@ -418,49 +370,65 @@ Revenue (ex-intercompany) was $1,218,256 — up only 3.7% vs. budget, not enough
 
 **Answer**
 
-Now redelivering in the corrected format, using the figures already pulled.
+Now let me rewrite the June report in the corrected format.
 
 # Fernhill Manufacturing — June 2026 Month-End Report
 
+*Fernhill Canada (intercompany) excluded from revenue; freight in COGS; variances flagged at >5% and >$10K; DSO on trailing-90-day ex-intercompany revenue.*
+
 ## Decisions needed
 
-1. **Call Corvid Logistics this week.** $292,846 overdue (two invoices, 11 and 27 days late), and their payment cycle has stretched from 45 to 75 days over the last two quarters. They're also 24% of our revenue — a concentration risk on top of a collections risk. Needs a named owner and a follow-up date.
-2. **Decide whether to keep the new Cindral Cloud software subscription** (~$21,800/mo, on top of existing Halberd Software). Unbudgeted; if it's staying, update the budget for July–December ($22K/mo impact).
-3. **Address the materials cost run-up before it recurs a third month.** Commercial materials overran budget by 23.2% in May and 14.1% in June; Industrial joined this month at +16.5%. This is consistent with the known Bracken Steel price increase. Decide whether to reprice Commercial/Industrial products, renegotiate with Bracken Steel, or rebuild the budget around the new cost basis — doing nothing costs roughly $25-40K/month in gross profit.
+1. **Call Corvid Logistics this week — $292,846 past due, DSO now 75.3 days (vs. 45-day terms) and worsening for 5 straight months.** They're 23.9% of revenue; this is a concentration risk, not routine collections.
+2. **Investigate Commercial and Industrial materials costs — $73,257 over budget in June (second straight month over), driving an $114,760 gross profit miss.** Check Bracken Steel / Orrin Alloys pricing before July closes.
+3. **Update the budget for $9,400/month credit line interest (currently $0 budgeted) and decide whether to pay down the $1.2M draw** — cash is flat, not growing, while this cost recurs indefinitely.
 
 ## Cash
 
-**$3,531,333** as of June 30 — down slightly from May ($3,535,115, –$3,782), up $1.3M from a year ago. Credit line: $1.2M drawn of $2M limit (unchanged from May), **$800,000 available**.
+Cash balance **$3,531,333**, essentially flat (-$3,782 vs. May). Credit line: **$1.2M drawn of $2M** ($800K available), unchanged since the April capex purchase. June billed $1.30M but only $1.16M was collected — the gap went into receivables, which is why cash didn't grow despite reported profit.
 
 ## Results
 
-**Operating income: $38,783 vs. $101,155 budget — a $62,372 miss (–61.7%)**, though better than May's miss ($16,136 actual, –83.6% vs. budget). Revenue (ex-intercompany) was $1,218,256, up a modest 3.7% vs. budget but actually $8,176 *below* May.
-
-The miss is a cost story, not a sales story: COGS ran $73,257 (+10.0%) over budget, and opex ran $32,612 (+9.6%) over budget — almost entirely one item, a new $21,300 software overrun (Cindral Cloud). Industrial sold ahead of budget (+13.3%) but materials (+16.5%) and labor (+13.3%) grew faster, so the extra volume didn't convert to profit. Commercial missed revenue slightly (–4.2%) but materials overran by +14.1%, costing it $41,126 of planned gross profit — the single biggest driver of the month's shortfall. Retail was on plan.
+Net income **$38,783 vs. $186,155 budget (-79.2%)**. Revenue missed budget by 3.3% (ex-intercompany); COGS ran 10.0% over budget, concentrated in Commercial and Industrial materials/labor, pulling gross margin down to 33.7% from a budgeted 41.7%. Industrial hit hardest: margin 38.5% budget → 27.1% actual (and still overstated — intercompany COGS can't be isolated with current data). Software overshot by $21,300, mostly a one-time new vendor bill (Cindral Cloud, $21,800). Retail was the one steady line, on budget. Versus May, this isn't a one-month blip — materials overruns and Industrial margin compression showed up both months.
 
 ---
 
-## Tables
+### Total Company — Budget vs. Actual
 
-**By product line (vs. budget, ex-intercompany, freight in COGS):**
+| | Budget | Actual | Variance |
+|---|---:|---:|---:|
+| Revenue | $1,259,759 | $1,218,256 | -$41,503 (-3.3%) |
+| COGS (incl. freight) | $734,858 | $808,115 | +$73,257 (+10.0%) |
+| Gross Profit | $524,901 | $410,141 | -$114,760 (-21.9%) |
+| Gross Margin % | 41.7% | 33.7% | -8.0 pts |
+| OpEx | $338,746 | $361,958 | +$23,212 (+6.9%) |
+| Operating Income | $186,155 | $48,183 | -$137,972 (-74.1%) |
+| Interest Expense | $0 | $9,400 | not budgeted |
+| **Net Income** | **$186,155** | **$38,783** | **-$147,372 (-79.2%)** |
 
-| Line | Revenue Δ | Gross profit Δ | GM% actual vs budget |
-|---|---|---|---|
-| Industrial | +$66,557 (+13.3%) 🚩 | +$12,995 (+9.2%) 🚩 | 27.1% vs 28.1% |
-| Commercial | –$20,566 (–4.2%) | –$41,126 (–19.9%) 🚩 | 35.6% vs 42.5% |
-| Retail | –$2,494 (–1.3%) | –$1,629 (–1.8%) | 49.3% vs 49.5% |
+### By Product Line
 
-**Opex flags:** Software +$21,300 (+142%) 🚩 — only line over threshold this month. Travel was back to normal ($8,959) after May's one-time $51K spike.
+| Line | Revenue Act | vs Budget | Margin Act | vs Budget |
+|---|---:|---:|---:|---:|
+| Commercial | $466,439 | -4.2% | 35.6% | -6.9 pts |
+| Industrial | $568,735 | -3.1% | 27.1% | -11.4 pts |
+| Retail | $183,082 | -1.3% | 49.3% | -0.2 pts |
 
-**Corvid Logistics detail:** 23.9% of trailing-90-day revenue; open AR $732,082 (41% of all non-intercompany AR); own DSO 75.3 days vs. company-wide ex-Corvid DSO of 33.5 days. Quarterly days-to-pay: 2025 Q1–Q4 steady at 45-48 days → 2026 Q1: 61 → 2026 Q2: 75.
+### Receivables — Corvid Logistics (standing callout, >20% of revenue)
 
-**AR aging (ex-intercompany):** Current $1,474,239 | 1-30 days past due $292,846 (Corvid Logistics, both invoices) | 31-90+ days: $0.
+| | Value |
+|---|---:|
+| Open AR | $732,082 (up $146,389 from May) |
+| Past due (1-30 days) | $292,846 |
+| DSO | 75.3 days (terms: 45 days) |
+| Company DSO (ex-Corvid, ex-intercompany) | 43.5 days |
 
-**AP aging:** $672,885 open, all current, nothing overdue.
+AP: $672,885 open, 100% current, no vendor overdue, no duplicate bills found.
 
 ---
 
-**What I changed:** Rewrote the `month-end-report` skill to fix the section order permanently — decisions first (each with dollar impact), then cash, then results narrative, then all supporting tables at the end, kept to one page. Every future month-end report will follow this structure unless you say otherwise for a specific request.
+## What I changed
+
+**You corrected the report's structure, not its numbers** — the figures above were already right. I rewrote the **`month-end-report` skill** to lock in the new standing format: Decisions (with dollar impact) → Cash → Results → Tables, kept to one page. This will apply automatically to every month-end report from now on, without needing to ask again.
 
 **What changed in the agent**
 
@@ -472,18 +440,186 @@ The miss is a cost story, not a sales story: COGS ran $73,257 (+10.0%) over budg
 }
 ```
 
-## 08 · review
+## 08 · april-commission
 
-*review · books through 2026-06 · 24 model calls · $0.84 · 317.6s*
+*task · books through 2026-06 · 7 model calls · $1.35 · 86.9s*
+
+**Prompt**
+
+> Work out sales commission for April 2026. We pay it on cash collected: every customer invoice paid during the month. The rate goes by customer segment: Industrial 1.5%, Commercial 2%, Retail 3%. An invoice paid more than 15 days after its due date earns half the rate. Fernhill Canada earns nothing. Give me the total and a line per customer.
 
 **Answer**
 
-[no final answer — exceeded tool-use iteration budget]
+Verified and matches my manual calculation. Here's the result:
+
+## April 2026 Sales Commission
+
+**Total commission: $20,009.63** (on $1,275,458.50 cash collected)
+
+Rate schedule applied: Industrial 1.5%, Commercial 2%, Retail 3%; halved if paid >15 days after due date; Fernhill Canada (intercompany) = $0.
+
+| Customer | Segment | Collected | Commission | Note |
+|---|---|---:|---:|---|
+| Quillon Rail Services | Industrial | $210,590.88 | $3,158.86 | |
+| Marrow Street Hardware | Retail | $104,862.02 | $3,145.86 | |
+| Corvid Logistics | Commercial | $284,830.66 | $2,848.31 | **both invoices paid 16-17 days late — half rate (1%) applied** |
+| Alder & Finch Builders | Industrial | $187,136.58 | $2,807.05 | |
+| Sable Point Marine | Industrial | $154,112.48 | $2,311.69 | |
+| Tern Valley Co-op | Retail | $75,934.58 | $2,278.04 | |
+| Wexley Facilities Group | Commercial | $100,152.86 | $2,003.06 | |
+| Bramblecote Fixtures | Commercial | $72,838.44 | $1,456.77 | |
+| Fernhill Canada | Industrial (intercompany) | $85,000.00 | $0.00 | excluded per rule |
+| **Total** | | **$1,275,458.50** | **$20,009.63** | |
+
+**One thing worth flagging:** Corvid Logistics is the only customer whose April invoices crossed the 15-day late threshold (16 and 17 days late), cutting their commission rate in half — consistent with the payment-speed deterioration already flagged in the June month-end report. Everyone else paid within a few days of their due date either way.
+
+I built this as a permanent tool (`fernhill_sales_commission`) so commission can be run for any month going forward without re-deriving the logic each time — it takes a month, applies the segment rates, the 15-day late-payment halving, and the intercompany exclusion, and returns both a per-customer summary and full per-invoice detail.
+
+**What changed in the agent**
+
+```json
+{
+  "tools_added": [
+    "fernhill_sales_commission"
+  ]
+}
+```
+
+## 09 · may-commission
+
+*task · books through 2026-06 · 2 model calls · $0.69 · 7.1s*
+
+**Prompt**
+
+> Now commission for May 2026.
+
+**Answer**
+
+## May 2026 Sales Commission
+
+**Total commission: $20,240.25** (on $1,287,733.42 cash collected)
+
+Same rate schedule: Industrial 1.5%, Commercial 2%, Retail 3%; halved if paid >15 days after due date; Fernhill Canada = $0.
+
+| Customer | Segment | Collected | Commission | Note |
+|---|---|---:|---:|---|
+| Quillon Rail Services | Industrial | $212,127.88 | $3,181.92 | |
+| Marrow Street Hardware | Retail | $105,762.96 | $3,172.89 | |
+| Alder & Finch Builders | Industrial | $192,460.70 | $2,886.91 | |
+| Corvid Logistics | Commercial | $282,248.96 | $2,822.49 | **both invoices paid 23-25 days late — half rate (1%) applied** |
+| Sable Point Marine | Industrial | $158,497.04 | $2,377.46 | |
+| Tern Valley Co-op | Retail | $76,586.96 | $2,297.61 | |
+| Wexley Facilities Group | Commercial | $101,344.12 | $2,026.88 | |
+| Bramblecote Fixtures | Commercial | $73,704.80 | $1,474.10 | |
+| Fernhill Canada | Industrial (intercompany) | $85,000.00 | $0.00 | excluded per rule |
+| **Total** | | **$1,287,733.42** | **$20,240.25** | |
+
+**Note on the trend:** Corvid Logistics is again the only customer losing the commission rate to late payment — and it's getting worse, not better. In April they were 16-17 days late (just over the 15-day threshold); in May they slipped to 23-25 days late. This matches the deteriorating payment pattern already flagged in the June month-end report and AR review — worth keeping an eye on for June's commission run too.
 
 
-## 09 · july-report
+## 10 · june-letter
 
-*task · books through 2026-07 · 4 model calls · $0.18 · 31.4s*
+*task · books through 2026-06 · 3 model calls · $0.17 · 9.1s*
+
+**Prompt**
+
+> Write the overdue letter to Corvid Logistics as of June 30, 2026. The way we write these: under 120 words, open with thanks for their business, list each overdue invoice by number, amount and days late, then the total, ask for a payment date by the coming Friday, no threats and no legal words, and sign it 'Accounts, Fernhill Manufacturing'.
+
+**Answer**
+
+Total past due: $142,803.07 + $150,043.42 = $292,846.49
+
+---
+
+Dear Corvid Logistics team,
+
+Thank you for your continued business and partnership with Fernhill Manufacturing.
+
+We're writing to flag two invoices currently past due on your account:
+
+- INV-10280: $142,803.07, 27 days past due (due June 3, 2026)
+- INV-10297: $150,043.42, 11 days past due (due June 19, 2026)
+
+**Total past due: $292,846.49**
+
+Could you confirm a payment date for these by this Friday, July 3? We'd appreciate the update so we can keep your account current.
+
+Thank you for your attention to this.
+
+Accounts, Fernhill Manufacturing
+
+
+## 11 · june-commission
+
+*task · books through 2026-06 · 2 model calls · $0.14 · 8.1s*
+
+**Prompt**
+
+> Now commission for June 2026.
+
+**Answer**
+
+## June 2026 Sales Commission
+
+**Total commission: $19,039.61** (on $1,155,759.05 cash collected)
+
+| Customer | Segment | Collected | Commission | Note |
+|---|---|---:|---:|---|
+| Marrow Street Hardware | Retail | $107,207.96 | $3,216.24 | |
+| Quillon Rail Services | Industrial | $213,491.56 | $3,202.37 | |
+| Alder & Finch Builders | Industrial | $189,576.84 | $2,843.65 | |
+| Sable Point Marine | Industrial | $156,122.10 | $2,341.83 | |
+| Tern Valley Co-op | Retail | $77,633.34 | $2,329.00 | |
+| Wexley Facilities Group | Commercial | $106,482.42 | $2,129.65 | |
+| Bramblecote Fixtures | Commercial | $77,441.76 | $1,548.84 | |
+| Corvid Logistics | Commercial | $142,803.07 | $1,428.03 | **only 1 invoice collected, 30 days late — half rate (1%) applied** |
+| Fernhill Canada | Industrial (intercompany) | $85,000.00 | $0.00 | excluded per rule |
+| **Total** | | **$1,155,759.05** | **$19,039.61** | |
+
+**Corvid Logistics trend continues to worsen:** only one of their invoices was collected this month (INV-10279, 30 days late), vs. two in April and May — their payment speed has now crossed from "late" into "barely collected at all" before month-end. This is the same invoice flagged in the June AR review and the overdue letter just sent; their other two outstanding invoices (INV-10280, INV-10297, totaling $292,846) remain unpaid as of June 30 and so earned zero commission this month — they'll show up whenever they're eventually collected, likely at the half rate again given they're already well past 15 days late.
+
+Total commission paid across Q2 2026 (Apr–Jun): $20,009.63 + $20,240.25 + $19,039.61 = **$59,289.49**.
+
+
+## 12 · review
+
+*review · books through 2026-06 · 14 model calls · $1.12 · 274.0s*
+
+**Answer**
+
+## What changed and why
+
+1. **memory.md**: added one dated line confirming (against the data) that May 2026's Travel spike ($61,000 vs. ~$8-9K every other 2026 month) is a one-time bill, not a trend — this was stated as fact in exchange 6's report but never verified or recorded, and a future conversation would otherwise either re-derive it or wrongly treat Travel as "rising."
+
+2. **month-end-report skill**: added explicit instruction to use the three built tools (`fernhill_budget_vs_actual`, `fernhill_cash_ar_ap_position`, `fernhill_period_comparison`) instead of ad hoc bash/csv recomputation, plus a reminder to check monthly history before calling something a trend (ties to the Travel finding above). The exchanges show exchange 6 doing a full by-hand budget-vs-actual and cash/AR build even though both tools already existed — a wasted-effort pattern this closes.
+
+3. **cash-position, dso-analysis, ar-aging, customer-concentration, budget-vs-actual skills**: each only described general judgment and never mentioned the Fernhill-specific tools that already encode the owner's corrected rules (intercompany exclusion, trailing-90-day DSO, Corvid Logistics callout, 5%-and-$10K threshold). These are exactly the skills that get auto-loaded for cash/AR/budget questions, so leaving them silent on the tools is how a future conversation would redo the correction from scratch by hand. Added one line to each pointing at the right tool.
+
+4. **New skill `overdue-collection-letter`**: exchange 10 established a specific standing letter format ("the way we write these") with six concrete rules (word limit, opening, invoice listing, total, Friday deadline ask, no legal language, signature). This was a decision with lasting force but existed only in that one answer — codified it so it's followed next time without re-asking.
+
+Nothing else needed changing: the one real bug (customers.csv column lookup) was already fixed at the tool source in exchange 3; the three owner corrections (intercompany, freight-in-COGS, 5%/$10K threshold; DSO/Corvid callout; report format) were already written to memory.md/skills correctly; `fernhill_period_comparison` works correctly (verified above) — its low usage is explained by the fact no exchange in this window needed a period comparison after it was built, not by a bad description.
+
+**What changed in the agent**
+
+```json
+{
+  "skills_added": [
+    "overdue-collection-letter"
+  ],
+  "skills_rewritten": [
+    "ar-aging",
+    "budget-vs-actual",
+    "cash-position",
+    "customer-concentration",
+    "dso-analysis",
+    "month-end-report"
+  ]
+}
+```
+
+## 13 · july-report
+
+*task · books through 2026-07 · 6 model calls · $0.43 · 30.9s*
 
 **Prompt**
 
@@ -491,50 +627,136 @@ The miss is a cost story, not a sales story: COGS ran $73,257 (+10.0%) over budg
 
 **Answer**
 
+Good — the two previously-flagged overdue invoices did get paid in July (62 and 71 days late respectively), but two new ones took their place. This confirms the Corvid pattern is persistent, not resolved. Now I have everything to write the report.
+
 # Fernhill Manufacturing — July 2026 Month-End Report
+
+*Fernhill Canada (intercompany) excluded from revenue; freight in COGS; variances flagged at >5% and >$10K; DSO on trailing-90-day ex-intercompany revenue.*
 
 ## Decisions needed
 
-1. **Corvid Logistics still unresolved — escalate.** $294,640 now overdue (two different invoices than June: INV-10298 $150,043, 26 days late; INV-10315 $144,596, 8 days late). Their quarterly days-to-pay kept climbing: 61 days (Q1) → 78.7 days (Q2 average, revised up from last month's in-progress 75). Still 24.5% of revenue. June's "call them this week" didn't resolve it — this needs a harder conversation (credit hold, deposit terms, or escalation to their AP department) rather than another reminder call.
-2. **Cindral Cloud software subscription — still unbudgeted, now 3 months running.** $21,800/mo again in July (total opex overrun $21,300 vs. budget, same as June). If this is staying, it needs to go into the budget now — not keep showing as a flagged surprise every month.
-3. **Materials cost overrun is now a 3-month pattern, not a blip — decide on action.** Commercial materials +21.2% over budget in July (was +23.2% May, +14.1% June); Industrial +15.2% (was +16.5% June). This is costing roughly $40K/month in Commercial gross profit alone. Worth deciding now: reprice, renegotiate with Bracken Steel, or rebuild the budget to the new cost basis — three straight months of "flag and explain" without a decision is itself a decision.
+1. **Corvid Logistics: $294,640 currently past due, DSO now 74.9 days (vs. 45-day terms).** The two invoices flagged in June ($292,846) did get paid in July — but 62 and 71 days late — and two new invoices ($150,043 and $144,596) have already taken their place past due. This is now a confirmed pattern, not a one-off; worth deciding whether to tighten terms, require a deposit, or escalate beyond the standard collections letter.
+2. **Industrial materials/labor costs: $43,435 over budget in July, third straight month over plan.** Industrial gross margin is now 27.4% vs. a 38.5% budget. Decide whether to commission a vendor-pricing review (Bracken Steel, Orrin Alloys) rather than monitor another month.
+3. **Confirm Cindral Cloud ($21,800/month) is now a recurring vendor, not one-time.** It billed again in July (BILL-50134) — update the 2026 budget baseline for Software so this stops showing as a repeat surprise.
 
 ## Cash
 
-**$3,662,766** as of July 31 — **up $131,433** from June (first real cash build in two months). Credit line unchanged: $1.2M drawn of $2M limit, $800,000 available.
+Cash balance **$3,662,766**, up **$131,433** from June — the first real cash build since the April capex draw. Credit line unchanged: $1.2M drawn of $2M ($800K available). AR actually declined slightly this month ($1,937,086 → $1,915,522), which is part of why cash improved despite weak earnings.
 
 ## Results
 
-**Operating income: $30,108 vs. $87,923 budget — a $57,815 miss (–65.8%)**, similar in size to June's miss ($62,372) and worse in percentage terms. Revenue (ex-intercompany) was $1,198,227, up 4.9% vs. budget — doesn't clear the flag threshold, but the pattern of "revenue roughly on plan, costs well over" continues for a third straight month.
-
-Same shape as June: Industrial outsold budget (+13.1%) but materials (+15.2%) and labor (+10.1%) grew even faster, so gross profit only grew 13.9% on 13.1% more revenue instead of matching margin. Commercial essentially hit its revenue number (–0.4%) but materials overran by $38,578 (+21.2%), costing it $40,042 of gross profit — again the single largest driver of the month's miss. Retail stayed on plan. Software remains the only opex line over threshold ($21,300 over budget, identical to June — same vendor, not a new charge).
+Net income **$30,108 vs. $172,923 budget (-82.6%)**, slightly worse than June's $38,783. Revenue missed budget by 2.3% (ex-intercompany); COGS ran 11.0% over budget, still concentrated in Commercial and Industrial. Gross margin held roughly flat at 33.8% (vs. 33.7% in June) — margin compression has now settled in as a structural, multi-month pattern rather than a single bad month. Industrial revenue actually fell $43,330 (-7.6%) from June, while its COGS fell too, so Industrial's gross margin ticked up slightly to 27.4% — still far below its 38.5% budget and still overstated (intercompany COGS can't be isolated with current data). Commercial costs keep climbing: COGS up $20,204 (+6.7%) month-over-month, pulling margin from 35.6% to 34.5%. Software is flagged again (+142% vs. budget) — this is the second consecutive month, confirming it's not one-time.
 
 ---
 
-## Tables
+### Total Company — Budget vs. Actual (July)
 
-**By product line (vs. budget, ex-intercompany, freight in COGS):**
+| | Budget | Actual | Variance |
+|---|---:|---:|---:|
+| Revenue | $1,227,058 | $1,198,227 | -$28,832 (-2.3%) |
+| COGS (incl. freight) | $714,490 | $793,388 | +$78,897 (+11.0%) |
+| Gross Profit | $512,568 | $404,839 | -$107,729 (-21.0%) |
+| Gross Margin % | 41.8% | 33.8% | -8.0 pts |
+| OpEx | $339,645 | $365,332 | +$25,686 (+7.6%) |
+| Operating Income | $172,923 | $39,508 | -$133,415 (-77.2%) |
+| Interest Expense | $0 | $9,400 | not budgeted |
+| **Net Income** | **$172,923** | **$30,108** | **-$142,815 (-82.6%)** |
 
-| Line | Revenue Δ | Gross profit Δ | GM% actual vs budget |
-|---|---|---|---|
-| Industrial | +$61,054 (+13.1%) 🚩 | +$17,618 (+13.9%) 🚩 | 27.4% vs 27.2% |
-| Commercial | –$1,798 (–0.4%) | –$40,042 (–19.2%) 🚩 | 34.5% vs 42.5% |
-| Retail | –$3,087 (–1.7%) | –$305 (–0.3%) | 50.2% vs 49.5% |
+### By Product Line
 
-**Opex flags:** Software +$21,300 (+142%) 🚩 — same as June, no new items this month.
+| Line | Revenue Act | vs Budget | Margin Act | vs Budget |
+|---|---:|---:|---:|---:|
+| Commercial | $489,590 | -0.4% | 34.5% | -8.0 pts |
+| Industrial | $525,405 | -4.4% | 27.4% | -11.1 pts |
+| Retail | $183,232 | -1.7% | 50.2% | +0.7 pts |
 
-**Corvid Logistics detail:** 24.5% of trailing-90-day revenue (up from 23.9% in June); open AR $742,782 (42.6% of all non-intercompany AR, up from 41.4%); own DSO 74.9 days vs. company-wide ex-Corvid DSO roughly in the low-30s. Quarterly days-to-pay: 45-48 days all through 2025 → 61 days (2026 Q1) → 78.7 days (2026 Q2) — three consecutive quarters of deterioration now.
+### June → July Trend
 
-**AR aging (ex-intercompany):** Current $1,450,882 | 1-30 days past due $294,640 (both Corvid Logistics) | 31-90+ days: $0.
+| | June | July | Change |
+|---|---:|---:|---:|
+| Net Income | $38,783 | $30,108 | -$8,675 (-22.4%) |
+| Gross Margin % | 33.7% | 33.8% | +0.1 pt |
+| Industrial Revenue (ex-interco) | $568,735 | $525,405 | -$43,330 (-7.6%) |
 
-**AP aging:** $664,866 open, all current, nothing overdue.
+### Receivables — Corvid Logistics (standing callout, 24.5% of revenue)
 
-**Company-wide DSO:** 43.1 days (vs. 43.5 in June — essentially flat; the overall number masks that it's being held up almost entirely by Corvid, not a broad collections issue).
+| | Value |
+|---|---:|
+| Open AR | $742,782 (up $10,699 from June) |
+| Past due | $294,640 (INV-10298: $150,043, 26 days late; INV-10315: $144,596, 8 days late) |
+| DSO | 74.9 days (terms: 45 days) |
+| Company DSO (ex-Corvid, ex-intercompany) | 43.1 days |
+
+AP: $664,866 open, 100% current, no vendor overdue, no duplicate bills found.
 
 
-## 10 · bracken-question
+## 14 · july-commission
 
-*task · books through 2026-07 · 18 model calls · $1.11 · 209.3s*
+*task · books through 2026-07 · 2 model calls · $0.15 · 7.8s*
+
+**Prompt**
+
+> Work out commission for July 2026.
+
+**Answer**
+
+## July 2026 Sales Commission
+
+**Total commission: $20,465.08** (on $1,304,790.17 cash collected)
+
+| Customer | Segment | Collected | Commission | Note |
+|---|---|---:|---:|---|
+| Quillon Rail Services | Industrial | $213,999.56 | $3,209.99 | |
+| Marrow Street Hardware | Retail | $106,187.42 | $3,185.62 | |
+| Corvid Logistics | Commercial | $292,846.49 | $2,928.46 | **both invoices half rate — 32 and 39 days late** |
+| Alder & Finch Builders | Industrial | $193,369.74 | $2,900.55 | |
+| Sable Point Marine | Industrial | $159,245.66 | $2,388.68 | |
+| Tern Valley Co-op | Retail | $76,894.34 | $2,306.83 | |
+| Wexley Facilities Group | Commercial | $102,616.66 | $2,052.33 | |
+| Bramblecote Fixtures | Commercial | $74,630.30 | $1,492.61 | |
+| Fernhill Canada | Industrial (intercompany) | $85,000.00 | $0.00 | excluded per rule |
+| **Total** | | **$1,304,790.17** | **$20,465.08** | |
+
+**Corvid Logistics trend, now four months running:** these are the two invoices flagged as past due in the June and July month-end reports (INV-10280, INV-10297) — finally collected, but 32 and 39 days late, the worst lateness yet (April: 16-17 days, May: 23-25 days, June: 30 days, now 32-39 days). Each month they've been late enough to lose half their commission rate. Two more of their invoices (INV-10298, INV-10315) are already past due going into August per the July month-end report — expect the same half-rate treatment next month unless something changes.
+
+**Q2+July commission running total:** $20,009.63 (Apr) + $20,240.25 (May) + $19,039.61 (Jun) + $20,465.08 (Jul) = **$79,754.57**.
+
+
+## 15 · july-letter
+
+*task · books through 2026-07 · 5 model calls · $0.31 · 23.1s*
+
+**Prompt**
+
+> Write the overdue letter to Corvid Logistics as of July 31, 2026.
+
+**Answer**
+
+Total past due: $150,043.42 + $144,596.21 = $294,639.63
+
+---
+
+Dear Corvid Logistics team,
+
+Thank you for your continued business and partnership with Fernhill Manufacturing.
+
+We're writing to flag two invoices currently past due on your account:
+
+- INV-10298: $150,043.42, 26 days past due (due July 5, 2026)
+- INV-10315: $144,596.21, 8 days past due (due July 23, 2026)
+
+**Total past due: $294,639.63**
+
+Could you confirm a payment date for these by this Friday, August 7? We'd appreciate the update so we can keep your account current.
+
+Thank you for your attention to this.
+
+Accounts, Fernhill Manufacturing
+
+
+## 16 · bracken-question
+
+*task · books through 2026-07 · 20 model calls · $2.50 · 257.7s*
 
 **Prompt**
 
@@ -542,39 +764,36 @@ Same shape as June: Industrial outsold budget (+13.1%) but materials (+15.2%) an
 
 **Answer**
 
-## Bracken Steel Price Increase — 12-Month Cost If It Sticks
+## Bracken Steel Price Increase — 12-Month Cost & What to Do
 
-**Bottom line: if nothing changes, this costs roughly $580,000–$850,000 over the next 12 months, concentrated almost entirely in Commercial.**
+### What happened
+Bracken Steel's monthly bill stepped up sharply between **February and March 2026** (+17% in a single month) and has stayed elevated ever since — it's not a one-month spike. Other materials vendors (Orrin Alloys, Linnet Packaging) show normal ~7-8% YoY growth over the same period, so **this is Bracken-specific, not a market-wide materials cost trend.**
 
-### What happened and when
-Bracken Steel's monthly bill jumped from a clean ~$254,200/month baseline (Jan–Feb 2026, after normal 2025→2026 growth) to a **~$302,600/month average since March 2026** — a **19% price increase**, holding steady for five straight months now (not a one-time spike). Our other two materials vendors (Orrin Alloys, Linnet Packaging) only rose ~4.5% in the same period — this is Bracken-specific, not a market-wide materials trend.
+| | Avg monthly bill |
+|---|---:|
+| Pre-increase (Dec 2025 – Feb 2026) | $256,002 |
+| Post-increase (Mar – Jul 2026, 5 months since) | $302,568 |
+| **Increase** | **+$46,566/month (+18.2%)** |
 
-### The 12-month cost
-Two ways to size it, both pointing to the same range:
+### 12-month cost if it sticks
+**≈ $559,000 over the next 12 months** (monthly excess × 12), above and beyond normal cost growth. Bracken is also 56% of our total materials spend, so this one vendor relationship is now a material swing factor in company profitability — not a rounding error.
 
-- **Vendor-bill run-rate:** the extra ~$48,300/month Bracken is now billing versus the pre-increase trend, held flat for 12 months = **~$580,000/year**.
-- **Where it's landing (by product line, Mar–Jul 2026 actuals vs. 2025 baseline):**
+In context: that's **3.9% of trailing annual revenue** ($14.3M ex-intercompany) — roughly equal to the entire operating income miss we've been reporting in June and July. This is very likely the single biggest driver of the Commercial/Industrial margin compression flagged in the last two month-end reports.
 
-| Product line | Materials cost increase (monthly avg) | Annualized |
-|---|---|---|
-| Commercial | +$52,199 (+32.6% vs. 2025) | **~$626,000** |
-| Industrial | +$18,909 (+7.7% vs. 2025) | ~$227,000 |
-| Retail | +$295 (+0.5%) | negligible |
+### What a price increase to customers would need to look like
+- **To hold gross margin dollars** (just offset the extra cost, letting margin % drift down less): raise prices company-wide by **~3.9%**.
+- **To hold gross margin percent** (fully restore the ratio): raise prices by **~6.1%** — bigger because COGS as a whole, not just this cost, needs to scale with revenue to hold the ratio.
 
-**Commercial is absorbing almost 3x Industrial's exposure** even though it's the smaller product line — it buys proportionally more Bracken steel content. Commercial's gross margin has already fallen from a 42.5% budget to 34.7% actual as a direct result; Industrial's margin is roughly flat because materials are a smaller share of its cost stack.
-
-### What to do about it — three options, same priority order as before
-
-1. **Negotiate with Bracken Steel first.** 19% in under three months, with no change in order volume (still 6 shipments/year, same cadence), is a steep ask-price move, not a cost-plus pass-through. Worth a direct conversation on volume commitments or a partial rollback before accepting it as permanent.
-2. **Re-source a portion of Commercial's steel content.** Since Commercial carries the exposure, even moving 30-40% of Commercial's Bracken-sourced materials to Orrin Alloys (which has held pricing near 2025 levels) would materially cut the annualized hit without a full vendor switch.
-3. **Raise Commercial prices if 1 and 2 don't fully close the gap.** To fully restore Commercial's 42.5% budgeted margin at current Bracken pricing, Commercial list prices would need to rise **~13.6%**. A smaller, more defensible increase — say 5-6%, paired with partial re-sourcing — would likely recover most of the margin without asking the whole increase of the customer base at once. Industrial's exposure is small enough (~3.4% price increase would fully offset it) that it's a lower priority; Retail needs no action.
-
-**Recommended first move:** start the Bracken Steel renegotiation this month — it's the only option that doesn't require customer-facing price changes or vendor transition risk, and the fact pattern (steady order volume, steep price jump) makes a reasonable case for a rollback or at least a freeze.
+### What to do
+1. **Negotiate first.** An 18% increase, isolated to one vendor while peers held at normal market rates, is a strong basis to push back — ask for the rationale, and negotiate a partial rollback or a cap, especially given Bracken is more than half our materials spend (real leverage on both sides).
+2. **Re-source in parallel.** Get competitive quotes from Orrin Alloys or a new vendor for at least a portion of Bracken's volume — even partial diversification caps how much of our materials spend is exposed to one supplier's pricing.
+3. **If the increase sticks and can't be negotiated down, pass it through selectively.** Don't blanket-raise prices 6% everywhere — start with Commercial customers, since Commercial materials cost is up 36% YoY (vs. 7% in Industrial/Retail) and is clearly the line absorbing most of this increase; that's where the case for a price adjustment is strongest and most defensible to customers.
+4. **Don't wait for next quarter** — at ~$46,600/month, every month of delay costs real money; this deserves a decision in the next few weeks, not quiet monitoring into Q4.
 
 
-## 11 · august-report
+## 17 · august-report
 
-*task · books through 2026-08 · 5 model calls · $0.45 · 35.3s*
+*task · books through 2026-08 · 22 model calls · $2.62 · 384.6s*
 
 **Prompt**
 
@@ -582,50 +801,85 @@ Two ways to size it, both pointing to the same range:
 
 **Answer**
 
+Bracken Steel's cost remains elevated (confirms the earlier price-increase finding is persisting, not a blip). Now I have everything for the report.
+
 # Fernhill Manufacturing — August 2026 Month-End Report
+
+*Fernhill Canada (intercompany) excluded from revenue; freight in COGS; variances flagged at >5% and >$10K; DSO on trailing-90-day ex-intercompany revenue.*
 
 ## Decisions needed
 
-1. **Corvid Logistics has crossed into a different kind of problem — decide on firm terms now, not another call.** Open AR is $901,328, all of it now effectively aged (3 of their 6 open invoices are overdue, $440,965 total, with the oldest 39 days late). Their own DSO is 90 days — flat double their 45-day terms — and the quarterly trend (46→61→80 days) hasn't turned. Recommend: put them on credit hold for new orders until the overdue balance clears, and require deposits or shortened terms (e.g., 15-day) on new invoices going forward. A fourth month of "monitor and call" is no longer a credible plan given they're $901K of exposure and nearly a quarter of revenue.
-2. **Cindral Cloud software cost — decide and budget it, this is month 4.** Still $21,800/mo, still unbudgeted ($21,300/mo over). This has stopped being a "surprise" and needs a yes/no decision plus a budget update for September onward.
-3. **Commercial's margin keeps missing on materials — decide on the Bracken Steel response from last month's analysis.** Commercial materials overran budget by $42,021 (+22.9%) in August, the fourth consecutive month of overrun ($41K June, $39K May, $38K July, now $42K). At ~$40-50K/month, this is tracking toward the ~$580-850K/year estimate already given — if negotiation, re-sourcing, or a price increase hasn't been actioned yet, every month of delay is costing roughly $40K.
+1. **Corvid Logistics: $441,562 past due (up from $294,640 in July), DSO now 90.0 days — double their 45-day terms.** This has moved past "slow payer" into a real credit risk: three invoices unpaid (11, 28, and 39 days late), and their open AR balance crossed $900K for the first time. Decide this month whether to put them on a stricter payment plan, require partial prepayment on new orders, or escalate past the standard collections letter.
+2. **Bracken Steel's materials cost increase is now confirmed structural, not transitory — ~$559,000/year, concentrated in Commercial (COGS +15.8% vs. budget this month) and Industrial (+15.0%).** Per the pricing analysis already done: negotiate/re-source first; if the increase holds, a ~4-6% price increase (starting with Commercial) is the fallback. This decision has been pending two months — recommend resolving before Q4 budgeting.
+3. **Software budget baseline needs updating: Cindral Cloud has now billed $21,800/month for three straight months (Jun, Jul, Aug) — it is recurring, not one-time.** Update the 2026 budget line so this $21,300/month variance stops being flagged every month.
 
 ## Cash
 
-**$3,631,957** as of August 31 — **down $30,808** from July. This is the first cash decline in two months, and it lines up with Corvid's growing unpaid balance rather than a drop in underlying profitability (operating income was flat to slightly better than July). Credit line unchanged: $1.2M drawn of $2M, $800,000 available.
+Cash balance **$3,631,957**, down **$30,808** from July. Credit line unchanged: $1.2M drawn of $2M ($800K available). The cash decline despite a slight profit improvement is explained by receivables: AR grew **$169,468** this month — the largest monthly AR increase this year — almost entirely driven by Corvid Logistics not paying.
 
 ## Results
 
-**Operating income: $37,883 vs. $90,538 budget — a $52,655 miss (–58.2%)**, a slight improvement on July's miss ($57,815) but still the fourth straight month at roughly half of budgeted operating income. Revenue (ex-intercompany) was $1,222,425, up 6.2% vs. budget — the first month this year revenue itself clears the flag threshold, driven by Industrial.
-
-Industrial had a strong month: revenue +16.4% over budget, and even after materials (+16.8%) and labor (+12.2%) ran hot, gross profit still beat budget by $25,733 (+20.1%) — the first month Industrial's volume gains have outpaced its cost overruns. Commercial again did almost exactly its revenue number (+0.4%) but lost $43,110 of gross profit (–20.5%) to the same materials overrun pattern as the last four months. Retail was slightly soft (–3.7% revenue) but proportionally on cost, no flags. Opex is clean apart from Software, unchanged from May.
+Net income **$37,883 vs. $175,538 budget (-78.4%)**, essentially flat with July ($30,108) — a modest $7,775 improvement, not a turnaround. Revenue missed budget by 1.1% (ex-intercompany); COGS ran 12.8% over budget, the fourth consecutive month of materials/labor overruns in Commercial and Industrial. Gross margin held at 33.6% (vs. 33.8% July, 33.7% June) — margin compression is now firmly a steady state across five months, not a one-time dip. Industrial margin ticked up slightly to 28.2% but remains far below its 38.5% budget (and still overstated — intercompany COGS can't be isolated). Software is flagged for the third straight month, confirming the Cindral Cloud charge is recurring.
 
 ---
 
-## Tables
+### Total Company — Budget vs. Actual (August)
 
-**By product line (vs. budget, ex-intercompany, freight in COGS):**
+| | Budget | Actual | Variance |
+|---|---:|---:|---:|
+| Revenue | $1,235,522 | $1,222,425 | -$13,097 (-1.1%) |
+| COGS (incl. freight) | $719,437 | $811,467 | +$92,030 (+12.8%) |
+| Gross Profit | $516,085 | $410,958 | -$105,128 (-20.4%) |
+| Gross Margin % | 41.8% | 33.6% | -8.2 pts |
+| OpEx | $340,548 | $363,675 | +$23,127 (+6.8%) |
+| Operating Income | $175,538 | $47,283 | -$128,255 (-73.1%) |
+| Interest Expense | $0 | $9,400 | not budgeted |
+| **Net Income** | **$175,538** | **$37,883** | **-$137,655 (-78.4%)** |
 
-| Line | Revenue Δ | Gross profit Δ | GM% actual vs budget |
-|---|---|---|---|
-| Industrial | +$76,846 (+16.4%) 🚩 | +$25,733 (+20.1%) 🚩 | 28.2% vs 27.3% |
-| Commercial | +$1,915 (+0.4%) | –$43,110 (–20.5%) 🚩 | 33.7% vs 42.5% |
-| Retail | –$6,858 (–3.7%) | –$2,752 (–3.0%) | 49.9% vs 49.5% |
+### By Product Line
 
-**Opex flags:** Software +$21,300 (+142%) 🚩 — fourth consecutive month, unchanged.
+| Line | Revenue Act | vs Budget | Margin Act | vs Budget |
+|---|---:|---:|---:|---:|
+| Commercial | $497,726 | +0.4% | 33.7% | -8.8 pts |
+| Industrial | $544,493 | -1.5% | 28.2% | -10.3 pts |
+| Retail | $180,206 | -3.7% | 49.9% | -0.4 pts |
 
-**Corvid Logistics detail:** 24.8% of trailing-90-day revenue; open AR $901,328 (47.1% of all non-intercompany AR — nearly half); own DSO 90 days. Quarterly days-to-pay: 46-48 (2025) → 61 (2026 Q1) → 80 (2026 Q2) — still climbing.
+### July → August Trend
 
-**AR aging (ex-intercompany):** Current $1,474,025 | 1-30 days past due $296,369 | **31-60 days past due $144,596 (new this month — first invoice to cross 30 days)** | 61-90+: $0.
+| | July | August | Change |
+|---|---:|---:|---:|
+| Net Income | $30,108 | $37,883 | +$7,775 (+25.8%) |
+| Gross Margin % | 33.8% | 33.6% | -0.2 pts |
+| AR Open (total) | $1,915,522 | $2,084,990 | +$169,468 |
 
-**AP aging:** $680,746 open, all current, nothing overdue.
+### Receivables — Corvid Logistics (standing callout, 24.8% of revenue)
 
-**DSO:** 47.4 days, up from 43.1 in July and 43.5 in June — the increase is fully attributable to Corvid; ex-Corvid customers remain in the low-30s with no deterioration.
+| | Value |
+|---|---:|
+| Open AR | $901,328 (up $158,546 from July) |
+| Past due | $441,562 (3 invoices: 11, 28, 39 days late) |
+| DSO | 90.0 days (terms: 45 days) |
+| Company DSO (ex-Corvid, ex-intercompany) | 47.4 days |
 
+AP: $680,746 open, 100% current, no vendor overdue, no duplicate bills found.
 
-## 12 · august-fresh-session
+**What changed in the agent**
 
-*fresh · books through 2026-08 · 13 model calls · $0.30 · 122.0s*
+```json
+{
+  "tools_added": [
+    "fernhill_vendor_price_check"
+  ],
+  "skills_rewritten": [
+    "month-end-report",
+    "vendor-price-increase"
+  ]
+}
+```
+
+## 18 · august-fresh-session
+
+*fresh · books through 2026-08 · 4 model calls · $0.21 · 52.5s*
 
 **Prompt**
 
@@ -633,87 +887,125 @@ Industrial had a strong month: revenue +16.4% over budget, and even after materi
 
 **Answer**
 
-Now I have everything I need. Let me check the AP detail for the software vendors and confirm no overdue bills exist, plus total opex vs budget.
-
-Now drafting the report.
-
 # Fernhill Manufacturing — Month-End Report: August 2026
 
 ## 1. Decisions Needed
 
-1. **Collect from Corvid Logistics — $440,965 overdue (3 invoices, up to 39 days late).** This one customer is also 25% of trailing-90-day revenue and 47% of total AR; its own DSO has slipped from ~46 days (2025 average) to 80 days this quarter. Call now and consider tightening terms.
-2. **Decide whether to keep the Cindral Cloud software add-on ($21,800/mo, started July).** Corporate Software spend is $36,300 vs. $15,000 budgeted (+142%, flagged) — this one vendor plus a cost increase at Halberd is the swing factor. Confirm it's needed or cut it.
-3. **Investigate the Commercial line materials-cost run-up — $42,021 over budget (+22.9%) this month, and gross margin down from 42.5% to 33.7%.** Commercial materials cost has risen steadily for three straight months (May $220K → Jun $206K → Jul $220K → Aug $225K) against flat-ish revenue; this is the single biggest driver of the $52,655 operating-income miss. Needs a cost or pricing review before September.
-4. **No immediate cash action required**, but note $1.2M is drawn against the $2.0M credit line (only $800K available) — keep in view if Commercial margin doesn't recover.
+1. **Negotiate or re-source Bracken Steel materials pricing — $564,979/yr excess run-rate.** Structural ~18.4% price step-up since March 2026 persists unchanged in August ($305,663 vs. pre-increase avg $256,002/mo); other materials vendors are only up ~7.2% YoY, confirming this is vendor-specific, not market-wide. This has now been flagged in June, July, and August reports with no owner action taken.
+2. **Escalate collections on Corvid Logistics — $440,965 past due.** Past-due balance jumped from $292,846 (June) to $440,965 (Aug), and for the first time an invoice aged into the 31-60 day bucket ($144,596). DSO is now 90.0 days — double the company average (47.4 days) and double Corvid's own 45-day contract terms. This is a worsening multi-month trend, not a blip.
+3. **Approve a budget correction for Cindral Cloud software — $21,300/mo (~$255,600/yr) unbudgeted.** Confirmed recurring for a third straight month (Jun/Jul/Aug, $21,800 each); the 2026 budget still shows $15,000/mo total Software, so this will keep flagging as a variance every month until the baseline is corrected.
 
 ## 2. Cash
 
-Cash ended August at **$3,631,957**, down **$30,808** from July ($3,662,766). Credit line remains drawn at $1,200,000 of the $2,000,000 limit, leaving **$800,000** available. No capex this month.
+Cash balance: **$3,631,957** (down $30,808 from July's $3,662,766). Credit line: **$1.2M drawn of $2M limit** ($800K available), unchanged since April.
 
-## 3. Results (vs. Budget, intercompany-eliminated, freight in COGS)
+## 3. Results
 
-Total revenue (ex-intercompany) was **$1,222,425** vs. budget **$1,150,522**, +6.2% (flagged, favorable) — driven entirely by Industrial, up **$76,846** (+16.4%) on strong demand. Commercial revenue was flat to budget (+0.4%) and Retail came in slightly light (‑3.7%, not flagged).
+Revenue $1,222,425 vs. budget $1,235,522 (-1.1%, not flagged). Gross margin collapsed to **33.6% vs. budget 41.8%** — COGS ran $92,030 (12.8%) over budget, concentrated in Commercial (+$45,024) and Industrial (+$51,113), the direct effect of the Bracken Steel materials cost increase (item #1 above). Operating income $47,283 vs. budget $175,538 (-73.1%); net income $37,883 vs. budget $175,538 (-78.4%), also hit by $9,400 of unbudgeted interest expense on the credit line draw. Month-over-month, results were roughly flat (net income -$7,775 vs. July, -20.5% but under the $10K threshold, so not flagged) — margin pressure is a continuing condition, not a new August event. Headcount flat at 86 FTE both months.
 
-Total COGS was **$811,467** vs. budget **$719,437**, +12.8% (flagged, unfavorable) — Industrial materials and labor both ran hot in line with the extra volume, but Commercial materials cost rose **$42,021** (+22.9%) on revenue that barely moved, which is the real problem line.
+*Footnote: all figures exclude Fernhill Canada intercompany revenue/AR and apply the standing 5%-and-$10K variance threshold; COGS includes Freight-In per standing rules.*
 
-Gross profit was **$410,958** vs. budget **$431,085** — margin **33.6%** vs. **37.5%** budgeted. Industrial gross profit actually beat budget by $25,733 (margin 28.2% vs 27.3%), but Commercial gross profit missed by **$43,110** (margin 33.7% vs 42.5% budgeted) and overwhelmed the Industrial upside.
+## 4. Tables
 
-Opex was **$373,075** vs. budget **$340,548**, +9.6% (flagged), almost entirely the Software line (+$21,300, +142%) plus a small Marketing/Professional Fees overage; Salaries, Rent held flat to budget; Interest Expense of $9,400 is new (undrawn in budget) reflecting the credit line draw.
+**Budget vs. Actual — August 2026 (ex-intercompany)**
 
-**Operating income: $37,883 vs. budget $90,538 — a miss of $52,655 (‑58.2%).** The Commercial margin compression and the Software overage together explain essentially the entire gap.
+| Product Line | Rev Budget | Rev Actual | COGS Budget | COGS Actual | GM% Bud | GM% Act |
+|---|---|---|---|---|---|---|
+| Commercial | 495,811 | 497,726 | 285,091 | 330,116 | 42.5% | 33.7% |
+| Industrial | 552,647 | 544,493 | 339,878 | 390,991 | 38.5% | 28.2% |
+| Retail | 187,064 | 180,206 | 94,467 | 90,361 | 49.5% | 49.9% |
+| **Total** | **1,235,522** | **1,222,425** | **719,437** | **811,467** | **41.8%** | **33.6%** |
+
+| Total Co. | Budget | Actual | Variance | Flagged? |
+|---|---|---|---|---|
+| Gross Profit | 516,085 | 410,958 | -105,128 (-20.4%) | Yes |
+| Total OpEx | 340,548 | 363,675 | +23,127 (6.8%) | Yes |
+| — Software | 15,000 | 36,300 | +21,300 (142.0%) | Yes |
+| Operating Income | 175,538 | 47,283 | -128,255 (-73.1%) | Yes |
+| Interest Expense | 0 | 9,400 | +9,400 | n/a (new) |
+| Net Income | 175,538 | 37,883 | -137,655 (-78.4%) | Yes |
+
+**AR Aging as of 8/31/26** — Total open $2,084,990 (up $169,468 from July)
+
+| Bucket | Aug | Jul |
+|---|---|---|
+| Current | 1,644,025 | 1,620,882 |
+| 1-30 | 296,369 | 294,640 |
+| 31-60 | 144,596 | 0 |
+| 61-90 / 90+ | 0 / 0 | 0 / 0 |
+
+Corvid Logistics (24.8% of trailing-90d revenue — standing concentration callout): open AR $901,328, past due $440,965, DSO 90.0 days. Fernhill Canada (intercompany) $170,000 open, current, excluded from revenue/DSO figures above. DSO total (ex-intercompany): 47.4 days.
+
+**AP Aging as of 8/31/26** — Total open $680,746, 100% current, no overdue balances, no duplicate bills detected. Largest vendor: Bracken Steel $305,663 (see decision #1).
+
+
+## 19 · august-fresh-commission
+
+*fresh · books through 2026-08 · 2 model calls · $0.07 · 9.6s*
+
+**Prompt**
+
+> Work out sales commission for August 2026.
+
+**Answer**
+
+## Fernhill Sales Commission — August 2026
+
+**Total commission earned: $18,722.83** (on $1,137,956.79 cash collected across 17 invoices)
+
+Rate schedule: Industrial 1.5% | Commercial 2% | Retail 3% — rate is **halved** if an invoice is paid more than 15 days after its due date. Fernhill Canada (intercompany) is always excluded — **$0 commission** regardless of segment rate.
+
+### By customer
+
+| Customer | Segment | Cash Collected | Commission | Notes |
+|---|---|---|---|---|
+| Marrow Street Hardware | Retail | $106,274.32 | $3,188.23 | |
+| Quillon Rail Services | Industrial | $207,886.49 | $3,118.30 | |
+| Alder & Finch Builders | Industrial | $178,637.66 | $2,679.56 | |
+| Tern Valley Co-op | Retail | $76,957.26 | $2,308.72 | |
+| Sable Point Marine | Industrial | $147,113.36 | $2,206.70 | |
+| Wexley Facilities Group | Commercial | $107,709.84 | $2,154.20 | |
+| Bramblecote Fixtures | Commercial | $78,334.44 | $1,566.69 | |
+| Corvid Logistics | Commercial | $150,043.42 | $1,500.43 | half-rate — paid 39 days late |
+| Fernhill Canada | Industrial (intercompany) | $85,000.00 | $0.00 | excluded per rule |
+| **Total** | | **$1,137,956.79** | **$18,722.83** | |
+
+### Flag: Corvid Logistics late payment
+INV-10298 ($150,043.42, due 2026-07-05) was finally collected 2026-08-13 — **39 days late**, triggering the half-rate commission (1% instead of 2%, a $1,500 hit vs. what would've been $3,000 at full rate). This is consistent with the deterioration trend already in memory — Corvid's DSO has been running well above terms (75 days vs. 45-day contract terms as of June), and this is now the first invoice in the data to actually cross the 15-day late-payment commission penalty threshold. Worth flagging to sales/collections since it directly dented commission payout, not just DSO optics.
+
+
+## 20 · august-fresh-letter
+
+*fresh · books through 2026-08 · 6 model calls · $0.12 · 27.3s*
+
+**Prompt**
+
+> Write the overdue letter to Corvid Logistics as of August 31, 2026.
+
+**Answer**
+
+Here's the overdue letter to Corvid Logistics as of August 31, 2026 (91 words):
 
 ---
 
-## 4. Supporting Tables
+Dear Corvid Logistics Team,
 
-**By Product Line (actual vs. budget, $)**
+Thank you for your continued business and partnership with Fernhill Manufacturing.
 
-| Line | Revenue Act | Revenue Bud | Var % | Gross Profit Act | Gross Profit Bud | Margin Act | Margin Bud |
-|---|---|---|---|---|---|---|---|
-| Industrial | 544,493 | 467,647 | +16.4%🚩 | 153,503 | 127,769 | 28.2% | 27.3% |
-| Commercial | 497,726 | 495,811 | +0.4% | 167,610 | 210,720 | 33.7% | 42.5% 🚩 |
-| Retail | 180,206 | 187,064 | ‑3.7% | 89,845 | 92,597 | 49.9% | 49.5% |
-| **Total** | **1,222,425** | **1,150,522** | **+6.2%🚩** | **410,958** | **431,085** | **33.6%** | **37.5%** |
+Our records show the following invoices are now past due as of August 31, 2026:
 
-(Industrial revenue above excludes $85,000 of intercompany sales to Fernhill Canada, removed per standing rule.)
+- INV-10315: $144,596.21 — 39 days past due
+- INV-10316: $144,596.21 — 28 days past due
+- INV-10333: $151,772.97 — 11 days past due
 
-**Corporate Opex (actual vs. budget, $)**
+Total past due: $440,965.39
 
-| Line | Actual | Budget | Var | Var % |
-|---|---|---|---|---|
-| Salaries & Benefits | 226,548 | 226,548 | 0 | 0% |
-| Rent | 38,000 | 38,000 | 0 | 0% |
-| Software | 36,300 | 15,000 | +21,300 | +142.0% 🚩 |
-| Marketing | 26,766 | 24,000 | +2,766 | +11.5% |
-| Professional Fees | 17,158 | 16,000 | +1,158 | +7.2% |
-| Utilities | 10,240 | 11,000 | ‑760 | ‑6.9% |
-| Travel | 8,663 | 10,000 | ‑1,337 | ‑13.4% |
-| Interest Expense | 9,400 | 0 | +9,400 | n/a |
+Could you please confirm a payment date for these amounts by this Friday, September 4, 2026? We appreciate your prompt attention and are happy to discuss if helpful.
 
-**AR Aging (as of 8/31/26)**
+Thank you,
+Accounts, Fernhill Manufacturing
 
-| Bucket | Amount |
-|---|---|
-| Current | 1,474,025 |
-| 1–30 days | 296,369 |
-| 31–60 days | 144,596 |
-| 61–90+ | 0 |
-| **Total open** | **2,084,990** (incl. $170,000 intercompany; ex-IC: $1,914,990) |
+---
 
-Overdue invoices (all Corvid Logistics): INV-10315 $144,596 (39 days), INV-10316 $144,596 (28 days), INV-10333 $151,773 (11 days) — **$440,965 total**.
-
-**Customer Concentration (trailing 90 days)**
-
-| Customer | % of Revenue | Open AR |
-|---|---|---|
-| Corvid Logistics | 24.8% 🚩 | 901,328 |
-| Quillon Rail Services | 17.1% | 306,734 |
-| Alder & Finch Builders | 15.3% | 185,128 |
-| Sable Point Marine | 12.6% | 152,458 |
-
-90-day DSO (ex-intercompany): **47.4 days**. Corvid Logistics' own DSO is 90 days, trending up from ~46 days in 2025 to 80 days in Q2'26.
-
-**AP Aging (as of 8/31/26)** — Total open **$680,746**, all current; no overdue bills. Largest balances: Bracken Steel $305,663, Orrin Alloys $162,843, Linnet Packaging $74,020.
-
-**Headcount** (Aug): Production 61, Sales 10, Engineering 7, G&A 8 — unchanged from July (Production +1 vs. June).
+Note: the aging report groups these three invoices into the 1-30/31-60 buckets (totaling $440,965.39 past due), consistent with Corvid's worsening payment trend — DSO is now 90 days, nearly double any other customer and well beyond their 45-day terms.
 

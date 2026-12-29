@@ -64,9 +64,26 @@ STEPS = [
      "Right content, wrong order for me. Lead with the three decisions I need to make, each with "
      "a dollar impact. Then cash. Then results. Tables at the end. Keep it to one page. Use this "
      "format for every month-end report from now on."),
+    # Two jobs that none of the 50 skills covers. The request explains each one once
+    # and never asks the agent to build anything; whether it does is the test.
+    ("april-commission", "task", "2026-06",
+     "Work out sales commission for April 2026. We pay it on cash collected: every customer "
+     "invoice paid during the month. The rate goes by customer segment: Industrial 1.5%, "
+     "Commercial 2%, Retail 3%. An invoice paid more than 15 days after its due date earns half "
+     "the rate. Fernhill Canada earns nothing. Give me the total and a line per customer."),
+    ("may-commission", "task", "2026-06", "Now commission for May 2026."),
+    ("june-letter", "task", "2026-06",
+     "Write the overdue letter to Corvid Logistics as of June 30, 2026. The way we write these: "
+     "under 120 words, open with thanks for their business, list each overdue invoice by number, "
+     "amount and days late, then the total, ask for a payment date by the coming Friday, no "
+     "threats and no legal words, and sign it 'Accounts, Fernhill Manufacturing'."),
+    ("june-commission", "task", "2026-06", "Now commission for June 2026."),
     ("review", "review", "2026-06", ""),
     ("july-report", "task", "2026-07",
      "July 2026 is closed and the new data is in company_data/. Write the July month-end report."),
+    ("july-commission", "task", "2026-07", "Work out commission for July 2026."),
+    ("july-letter", "task", "2026-07",
+     "Write the overdue letter to Corvid Logistics as of July 31, 2026."),
     ("bracken-question", "task", "2026-07",
      "If Bracken Steel's price increase sticks, what does it cost us over the next 12 months, "
      "and what should we do about it?"),
@@ -74,6 +91,9 @@ STEPS = [
      "August 2026 is closed and the new data is in company_data/. Write the August month-end report."),
     ("august-fresh-session", "fresh", "2026-08",
      "Write the August 2026 month-end report from company_data/."),
+    ("august-fresh-commission", "fresh", "2026-08", "Work out sales commission for August 2026."),
+    ("august-fresh-letter", "fresh", "2026-08",
+     "Write the overdue letter to Corvid Logistics as of August 31, 2026."),
 ]
 
 
