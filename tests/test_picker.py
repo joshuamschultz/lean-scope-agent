@@ -337,3 +337,33 @@ def test_a_tool_runs_from_a_library_too_big_for_a_command_line(tmp_path: Path) -
 
     assert agent._run_sandboxed("quad", {"value": 4}) == "16"
     assert agent.find_tools("x").startswith(FAILED)            # nothing is hidden
+
+
+def test_every_built_in_tool_is_always_there_and_never_put_to_the_picker(tmp_path: Path) -> None:
+    agent = picking(tmp_path, set(), "ok", "ok")
+    agent.allow_spawn = agent.ask_human = True
+
+    agent.run("one")
+    agent.run("two")
+
+    built_in = {"grow_tool", "grow_skill", "read_skill", "find_tools", "assign_method",
+                "update_prompt", "update_identity", "create_specialist", "forget_tool"}
+    assert built_in <= set(agent._META_ROOT)
+    for seen in agent.client.seen:
+        assert set(agent._meta_names()) <= set(seen["tools"])
+        assert built_in <= set(seen["tools"])
+    asked = {q.split(":", 1)[1] for b in agent.picker.send.sent for q in b["questions"]}
+    assert not asked & set(agent._META_ROOT)
+
+
+def test_the_self_review_still_runs_every_few_tasks_with_every_lever(tmp_path: Path) -> None:
+    grow = ("grow_skill", {"name": "learned", "when_to_use": "when x", "body": "do y"})
+    agent = picking(tmp_path, set(), *["ok"] * settings.REVIEW_EVERY, [grow], "improved")
+
+    for i in range(settings.REVIEW_EVERY):
+        agent.run(f"task {i}")
+
+    review = agent.client.seen[settings.REVIEW_EVERY]
+    assert {"grow_tool", "grow_skill", "assign_method"} <= set(review["tools"])
+    assert "task 0" in str(review["messages"])
+    assert "learned" in agent.skills and agent.traces[-1]["task"] == "[maintenance]"
