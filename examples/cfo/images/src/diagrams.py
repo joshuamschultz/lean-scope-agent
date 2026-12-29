@@ -57,34 +57,30 @@ def walkthrough():
 
 def landed():
     """Where each correction ended up: the part of the agent that changed."""
-    d = Diagram(960, 420, aria="Three corrections on the left in orange, and the automatic review in purple. Each "
-                "arrow ends on the tool or skill it produced, in teal.")
+    d = Diagram(960, 420, aria="Three corrections on the left in orange. Each arrow ends on the tools and skills it "
+                "produced or rewrote, in teal.")
     d.header(60, 26, "WHAT YOU SAID", "three corrections", role="orange")
     d.header(560, 26, "WHERE IT LANDED", "parts of the agent", role="teal")
-    f1 = d.box(60, 40, 340, 68, "!fb company rules", ["intercompany out · freight in COGS", "flag only >5% and >$10k"],
+    f1 = d.box(60, 78, 340, 68, "!fb company rules", ["intercompany out · freight in COGS", "flag only >5% and >$10k"],
                role="orange", tint=True)
-    f2 = d.box(60, 140, 340, 68, "!fb DSO", ["trailing 90 days, no intercompany", "Corvid Logistics on its own line"],
+    f2 = d.box(60, 228, 340, 68, "!fb DSO", ["trailing 90 days, no intercompany", "Corvid Logistics on its own line"],
                role="orange", tint=True)
-    rv = d.box(60, 240, 340, 68, "Automatic review", ["two corrections pulled it forward", "during step 6"],
-               role="purple", dashed=True)
-    f3 = d.box(60, 340, 340, 56, "!fb report format", "decisions first · one page", role="orange", tint=True)
-    t1 = d.box(558, 40, 342, 68, "budget_vs_actual", ["tool · 288 lines", "every rule built in"], role="teal",
-               tint=True, tag="TOOL")
-    t2 = d.box(558, 140, 342, 68, "cash_receivables_payables", ["tool · 280 lines", "the three DSO figures"],
-               role="teal", tint=True, tag="TOOL")
-    t3 = d.box(558, 240, 342, 68, "period_comparison", ["tool · 241 lines", "any months against any months"],
-               role="teal", tint=True, tag="TOOL")
-    sk = d.box(558, 340, 342, 56, "fernhill_standing_rules", "skill · every rule, in prose", role="teal",
+    f3 = d.box(60, 346, 340, 56, "!fb report format", "decisions first · one page", role="orange", tint=True)
+    t1 = d.box(558, 40, 342, 62, "budget_vs_actual", ["new tool · 261 lines"], role="teal", tint=True, tag="TOOL")
+    s1 = d.box(558, 116, 342, 62, "budget-vs-actual", ["rewritten · the three rules"], role="teal", tint=True,
+               tag="SKILL")
+    t2 = d.box(558, 192, 342, 62, "cash_ar_ap_position", ["new tool · 256 lines"], role="teal", tint=True, tag="TOOL")
+    s2 = d.box(558, 268, 342, 62, "dso-analysis", ["and customer-concentration, rewritten"], role="teal",
                tint=True, tag="SKILL")
-    d.arrow(f1.right, t1.left, role="grey", label="grow_tool")
-    d.arrow(f2.right, t2.left, role="grey", label="grow_tool")
-    d.arrow(rv.right, t3.left, role="grey", label="grow_tool")
-    d.curve(rv.at("right", 0.8), sk.at("left", 0.3), role="purple", label="grow_skill", label_pos=P(478, 322))
-    d.arrow(f3.right, sk.at("left", 0.5), role="grey")
-    d.note(478, 392, "rewrites the skill", role="grey", anchor="middle", size=11.5)
-    return d.figure("landed", "Orange is a correction you gave. Purple is the review the agent ran on itself; "
-                    "two corrections in a row set it off early. Teal is a part of the agent that now exists because "
-                    "of it. Grey arrows name the lever the agent pulled.")
+    s3 = d.box(558, 346, 342, 56, "month-end-report", "rewritten · section order and length", role="teal",
+               tint=True, tag="SKILL")
+    d.curve(f1.at("right", 0.3), t1.left, role="grey", label="grow_tool", label_pos=P(478, 74))
+    d.curve(f1.at("right", 0.7), s1.left, role="grey", label="grow_skill", label_pos=P(478, 152))
+    d.curve(f2.at("right", 0.3), t2.left, role="grey", label="grow_tool", label_pos=P(478, 226))
+    d.curve(f2.at("right", 0.7), s2.left, role="grey", label="grow_skill", label_pos=P(478, 302))
+    d.arrow(f3.right, s3.left, role="grey", label="grow_skill")
+    return d.figure("landed", "Orange is a correction you gave. Teal is a part of the agent that is new or "
+                    "rewritten because of it. Grey arrows name the lever the agent pulled.")
 
 
 def setup():
@@ -98,13 +94,13 @@ def setup():
     cut = d.box(60, 150, 340, 62, "run_walkthrough.py", "cuts the books at each month-end", role="azure",
                 emph=True, tag="RUNNER")
     ws = d.box(60, 260, 340, 62, "agent_workspace/company_data/", "what the agent can see today", role="azure")
-    ag = d.box(60, 370, 340, 62, "CFO agent", "bash · grown tools · skills", role="azure", emph=True, tint=True)
+    ag = d.box(60, 370, 340, 62, "CFO agent", "bash · 50 skills · grown tools", role="azure", emph=True, tint=True)
     d.arrow(src.bottom, cut.top, label="all months")
     d.arrow(cut.bottom, ws.top, label="through June, July, Aug")
     d.arrow(ws.bottom, ag.top, label="reads with bash")
     for i, b in enumerate([src, cut, ws, ag], 1):
         d.step(i, b)
-    st = d.box(558, 260, 342, 78, "agent_state.json", ["tools · skills · prompts · methods", "the agent, live"],
+    st = d.box(558, 260, 342, 78, "agent_state.json", ["prompts · methods · history", "tools and skills are files beside it"],
                role="teal", tint=True, tag="STATE")
     d.box(558, 150, 342, 78, "results/", ["snapshots/ after every step", "steps.json · transcript.md"],
                role="teal", tint=True, tag="RECORD")

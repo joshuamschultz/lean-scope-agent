@@ -1,20 +1,24 @@
 <p align="center">
-  <img src="images/header.jpg" alt="CFO agent: a simple-agent example that learns the books, builds its own tools, and takes correction" width="100%">
+  <img src="images/header.jpg" alt="CFO agent: a simple-agent-3 example that learns the books, builds its own tools, and takes correction" width="100%">
 </p>
 
 # CFO agent: a walkthrough
 
-A fresh simple-agent is given the books of a small manufacturer and asked to act as its
-finance assistant. Over twelve steps it learns the data, gets three corrections, writes its
-own tools, and produces month-end reports. By the end, a month-end report takes two tool calls.
+A fresh simple-agent-3 is given the books of a small manufacturer and 50 general finance
+skills, and asked to act as its finance assistant. Over twelve steps it learns the data, takes
+three corrections, writes its own tools, and produces month-end reports.
 
-Everything on this page comes from one real run against `claude-sonnet-5`. The answers, the
-tools, and the numbers are recorded in [`results/`](results/). The whole run cost **$6.71**.
-The company and its data are fictional.
+- **It learned.** Three corrections became two new tools and four rewritten skills.
+- **Reports got shorter to make.** By hand, an answer took 14 to 16 tool calls. With its own tools, a report took 3 to 5.
+- **It stayed light.** In a new conversation, the first request was 5,881 tokens with 52 skills and tools on disk.
+
+Everything on this page comes from one real run against `claude-sonnet-5`, recorded in
+[`results/`](results/). It cost **$7.10** and took 37 minutes. The company and its data are
+fictional.
 
 ## Run it yourself
 
-From the repo root, after `./setup.sh` and a key in `.env`:
+From the repo root, after `./setup.sh`, with a model key and `TYPESAFE_API_KEY` in `.env`:
 
 ```bash
 .venv/bin/python examples/cfo/make_data.py          # rebuild the books (same numbers every time)
@@ -24,6 +28,9 @@ From the repo root, after `./setup.sh` and a key in `.env`:
 
 Your run will not match this one word for word. The model decides what to build, so the tool
 names, the number of calls, and the cost will move. The shape should hold.
+
+The run starts by deleting the last live CFO agent. Copy `agent_state.json` and
+`agent_workspace/` first if you want to keep it.
 
 To keep going with the agent after the run, point the normal terminal at it:
 
@@ -41,6 +48,17 @@ python3 agent.py --state examples/cfo/agent_state.json --workspace examples/cfo/
 a time, so July data does not exist until July closes. Orange is you: corrections the agent
 must fix at their source. Teal is what lasts: the live agent file, and a copy of it after
 every step in `results/snapshots/`.*
+
+## The 50 skills
+
+[`skills/`](skills/) holds general finance know-how: `dso-analysis`, `vendor-price-increase`,
+`covenant-check` and 47 more. None of them mentions this company, its rules, or the problems
+planted in its books. The agent has to find those, or be told.
+
+The model does not see all 50. Before each task, [Jev](https://docs.typesafe.ai) picks the ones
+that fit. For "How did the first half of 2026 go?" it picked `flux-analysis`, plus ten the
+session might need later. For the Bracken Steel question it picked five, and the agent opened
+three: `scenario-planning`, `vendor-price-increase` and `pricing-review`.
 
 ## The company
 
@@ -85,17 +103,15 @@ set off.*
 
 ### 1. It learns the books by hand
 
-The agent starts with one tool, `bash`, and nothing else. Asked how the first half went, it
-spends 13 shell calls reading the CSVs and comes back with a sound first look: revenue up
-6.8%, margin down, a new loan, cash still strong. It names the materials vendors and notices
-travel nearly doubled.
+The agent starts with its built-in tools and the 50 skills. It has no finance tools. Asked how
+the first half went, it opens four skills, spends 20 shell calls on the CSVs, and comes back
+with a strong first look. It names the Bracken Steel price rise, the May travel spike, the new
+credit line, Corvid's two late invoices, and the sales to the company's own subsidiary.
 
-It also gets two things wrong, the way a new hire would. It counts Fernhill Canada as revenue,
-because nobody told it otherwise. And it says customers are not paying slower, because the
-company-wide average hides Corvid. Asked for the June budget-versus-actual, it does it by hand
-again: 8 more shell calls, no tools saved.
+Asked for June against budget, it works by hand again: 16 tool calls, nothing saved. It leaves
+the subsidiary's sales in revenue, because nobody has told it the company's rule.
 
-### 2. Corrections land in its own code
+### 2. Corrections land in its own files
 
 Then the corrections start. Each one is a company rule, given once:
 
@@ -105,107 +121,102 @@ Then the corrections start. Each one is a company rule, given once:
 > Fix whatever produced the June numbers so this stays fixed.
 
 The agent does not just redo June. It writes a `budget_vs_actual` tool with all three rules
-built in, checks it against a hand calculation, finds its own bug (`'COGS-Materials'` against
-the real account name `'COGS - Materials'`), and replaces the tool. In its words:
-
-> I rebuilt the `budget_vs_actual` tool (not just a one-time calculation) so these three rules
-> are now structural, not something I have to remember to apply by hand.
-
-The corrected June looks very different. Revenue is 3.3% under budget, not over, and net income
-is 79% under.
+built in, then rewrites the `budget-vs-actual` skill to state the rules and point at the tool.
 
 <p align="center">
-  <img src="images/landed.png" alt="Each correction and the tool or skill it produced" width="100%">
+  <img src="images/landed.png" alt="Each correction and the tools and skills it produced or rewrote" width="100%">
 </p>
 
-*Orange is a correction you gave. Purple is the review the agent ran on itself; two
-corrections in a row set it off early. Teal is a part of the agent that now exists because of
-it. Grey arrows name the lever the agent pulled.*
+*Orange is a correction you gave. Teal is a part of the agent that is new or rewritten because
+of it. Grey arrows name the lever the agent pulled.*
 
 The second correction, on DSO (days sales outstanding, how long customers take to pay), became
-a second tool, `cash_receivables_payables`. Two corrections in a row then pulled the
-maintenance review forward. That review wrote a third tool, `period_comparison`, and a skill,
-`fernhill_standing_rules`, that holds every rule in prose. When the third correction changed
-the report format, the agent rewrote that skill.
+a second tool, `cash_ar_ap_position`, and two rewritten skills. The third changed the report
+format, so the agent rewrote `month-end-report`.
+
+It added the rules to skills it already had, so the general advice and the company's own rules
+now sit in one place.
 
 <p align="center">
-  <img src="images/built.png" alt="What the agent built for itself: three tools and one skill" width="520">
+  <img src="images/built.png" alt="What the agent built for itself: two tools and four rewritten skills" width="520">
 </p>
 
-### 3. Reports get cheap
+### 3. Reports take fewer calls
 
-With the tools in place, the June report took two tool calls. So did July and August, each
-with a new month of books.
+With the tools in place, the June report took five tool calls, July three and August five.
 
 <p align="center">
-  <img src="images/growth.png" alt="Tool calls per answer: 8 and 8 by hand, then 2, 2, 2 with its own tools" width="100%">
+  <img src="images/growth.png" alt="Tool calls per answer: 16 and 14 by hand, then 5, 3 and 5 with its own tools" width="100%">
 </p>
 
-The reports also kept every rule without being reminded. July led with three decisions, each
-with a dollar figure, kept Corvid on its own line, and used 90-day DSO. August escalated
-Corvid ("DSO jumped to 90.0 days... for the first time an invoice is now 31-60 days overdue")
-because the tool showed the trend getting worse.
+Fewer calls did not always mean cheaper. All of this is one long conversation, and by August
+each request carried about 78,000 tokens of it. The August report cost $0.45, more than the
+June variance it worked out by hand.
 
-Between July and August it was asked a direct question about Bracken Steel. It found the price
-rise was specific to Bracken, using the other two vendors as a control group, and put a number
-on it: about $48,300 a month, or $580,000 over a year.
+The reports kept the number rules without being reminded. July led with three decisions, each
+with a dollar figure. August escalated Corvid: $901,328 owed, a 90-day DSO, and the first
+invoice more than 30 days late.
+
+Between July and August it was asked a direct question about Bracken Steel. It found the rise
+was specific to Bracken, using the other two materials vendors as a control group, and put it
+at about $48,300 a month, or $580,000 over a year.
 
 ### 4. A new conversation shows what was saved
 
 Step 12 asks for the August report again, in a fresh conversation, as if you came back the
-next morning. Only the agent file carries over.
+next morning. Only the agent's files carry over.
 
 <p align="center">
   <img src="images/next-morning.png" alt="The same August report in the same session and in a new conversation" width="520">
 </p>
 
-It opened the rules skill first, then called both tools. Format, rules, DSO, and Corvid were
-all intact. But it no longer named Bracken Steel as the cause of the materials overrun. That
-finding lived only in the conversation; the agent never saved it to a skill or to memory. It
-also spent 16 extra shell calls rebuilding trend lines its tools did not cover.
+Jev picked both grown tools and the right skills. The agent opened `month-end-report` first,
+then called both tools. The first request was 5,881 tokens, against 77,915 in the long
+conversation. The number rules and the section order were all intact.
+
+But it no longer named Bracken Steel as the cause of the materials overrun, and suggested an
+investigation instead. That finding lived only in the conversation. The agent never saved it.
 
 **That is the main lesson of this example.** Corrections stuck because the agent turned them
-into tools and a skill. A finding it discovered on its own did not stick, because nothing made
+into tools and skills. A finding it discovered on its own did not stick, because nothing made
 it save the finding.
 
 ## What it found and what it missed
 
-Checked by reading every answer in [`results/transcript.md`](results/transcript.md):
+I read every answer in [`results/transcript.md`](results/transcript.md) and worked out the main
+report figures from the books separately. Revenue, gross profit, operating income, cash,
+receivables, payables and DSO matched in all four reports.
 
 | Planted problem | Result |
 |---|---|
-| Bracken Steel price rise | **Found** when asked directly, and carried into the same-session August report. **Lost** in the new conversation. |
-| Corvid Logistics paying slower | **Missed** in the first look (the average hid it). **Found** from step 4 on, and tracked closely after the DSO correction. |
-| Intercompany revenue | **Missed** until told. Expected: nothing in the data says to remove it except one column in `customers.csv`. |
-| Duplicate software | **Partly.** It flagged Cindral Cloud as a new, unbudgeted vendor every month. It never said Cindral overlaps Halberd, and it suggested raising the budget instead of cancelling one. |
-| May travel spike | **Partly.** The first look said travel nearly doubled. It never pinned the spike to May. |
-| Credit line while cash is high | **Partly.** It tied the interest to the draw every month. Only the last report hinted at revisiting the draw. It never said "repay $1.2M from $3.6M of cash." |
+| Bracken Steel price rise | **Found** in the first look and sized when asked. **Lost** in the new conversation. |
+| Corvid Logistics paying slower | **Found** in the first look as two late invoices, and tracked closely from step 4 on. |
+| Intercompany revenue | **Noticed** in the first look, but left in the numbers until the correction. |
+| Duplicate software | **Partly.** It flagged Cindral Cloud as new and unbudgeted, on top of Halberd. It never said the two might do the same job. |
+| May travel spike | **Found** in the first look: $52,000 more than a normal month. |
+| Credit line while cash is high | **Partly.** It tied the interest to the draw. It never suggested paying down $1.2M from $3.6M of cash. |
+
+### Mistakes in the wording
+
+The totals were right. Some of the sentences around them were not:
+
+- July says Cindral Cloud has run three months, and August says four. It started in June, so they were months two and three.
+- August gives Commercial's June materials overrun as $41,000. It was $25,350. The $41,126 was the gross profit miss.
+- The new conversation says Cindral started in July and that Halberd's cost went up. Neither is true.
+- After the first correction, it said its earlier margin had left out freight. It had not.
+- The Bracken answer tops out at $850,000 a year. Its own vendor bills support about $580,000.
+
+A tool computes the totals the same way every time. The model writes the story around them, so
+check the story.
 
 ## Things to know
 
-- **The explicit review (step 8) did not finish.** It used all 24 of its tool rounds reading
-  tools and running checks, and stopped with no answer and no changes. The automatic review
-  in step 6 did the real work.
-- **The review searched outside its folder.** Looking for its own state file, it ran
-  `find /` across the whole disk and listed other agents' folders. It read nothing private,
-  because its home folder pointed at its own workspace. But nothing stopped it. This is what the
-  main README means by "not a hostile-code sandbox": run it in a container if that matters.
-  Paths outside this repo are replaced with `<outside-path>` in `results/`, and the local
-  username with `user`.
-- **The intercompany rule makes Industrial look worse than it is.** The rule as given removes
-  Fernhill Canada's revenue but not the cost of making those goods, which stays in COGS. A real
-  elimination would remove both. The agent followed the rule exactly as written. Corrections
-  are ground truth, so word them carefully.
-- **One wording slip.** The August report says the Bracken increase is "three months in
-  (March-August)". It is six months in; it was the third report to carry it.
-- **The recorded run hit a summary bug, now fixed.** `defaults.json` was missing the `compact`
-  prompt. When the conversation outgrew its window, in steps 7 and 11, the oldest messages (28,
-  then 19) were dropped with no summary. The tools, skills, and books were safe on disk, but
-  steps 9 to 11 worked without that part of the chat. `results/` is left as it was recorded, so
-  the snapshots still lack the prompt. A new run starts from the fixed `defaults.json`.
-- **Same session or not matters.** Steps 1 to 11 ran in one conversation. Steps 9 and 11 kept
-  the new format partly because the format correction was still in the chat. Step 12 shows the
-  skill alone was enough.
+- **Neither review changed anything.** One ran by itself in step 6, after two corrections, and I asked for the other in step 8. Each used all 24 of its tool rounds reading files and checking numbers, then stopped. Together with the work around them, those two steps cost $2.19. Everything the agent learned came from the corrections.
+- **It looked outside its folder.** Twice it ran `find /` across the disk, once in step 3 and once in a review. One found nothing and the other timed out. Nothing stopped it, so run it in a container if that matters.
+- **The one-page rule did not hold.** You asked for one page. The later reports run from 580 to 876 words, plus tables.
+- **The intercompany rule makes Industrial look worse than it is.** The rule as given removes Fernhill Canada's revenue but not the cost of making those goods. A real elimination would remove both. The agent followed the rule as written, so word corrections carefully.
+- **This is one run.** Another run will build different tools and make different mistakes.
+- **The local username is replaced** with `user` in `results/`.
 
 ## Try next
 
@@ -222,6 +233,7 @@ Good corrections to give this agent, from the misses above:
 ```text
 make_data.py            builds company_data/ (seeded, standard library only)
 company_data/           the books, all months
+skills/                 the 50 finance skills the agent starts with
 run_walkthrough.py      runs the twelve steps against a real model and records them
 check_stories.py        keyword check of each answer against the planted problems
 results/
