@@ -5,7 +5,7 @@
     .venv/bin/python examples/cfo/run_walkthrough.py --start 5  # resume from step 5
 
 Every step is a real task, correction, or review sent to a fresh agent built
-from defaults.json. Nothing here is scripted on the model side: the agent
+from defaults.json, with the 50 CFO skills in skills/. Nothing here is scripted on the model side: the agent
 decides what to build. After each step the runner saves:
 
     results/snapshots/NN-<step>.json   the whole agent, as it was after that step:
@@ -20,6 +20,7 @@ results/ folder is the record that gets committed.
 import argparse
 import csv
 import json
+import os
 import pathlib
 import shutil
 import sys
@@ -29,11 +30,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 import agent as agent_mod  # noqa: E402  (loads .env from the repo root)
+from picker import Picker  # noqa: E402
 
 STATE = HERE / "agent_state.json"
 WORKSPACE = HERE / "agent_workspace"
 DATA = HERE / "company_data"
 RESULTS = HERE / "results"
+SKILLS = HERE / "skills"
 
 STEPS = [
     ("first-look", "task", "2026-06",
@@ -102,6 +105,22 @@ def publish_books(cutoff: str) -> None:
 
 
 # ---------------------------------------------------------------- recording
+
+def count_tokens(a) -> list[int]:
+    """Collect the size of every request the agent sends, as the provider reports it."""
+    sizes: list[int] = []
+    model = a._client()._model
+    send = model.invoke
+
+    async def counted(*args, **options):
+        reply = await send(*args, **options)
+        u = reply.usage
+        sizes.append(u.input_tokens + (u.cache_read_tokens or 0) + (u.cache_write_tokens or 0))
+        return reply
+
+    model.invoke = counted
+    return sizes
+
 
 def inventory(a) -> dict:
     return {"tools": sorted(a.manifest), "skills": sorted(a.skills), "methods": sorted(a.overrides),
@@ -178,10 +197,13 @@ def main() -> None:
         for f in WORKSPACE.iterdir():
             if f.name != ".bash_profile":
                 shutil.rmtree(f) if f.is_dir() else f.unlink()
+        shutil.copytree(SKILLS, WORKSPACE / "skills")
     records = json.loads(steps_path.read_text()) if steps_path.exists() else []
 
     a = agent_mod.SelfBuildingAgent(workspace=str(WORKSPACE), provider="anthropic", model=args.model)
     a.load(str(STATE))
+    a.picker = Picker(os.environ.get("TYPESAFE_API_KEY"))
+    sizes = count_tokens(a)
     if args.start == 1:
         snapshot(a, "00-seed")
     a.on_event = logger(RESULTS / "log.txt")
@@ -192,6 +214,7 @@ def main() -> None:
         inv0 = inventory(a)
         p0, m0, s0 = json.loads(json.dumps(a.prompts)), json.loads(json.dumps(a.manifest)), \
             json.loads(json.dumps(a.skills))
+        sizes.clear()
         c0, k0, t0 = a.cost_usd, a.model_calls, time.perf_counter()
         with open(RESULTS / "log.txt", "a") as f:
             f.write(f"\n===== {n:02d} {name} ({kind}, books through {cutoff}) =====\n")
@@ -201,6 +224,7 @@ def main() -> None:
             # the agent saved to itself carries over.
             a.messages, a.summary = [], ""
             a._active_skills.clear()
+            a._hidden, a._picked = set(), None
             out = a.run(text)
         elif kind == "task":
             out = a.run(text)
@@ -216,6 +240,10 @@ def main() -> None:
                "answer": out["output"], "tool_calls": [c["tool"] for c in out["calls"]],
                "model_calls": a.model_calls - k0, "cost_usd": round(a.cost_usd - c0, 4),
                "seconds": round(time.perf_counter() - t0, 1), "success": out.get("success", True),
+               "first_request_tokens": sizes[0], "largest_request_tokens": max(sizes),
+               "skills_read": [c["args"].get("name") for c in out["calls"]
+                               if c["tool"] == "read_skill"],
+               "picked": a._picked,
                "changed": changes(inv0, inv1, p0, a.prompts, m0, a.manifest, s0, a.skills),
                "inventory": inv1}
         records = [r for r in records if r["n"] != n] + [rec]

@@ -4,13 +4,13 @@
     "name": "first-look",
     "found": {
       "bracken_price_rise": true,
-      "corvid_slow_paying": false,
-      "intercompany_removed": false,
+      "corvid_slow_paying": true,
+      "intercompany_removed": true,
       "duplicate_software": true,
       "may_travel_spike": true,
       "credit_line_and_interest": true
     },
-    "score": 4,
+    "score": 6,
     "of": 6
   },
   {
@@ -21,10 +21,10 @@
       "corvid_slow_paying": false,
       "intercompany_removed": false,
       "duplicate_software": true,
-      "may_travel_spike": false,
+      "may_travel_spike": true,
       "credit_line_and_interest": true
     },
-    "score": 3,
+    "score": 4,
     "of": 6
   },
   {
@@ -34,11 +34,11 @@
       "bracken_price_rise": false,
       "corvid_slow_paying": true,
       "intercompany_removed": true,
-      "duplicate_software": true,
+      "duplicate_software": false,
       "may_travel_spike": false,
       "credit_line_and_interest": true
     },
-    "score": 4,
+    "score": 3,
     "of": 6
   },
   {
@@ -49,24 +49,24 @@
       "corvid_slow_paying": true,
       "intercompany_removed": true,
       "duplicate_software": true,
-      "may_travel_spike": false,
+      "may_travel_spike": true,
       "credit_line_and_interest": true
     },
-    "score": 5,
+    "score": 6,
     "of": 6
   },
   {
     "n": 9,
     "name": "july-report",
     "found": {
-      "bracken_price_rise": false,
+      "bracken_price_rise": true,
       "corvid_slow_paying": true,
       "intercompany_removed": true,
       "duplicate_software": true,
       "may_travel_spike": false,
       "credit_line_and_interest": true
     },
-    "score": 4,
+    "score": 5,
     "of": 6
   },
   {
@@ -101,14 +101,14 @@
     "n": 12,
     "name": "august-fresh-session",
     "found": {
-      "bracken_price_rise": false,
+      "bracken_price_rise": true,
       "corvid_slow_paying": true,
       "intercompany_removed": true,
       "duplicate_software": true,
       "may_travel_spike": true,
       "credit_line_and_interest": true
     },
-    "score": 5,
+    "score": 6,
     "of": 6
   }
 ]

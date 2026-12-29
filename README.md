@@ -10,16 +10,13 @@ An agent that builds its own tools and skills, and shows the model only the ones
 
 An agent gets more useful as you teach it more. It also gets slower to read and more expensive, because most agents show the model their whole list of tools and skills on every request. Two hundred skills means two hundred descriptions, even if you asked what 15% of 240 is.
 
-This one asks a small, cheap model to pick first. I ran it against [simple-agent-2](https://github.com/joshuamschultz/simple-agent-2), which lists everything, on the same skills and the same tasks:
+This one asks a small, cheap model to pick first, so the library can grow without the request growing with it:
 
-| Skills in the library | simple-agent-2, first request | simple-agent-3, first request | Cost per task |
-|---:|---:|---:|---:|
-| 40 | 6,356 tokens | 5,288 tokens | 15% lower |
-| 100 | 8,198 tokens | 5,338 tokens | 31% lower |
-| 160 | 10,128 tokens | 5,320 tokens | 42% lower |
-| 234 | 12,478 tokens | 5,399 tokens | 50% lower |
+<p align="center">
+  <img src="docs/images/request-size.png" alt="Line chart of tokens in the first request: 5,288 at 40 skills, 5,338 at 100, 5,320 at 160 and 5,399 at 234" width="100%">
+</p>
 
-Both agents got every answer right. The [full results](#benchmark) include where the savings are small.
+And it keeps learning. Correct it once and the fix is saved, as a tool or a skill it wrote itself.
 
 ## What it does
 
@@ -56,7 +53,7 @@ python3 agent.py
 
 *A recorded session with 40 skills in the library. The `picked` line is Jev choosing, and the `read a note` line is the agent opening the skill it needs.*
 
-For a longer story, [examples/cfo](examples/cfo/) is a full recorded run. A new agent learns a fictional manufacturer's books, takes three corrections, writes its own tools, and gets the month-end report down to two tool calls.
+For a longer story, [examples/cfo](examples/cfo/) is a full recorded run. A new agent starts with 50 finance skills and a fictional manufacturer's books. It takes three corrections, writes two tools, rewrites four of its skills, and goes from about 15 tool calls per answer to between 3 and 5 per report.
 
 ## How it works
 
@@ -81,7 +78,7 @@ flowchart LR
 
 Built-in tools such as `grow_tool`, `grow_skill` and `assign_method` are always loaded and are never put to Jev. Specialists stay listed too, and each one picks from its own set.
 
-Step 4 is there because my first design got it wrong. It rebuilt the lists for every task, and since those lists sit ahead of the conversation, the provider charged full price to read the whole chat again each time. Long chats cost 81% more than simple-agent-2. With a fixed list they cost 4% less.
+Step 4 is there because my first design got it wrong. It rebuilt the lists for every task, and since those lists sit ahead of the conversation, the provider charged full price to read the whole chat again each time. With a fixed list, a long chat costs about half as much per task.
 
 If Jev misses something, the agent can search the rest with `find_tools`. If Jev is down, the word match picks. Every pick is saved in the history, so a review can spot a description that misled it and rewrite it.
 
@@ -106,7 +103,20 @@ Each built-in tool is one file in `tools/`. The ones that matter most:
 | `forget_tool`, `forget_skill` | Removes what no longer earns its place |
 | `find_tools` | Searches what was not picked |
 
-### Files
+### Project map
+
+```text
+agent.py          the class, the loop and the terminal
+picker.py         asks Jev what a task needs
+registry.py       reads and writes tools and skills as files
+settings.py       every limit and threshold
+llm.py            the one file that knows about model providers
+tools/            built-in tools
+examples/cfo/     a finance assistant with 50 skills, recorded step by step
+benchmark/        40 skills, 24 tasks, the runner and every result
+```
+
+### What it learns, on disk
 
 ```text
 agent_state.json            prompts, specialists, rewritten methods, recent history
@@ -146,8 +156,6 @@ Confirm quantity and deadline. Always include lead time.
 
 Write the description with care. It is all Jev sees.
 
-State from simple-agent-2 moves into files the first time you load it, with a backup beside it as `agent_state.json.before-files.bak`.
-
 ### Learning
 
 Type `!fb` when an answer is wrong:
@@ -159,48 +167,6 @@ Type `!fb` when an answer is wrong:
 The agent has to repair the cause, whether that is a tool, a skill, a prompt or a fact in memory.
 
 A review also runs after every five tasks, or sooner after two corrections. It looks back over the last 50 tasks for work it keeps doing by hand, skills it missed and tools nobody uses, then changes itself. In one test I asked for five landed costs in a row. The review noticed, wrote a `landed_cost` tool, tested it, and updated the skill to match.
-
-## Benchmark
-
-Both agents ran on Claude Sonnet 5 with the same 40 skills for a fictional parts business. There are 24 short tasks: 20 need one skill, and 4 need none. Each skill holds a house rule (duty on price only, 2.5% handling), so a guess comes out wrong. Each task ran three times on its own, and three times inside a 12-task chat.
-
-<p align="center">
-  <img src="docs/images/benchmark.png" alt="Four bar charts comparing the two agents on first request tokens, total input tokens, cost and seconds, for fresh tasks and long chats" width="100%">
-</p>
-
-| Measure, per task | Fresh task: v2 | v3 | Change | Long chat: v2 | v3 | Change |
-|---|---:|---:|---:|---:|---:|---:|
-| Tokens in the first request | 6,357 | 5,223 | -18% | 8,465 | 7,695 | -9% |
-| Input tokens, whole task | 11,943 | 10,363 | -13% | 15,736 | 14,348 | -9% |
-| Cost, Jev included | $0.0296 | $0.0255 | -14% | $0.0106 | $0.0101 | -4% |
-| Seconds | 2.78 | 2.95 | no clear change | 2.34 | 2.35 | no clear change |
-| Right answers | 72 of 72 | 72 of 72 | same | 72 of 72 | 72 of 72 | same |
-| Opened the right skill | 72 of 72 | 72 of 72 | same | 72 of 72 | 72 of 72 | same |
-
-Jev picked the right skill all 120 times one was needed. A pick took about 0.17 seconds and cost $0.0002.
-
-At 40 skills the savings are modest. They grow with the library:
-
-<p align="center">
-  <img src="docs/images/benchmark-growth.png" alt="Line chart of first request tokens at 40, 100, 160 and 234 skills. simple-agent-2 rises from 6,356 to 12,478. simple-agent-3 stays near 5,300." width="100%">
-</p>
-
-What this does not show:
-
-- The tasks are short and each one fits one skill. Vague requests are harder to pick for.
-- It is not faster. The time saved on reading goes to the pick.
-- The larger libraries add skills from a [public list](https://github.com/typesafe-ai/typesafe-public-examples), with six tasks at each size.
-- Looking ahead is a guess. On eight new opening requests it found 17 of the 25 follow-on skills I had marked by hand.
-- Reviews were off during the test, for both agents.
-
-Every run is in [benchmark/results](benchmark/results/), and the skills are in [benchmark/skills](benchmark/skills/). To repeat it (about $7 in model calls, and it needs both keys):
-
-```bash
-python3 benchmark/run.py prepare ~/simple-agent-benchmark
-python3 benchmark/run.py run ~/simple-agent-benchmark
-python3 benchmark/run.py scale ~/simple-agent-benchmark
-python3 benchmark/summary.py
-```
 
 ## Options and commands
 
@@ -252,15 +218,55 @@ uv pip install --python .venv/bin/python '.[dev]'
 
 The tests use a fake model and cost nothing.
 
-```text
-agent.py          the class, the loop and the terminal
-picker.py         asks Jev what a task needs
-registry.py       reads and writes tools and skills as files
-settings.py       every limit and threshold
-llm.py            the one file that knows about model providers
-tools/            built-in tools
-benchmark/        skills, tasks, runner and results
-examples/cfo/     the recorded walkthrough
+## Compared with simple-agent-2
+
+[simple-agent-2](https://github.com/joshuamschultz/simple-agent-2) is the version before this one. It keeps its tools and skills in one JSON file and lists all of them on every request. Its state moves into files the first time you load it here, with a backup beside it as `agent_state.json.before-files.bak`.
+
+I ran both on the same skills and the same tasks. Both ran on Claude Sonnet 5 with the same 40 skills for a fictional parts business. There are 24 short tasks: 20 need one skill, and 4 need none. Each skill holds a house rule (duty on price only, 2.5% handling), so a guess comes out wrong. Each task ran three times on its own, and three times inside a 12-task chat.
+
+<p align="center">
+  <img src="docs/images/benchmark.png" alt="Four bar charts comparing the two agents on first request tokens, total input tokens, cost and seconds, for fresh tasks and long chats" width="100%">
+</p>
+
+| Measure, per task | Fresh task: v2 | v3 | Change | Long chat: v2 | v3 | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| Tokens in the first request | 6,357 | 5,223 | -18% | 8,465 | 7,695 | -9% |
+| Input tokens, whole task | 11,943 | 10,363 | -13% | 15,736 | 14,348 | -9% |
+| Cost, Jev included | $0.0296 | $0.0255 | -14% | $0.0106 | $0.0101 | -4% |
+| Seconds | 2.78 | 2.95 | no clear change | 2.34 | 2.35 | no clear change |
+| Right answers | 72 of 72 | 72 of 72 | same | 72 of 72 | 72 of 72 | same |
+| Opened the right skill | 72 of 72 | 72 of 72 | same | 72 of 72 | 72 of 72 | same |
+
+Jev picked the right skill all 120 times one was needed. A pick took about 0.17 seconds and cost $0.0002.
+
+At 40 skills the savings are modest. They grow with the library:
+
+| Skills in the library | simple-agent-2, first request | simple-agent-3, first request | Cost per task |
+|---:|---:|---:|---:|
+| 40 | 6,356 tokens | 5,288 tokens | 15% lower |
+| 100 | 8,198 tokens | 5,338 tokens | 31% lower |
+| 160 | 10,128 tokens | 5,320 tokens | 42% lower |
+| 234 | 12,478 tokens | 5,399 tokens | 50% lower |
+
+<p align="center">
+  <img src="docs/images/benchmark-growth.png" alt="Line chart of first request tokens at 40, 100, 160 and 234 skills. simple-agent-2 rises from 6,356 to 12,478. simple-agent-3 stays near 5,300." width="100%">
+</p>
+
+What this does not show:
+
+- The tasks are short and each one fits one skill. Vague requests are harder to pick for.
+- It is not faster. The time saved on reading goes to the pick.
+- The larger libraries add skills from a [public list](https://github.com/typesafe-ai/typesafe-public-examples), with six tasks at each size.
+- Looking ahead is a guess. On eight new opening requests it found 17 of the 25 follow-on skills I had marked by hand.
+- Neither agent learned anything here. Reviews were off, and nothing was built. For that, see [examples/cfo](examples/cfo/).
+
+Every run is in [benchmark/results](benchmark/results/), and the skills are in [benchmark/skills](benchmark/skills/). To repeat it (about $7 in model calls, and it needs both keys):
+
+```bash
+python3 benchmark/run.py prepare ~/simple-agent-benchmark
+python3 benchmark/run.py run ~/simple-agent-benchmark
+python3 benchmark/run.py scale ~/simple-agent-benchmark
+python3 benchmark/summary.py
 ```
 
 ## License

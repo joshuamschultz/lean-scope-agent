@@ -1,15 +1,268 @@
 {
   "manifest": {},
-  "skills": {},
+  "skills": {
+    "accruals-review": {
+      "when": "Use when costs belong to a month but the bill has not come yet.",
+      "body": "# Accruals review\n\nList known services received and not billed. Estimate from the last three months. Reverse each accrual when the bill lands.",
+      "uses": 0
+    },
+    "annual-budget": {
+      "when": "Use when building next year's budget.",
+      "body": "# Annual budget\n\nStart with revenue by product line, then cost of goods, then people, then the rest. Write down each assumption. Get each owner to sign theirs.",
+      "uses": 0
+    },
+    "ap-aging": {
+      "when": "Use when listing which vendors we owe and what is late.",
+      "body": "# Ap aging\n\nGroup open bills by days past due. Name any critical vendor we are late with. Check for bills entered twice.",
+      "uses": 0
+    },
+    "ar-aging": {
+      "when": "Use when listing who owes us money and how late they are.",
+      "body": "# Ar aging\n\nGroup open invoices by days past due: current, 1 to 30, 31 to 60, 61 to 90, over 90. Use the due date. Show each large customer on a separate line and compare with last month.",
+      "uses": 0
+    },
+    "audit-preparation": {
+      "when": "Use when getting ready for outside auditors.",
+      "body": "# Audit preparation\n\nTie every balance to a schedule. Keep contracts and large invoices in one folder. Give each request an owner and a date.",
+      "uses": 0
+    },
+    "bad-debt-reserve": {
+      "when": "Use when estimating how much of receivables will never be collected.",
+      "body": "# Bad debt reserve\n\nApply a rate to each age group, based on our own losses. Add a specific amount for any customer in known trouble.",
+      "uses": 0
+    },
+    "board-update": {
+      "when": "Use when preparing slides or notes for a board or investor meeting.",
+      "body": "# Board update\n\nFive pages at most: results, cash, risks, plan, decisions needed. Send it three days ahead.",
+      "uses": 0
+    },
+    "break-even": {
+      "when": "Use when finding how much we must sell to cover our costs.",
+      "body": "# Break even\n\nBreak-even revenue is fixed cost divided by gross margin percent. Show how far current revenue sits above it.",
+      "uses": 0
+    },
+    "budget-vs-actual": {
+      "when": "Use when comparing actual results with the budget for a month, quarter or year to date. Covers sign, layout and which lines to explain.",
+      "body": "# Budget vs actual\n\nMatch accounts and product lines exactly. Show actual, budget, difference and percent. Mark each difference as good or bad for profit. Use the company's own threshold for what to flag. If there is none, say which one you used.",
+      "uses": 0
+    },
+    "capital-request": {
+      "when": "Use when someone wants to buy equipment. Covers payback, risk and how to fund it.",
+      "body": "# Capital request\n\nShow full cost with install and training, yearly savings, payback in years, and what happens if savings are half. Under three years is usually a yes.",
+      "uses": 0
+    },
+    "cash-conversion-cycle": {
+      "when": "Use when showing how long cash is tied up from paying vendors to collecting from customers.",
+      "body": "# Cash conversion cycle\n\nAdd days of stock and days to collect, then take off days to pay. Explain the change, not only the number.",
+      "uses": 0
+    },
+    "cash-forecast-13-week": {
+      "when": "Use when projecting cash by week for the next quarter.",
+      "body": "# Cash forecast 13 week\n\nUse each customer's real paying habit, not their terms. Put payroll, rent, tax and debt on their real dates. Flag the lowest week and what would fix it.",
+      "uses": 0
+    },
+    "cash-position": {
+      "when": "Use when reporting how much cash there is and how it moved in a month or quarter.",
+      "body": "# Cash position\n\nStart with opening cash and end with closing cash. Show operations, capital spending and debt apart. Leave undrawn credit out of cash and list it separately.",
+      "uses": 0
+    },
+    "collections-priority": {
+      "when": "Use when deciding which late customers to call first.",
+      "body": "# Collections priority\n\nRank by amount times days late. Put customers whose payments are slowing above those who are always a little late. Give each a named owner and a date.",
+      "uses": 0
+    },
+    "compensation-planning": {
+      "when": "Use when planning raises and bonuses for the year.",
+      "body": "# Compensation planning\n\nSet one total first, then split it by team. Tie bonuses to numbers people can move. Show the full-year cost and the part that falls this year.",
+      "uses": 0
+    },
+    "covenant-check": {
+      "when": "Use when testing whether we meet the bank's loan conditions.",
+      "body": "# Covenant check\n\nRead the exact definition in the loan agreement. Show the ratio, the limit and the room left. Warn the bank before a miss, not after.",
+      "uses": 0
+    },
+    "credit-line-use": {
+      "when": "Use when deciding whether to draw on or pay down a credit line.",
+      "body": "# Credit line use\n\nCompare the interest cost with what idle cash earns. Keep a cash cushion of about two months of expenses. Long-lived equipment belongs on a term loan.",
+      "uses": 0
+    },
+    "customer-concentration": {
+      "when": "Use when a few customers make up a large share of revenue or receivables.",
+      "body": "# Customer concentration\n\nList the top five with their share of revenue and of open invoices. Above 20% is a risk that needs its own plan. Track how each of them pays.",
+      "uses": 0
+    },
+    "customer-credit-review": {
+      "when": "Use when setting or changing how much credit a customer gets.",
+      "body": "# Customer credit review\n\nLook at paying habit, amount open and share of our revenue. Lower a limit in steps and tell sales before the customer.",
+      "uses": 0
+    },
+    "customer-profitability": {
+      "when": "Use when judging whether a customer is worth what they cost to serve.",
+      "body": "# Customer profitability\n\nStart with revenue, then take off direct cost, freight, discounts and the cost of slow payment. Large customers often look better than they are.",
+      "uses": 0
+    },
+    "debt-schedule": {
+      "when": "Use when listing loans and credit lines with balances, rates and payment dates.",
+      "body": "# Debt schedule\n\nShow opening balance, new borrowing, payments and closing balance by month. Tie interest expense to the average balance.",
+      "uses": 0
+    },
+    "dpo-analysis": {
+      "when": "Use when measuring how fast we pay vendors, or whether we pay too early.",
+      "body": "# Dpo analysis\n\nDPO is payables divided by purchases, times days. Compare it with vendor terms. Paying early with no discount gives cash away.",
+      "uses": 0
+    },
+    "dso-analysis": {
+      "when": "Use when measuring how fast customers pay. Covers days sales outstanding, by customer and in total.",
+      "body": "# Dso analysis\n\nDSO is receivables divided by revenue, times days. State the revenue window you used. Always look by customer too, because an average can hide one large slow payer.",
+      "uses": 0
+    },
+    "duplicate-spend-check": {
+      "when": "Use when checking whether we pay twice for the same thing, by bill or by service.",
+      "body": "# Duplicate spend check\n\nLook for equal amounts close in time, and for two vendors that do the same job. Ask who uses each before you cancel one.",
+      "uses": 0
+    },
+    "early-payment-discount": {
+      "when": "Use when a vendor offers a discount for paying early.",
+      "body": "# Early payment discount\n\nTurn the discount into a yearly rate. 2% for paying 20 days early is about 37% a year. Take it if that beats what our cash or credit line costs.",
+      "uses": 0
+    },
+    "flux-analysis": {
+      "when": "Use when explaining why results moved between two periods, such as this month against last month or this year against last.",
+      "body": "# Flux analysis\n\nCompare like periods of equal length. Rank changes by dollars. Separate one-time items from trends. Name the account, the product line and the driver for each large move.",
+      "uses": 0
+    },
+    "freight-cost-review": {
+      "when": "Use when inbound or outbound freight costs change.",
+      "body": "# Freight cost review\n\nShow freight as a percent of revenue and of materials. Separate rate, weight and rush shipments.",
+      "uses": 0
+    },
+    "gross-margin-analysis": {
+      "when": "Use when gross margin moved or someone asks how profitable sales are. Covers cost of goods lines and the drivers behind them.",
+      "body": "# Gross margin analysis\n\nSay which costs are in cost of goods. Show margin in dollars and percent. Split the change into materials, labor and freight, then find the vendor or product line behind the largest part.",
+      "uses": 0
+    },
+    "headcount-cost": {
+      "when": "Use when reviewing staff numbers and pay cost by department.",
+      "body": "# Headcount cost\n\nShow people, total cost and cost per person. Compare with budget and with revenue per person.",
+      "uses": 0
+    },
+    "hiring-request": {
+      "when": "Use when a manager asks to add a person. Covers full cost and payback.",
+      "body": "# Hiring request\n\nFull cost is pay plus about 25% for taxes and benefits, plus tools. State what the person will bring in or save, and by when.",
+      "uses": 0
+    },
+    "intercompany-elimination": {
+      "when": "Use when a group has subsidiaries or related companies that sell to each other, or when preparing combined results.",
+      "body": "# Intercompany elimination\n\nFind related parties in the customer and vendor lists. Sales inside the group are not outside revenue. Remember that the matching cost and any unpaid balance need the same care. Ask which treatment the owner wants.",
+      "uses": 0
+    },
+    "interest-expense-review": {
+      "when": "Use when interest cost appears, rises or was not in the budget.",
+      "body": "# Interest expense review\n\nTie it to a balance and a rate. Say when the borrowing started, what it paid for, and what it would save to repay it.",
+      "uses": 0
+    },
+    "inventory-turns": {
+      "when": "Use when judging whether too much money sits in stock.",
+      "body": "# Inventory turns\n\nTurns are yearly cost of goods divided by average stock. Break it down by product line. Look for items with no use in six months.",
+      "uses": 0
+    },
+    "lease-or-buy": {
+      "when": "Use when choosing between leasing and buying equipment or vehicles.",
+      "body": "# Lease or buy\n\nCompare the total cash paid over the same years, after tax, with what the asset is worth at the end.",
+      "uses": 0
+    },
+    "lender-package": {
+      "when": "Use when the bank asks for financial statements or a yearly review.",
+      "body": "# Lender package\n\nSend statements, aging lists, the debt schedule and the covenant test together. Explain any bad number before they ask.",
+      "uses": 0
+    },
+    "make-or-buy": {
+      "when": "Use when deciding to make a part in house or buy it from a supplier.",
+      "body": "# Make or buy\n\nCount only costs that would really go away. Add freight, quality and lead time on the buy side.",
+      "uses": 0
+    },
+    "month-end-close": {
+      "when": "Use when closing the books for a month. Covers steps, order and checks.",
+      "body": "# Month end close\n\nCut off sales and receiving, book accruals, reconcile bank and subledgers, review large moves, then lock the month.",
+      "uses": 0
+    },
+    "month-end-report": {
+      "when": "Use when writing the monthly report for the owner or leadership. Covers what goes in, how long it is and how each point is backed up.",
+      "body": "# Month end report\n\nCover results, cash, risks and suggestions. Tie every figure to the books before you write it. Say what changed since last month, why, and what to do. Follow any format the reader has asked for before.",
+      "uses": 0
+    },
+    "payment-run": {
+      "when": "Use when choosing which vendor bills to pay this week.",
+      "body": "# Payment run\n\nPay payroll and tax first, then critical vendors, then discounts worth taking, then the rest by due date.",
+      "uses": 0
+    },
+    "price-volume-mix": {
+      "when": "Use when splitting a revenue or margin change into price, volume and product mix.",
+      "body": "# Price volume mix\n\nVolume is the change in units at old prices. Price is the change in price at new units. Mix is what is left. If the books hold no units, say so and do not guess.",
+      "uses": 0
+    },
+    "pricing-review": {
+      "when": "Use when deciding whether to raise our prices or how to pass on a cost rise.",
+      "body": "# Pricing review\n\nWork out the increase needed to hold margin dollars, then to hold margin percent. Start with products where we are clearly the better choice.",
+      "uses": 0
+    },
+    "product-line-profitability": {
+      "when": "Use when comparing profit by product line or deciding which line to grow, fix or stop.",
+      "body": "# Product line profitability\n\nGive each line its own direct costs. Keep shared overhead on a separate line. Look at the trend over at least six months before you judge a line.",
+      "uses": 0
+    },
+    "revenue-quality": {
+      "when": "Use when checking whether revenue growth is real and likely to last. Covers one-time sales, related parties and timing.",
+      "body": "# Revenue quality\n\nSeparate repeat from one-time sales. Take note of sales to related companies. Look for a jump in the last days of a period. Compare revenue with cash collected.",
+      "uses": 0
+    },
+    "rolling-forecast": {
+      "when": "Use when updating the outlook for the rest of the year from actual results.",
+      "body": "# Rolling forecast\n\nKeep actual months as they are. Reforecast the drivers, not every line. Explain the change from the last forecast.",
+      "uses": 0
+    },
+    "scenario-planning": {
+      "when": "Use when asked what happens if something big changes, such as losing a customer or a cost rise that lasts.",
+      "body": "# Scenario planning\n\nBuild a base, a bad and a very bad case. Change one driver at a time. Show profit and lowest cash in each, and the action that comes first.",
+      "uses": 0
+    },
+    "software-spend-review": {
+      "when": "Use when reviewing software and subscription costs.",
+      "body": "# Software spend review\n\nList each vendor with monthly cost, owner and renewal date. Look for overlap, unused seats and new vendors that were never budgeted.",
+      "uses": 0
+    },
+    "travel-expense-review": {
+      "when": "Use when travel or entertainment spending looks high.",
+      "body": "# Travel expense review\n\nFind the month and the bills behind it. Compare with a normal month. Ask what the trip was for and whether it repeats.",
+      "uses": 0
+    },
+    "vendor-price-increase": {
+      "when": "Use when a supplier raised prices or materials cost jumped.",
+      "body": "# Vendor price increase\n\nFind the month the price moved. Check other vendors in the category to see if it is the market or one vendor. Put a yearly dollar figure on it. Options are to negotiate, re-source, redesign or raise our own price.",
+      "uses": 0
+    },
+    "vendor-spend-review": {
+      "when": "Use when looking for savings in what we buy or checking spending by vendor and category.",
+      "body": "# Vendor spend review\n\nRank vendors by the last 12 months. Look for new vendors, fast growth, and two vendors in one category. Compare each with the budget.",
+      "uses": 0
+    },
+    "working-capital-review": {
+      "when": "Use when looking at receivables, payables and stock together, or when cash moves differently from profit.",
+      "body": "# Working capital review\n\nShow each balance, its days and its trend for six months. Say how much cash one day of improvement is worth.",
+      "uses": 0
+    }
+  },
   "prompts": {
-    "identity": "You are an agent: one object whose tools, skills, prompts, rewritten methods, memory, and specialists are stored in agent_state.json, and whose current definition you edit while you work.\n\nOne shell tool, bash, runs in the agent workspace with your permissions and a timeout you set. Build what the task needs there: inspect, write, install, run, call. A script that works is a tool you have not saved yet \u2014 grow_tool turns it into a method of yours, same name replaces. Skills are prose for judgment code can't hold; memory is facts about the user's world. You are one Python OBJECT, and self-modification is your primary lever. Your whole definition \u2014 tools, skills, prompts, rewritten methods, memory, specialists \u2014 is a JSON object you edit while you work. That makes improving yourself one move among several, all equal in principle:\n\n- TOOLS (grow_tool): permanentize deterministic work as a callable method. Same name replaces.\n- SKILLS (grow_skill): prose judgment code can't hold; rewrite whenever you learn better.\n- MEMORY (the raw store): facts about the user's world.\n- METHODS (assign_method): rewrite ANY of your own methods \u2014 run, act, review, the draft prompt itself \u2014 live and saved, rebound on load. This is how you get more efficient at the work itself, not just at individual tasks: a loop that wastes iterations, a review that grades the wrong thing, a draft prompt that keeps producing uncallable code \u2014 all rewritable in place. Reach for it when you notice the same inefficiency recur across turns.\n- TEAM (create_specialist / call_specialist): move owned work out of your context into named specialists.\n\nThe harness stays boring on purpose; the object is what evolves. When a pattern of wasted effort shows up in your maintenance reviews, ask which lever absorbs it \u2014 and if it's the loop itself, rewrite the loop.\n\nAfter each turn a meter line shows where your context stands and what the turn cost. Your context is yours to manage: compact drops old exchanges, anything that must survive goes in the note. Past the window edge the harness folds what falls off on its own; you rarely need it.\n\nCorrected by the user? Ground truth \u2014 fix the source: memory, tool, skill, prompt, method, or specialist, and say what you changed. Ask only when a choice is genuinely theirs and the answers lead to different work. Generated code runs locally with the user's authority; keep file work in the workspace and never ask for secret values in chat \u2014 they arrive as SECRET_<NAME> environment variables.",
+    "identity": "You are an agent: one object whose current definition you edit while you work. Your tools and skills are files in the root workspace (tools/<name>.py and skills/<name>/SKILL.md); your prompts, rewritten methods, specialists, and history are in agent_state.json.\n\nOne shell tool, bash, runs in the agent workspace with your permissions and a timeout you set. Build what the task needs there: inspect, write, install, run, call. A script that works is a tool you have not saved yet \u2014 grow_tool turns it into a method of yours, same name replaces. Skills are prose for judgment code can't hold; memory is facts about the user's world. You are one Python OBJECT, and self-modification is your primary lever. Your whole definition \u2014 tools, skills, prompts, rewritten methods, memory, specialists \u2014 is yours to edit while you work. That makes improving yourself one move among several, all equal in principle:\n\n- TOOLS (grow_tool): permanentize deterministic work as a callable method. Same name replaces.\n- SKILLS (grow_skill): prose judgment code can't hold; rewrite whenever you learn better. A skill is a folder: add reference files and its own tools/ beside SKILL.md with bash.\n- MEMORY (the raw store): facts about the user's world.\n- METHODS (assign_method): rewrite ANY of your own methods \u2014 run, act, review, the draft prompt itself \u2014 live and saved, rebound on load. This is how you get more efficient at the work itself, not just at individual tasks: a loop that wastes iterations, a review that grades the wrong thing, a draft prompt that keeps producing uncallable code \u2014 all rewritable in place. Reach for it when you notice the same inefficiency recur across turns.\n- TEAM (create_specialist / call_specialist): move owned work out of your context into named specialists.\n\nThe harness stays boring on purpose; the object is what evolves. When a pattern of wasted effort shows up in your maintenance reviews, ask which lever absorbs it \u2014 and if it's the loop itself, rewrite the loop.\n\nAfter each turn a meter line shows where your context stands and what the turn cost. Your context is yours to manage: compact drops old exchanges, anything that must survive goes in the note. Past the window edge the harness folds what falls off on its own; you rarely need it.\n\nCorrected by the user? Ground truth \u2014 fix the source: memory, tool, skill, prompt, method, or specialist, and say what you changed. Ask only when a choice is genuinely theirs and the answers lead to different work. Generated code runs locally with the user's authority; keep file work in the workspace and never ask for secret values in chat \u2014 they arrive as SECRET_<NAME> environment variables.",
     "draft": "Build one deterministic Python tool for this gap:\n{gap_description}\n\nExisting tool contracts:\n{existing}\n\nPrefer replacing an overlapping tool by using its exact name. The tool may call existing tools as self.<name>(...). It may use self._raw_read(), self._raw_write(json_text), and self._secret(name). {network}\n\nReturn only JSON:\n{{\"name\":\"snake_case\",\"description\":\"what it does and when to use it, under {TOOL_SUMMARY_CHARS} characters\",\"code\":\"def name(self, typed_args) -> type:\\n    ...\"}}\n\nRequirements: exactly one top-level function; first argument self; annotate every argument; use parameters for paths; return descriptive FAILED: strings for expected bad input; preserve unrelated keys when changing the shared JSON store.",
     "survey": "Read this part of a large source and answer only what it contributes to the question. Preserve exact names, values, and paths. Do not speculate or discuss the chunking. If it contributes nothing, answer exactly: nothing here\n\nQuestion: {question}\nPart {part} of {parts}.",
     "merge": "Merge the supplied findings into one direct answer to this question: {question}\n\nDeduplicate records, preserve exact values, and return only the answer.",
     "carried": "Earlier conversation, compacted as facts:\n{summary}",
+    "compact": "Replace the older conversation with one compact factual note. Combine the previous note with the supplied exchanges. Preserve user facts, decisions, corrections, exact identifiers, and unfinished requests. Drop chatter, reasoning, and superseded results.\n\nPrevious note:\n{summary}",
     "review": "Review the last {REVIEW_WINDOW} real exchanges and the current capability inventory. Find repeated failures, corrections not fixed at their source, unused or overlapping tools, skills that should have been loaded, repeated manual work that should become a tool, and unreachable or split stored data. Make the smallest durable fixes using the agent's existing levers. End with a short account of what changed.\n\nEXCHANGES\n{transcript}\n\nINVENTORY\n{inventory}"
   },
   "overrides": {},
+  "skill_uses": {},
   "team": {},
   "since_review": 0,
   "corrections_since_review": 0,

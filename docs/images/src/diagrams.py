@@ -45,7 +45,7 @@ def the_object():
     st = d.box(558, 40, 342, 98, "The agent on disk", ["tools/<name>.py", "skills/<name>/SKILL.md",
                                                        "agent_state.json: prompts, team, history"],
                role="teal", tint=True, tag="FILES")
-    lv = d.container(558, 196, 342, 236, "Levers", "the object edits itself", role="orange")
+    d.container(558, 196, 342, 236, "Levers", "the object edits itself", role="orange")
     d.box(578, 254, 304, 50, "grow_tool · grow_skill", "save what worked")
     d.box(578, 310, 304, 50, "assign_method", "rewrite run, act, review, live")
     d.box(578, 366, 304, 50, "update_prompt · create_specialist", "change how it thinks, who does what")
