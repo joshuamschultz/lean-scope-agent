@@ -99,6 +99,8 @@ from settings import (
     FAILED,
     MAX_SPAWN_DEPTH,
     MAX_TOKENS,
+    LATER_LIMIT,
+    LATER_THRESHOLD,
     MAX_TOOL_ITERS,
     PICK_ABOVE,
     PICK_CONTEXT_CHARS,
@@ -235,10 +237,13 @@ class SelfBuildingAgent:
         self.skills: dict[str, dict] = {}           # name -> {when, body, uses}
         self._active_skills: set[str] = set()       # read this conversation: their tools are live
         # Which of them the model is shown. None loads everything. _hidden holds
-        # what the last pick left out, as "tool:<name>" and "skill:<name>": a list
-        # of what is OUT, so anything new is in without being told.
+        # what is not, as "tool:<name>" and "skill:<name>": a list of what is OUT,
+        # so anything new is in without being told. While _picking, the system
+        # prompt and the tool list hold still for the whole session, because the
+        # provider rereads a conversation cheaply only if nothing before it moved.
         self.picker: Picker | None = None
         self._hidden: set[str] = set()
+        self._picking = False
         self._picked: dict | None = None            # the last pick, for the record
         self._given_skills: dict[str, dict] = {}    # what a child was handed, to spot its changes
         self.team: dict[str, dict] = {}             # name -> {identity, tools, skills, description}
@@ -370,20 +375,28 @@ class SelfBuildingAgent:
                       for n, s in self.skills.items() if n not in skills})
         return {k: v for k, v in items.items() if k in self._hidden} if hidden else items
 
-    def _score(self, request: str, recent: str, items: dict[str, str]) -> Pick:
+    def _score(self, request: str, recent: str, items: dict[str, str],
+               earlier: str = "", look_ahead: bool = False) -> Pick:
         """Ask the picker, on this object's account. What it is sent leaves
         this machine, so stored secrets are taken out first."""
         assert self.picker
         pick = self.picker.score(self._redact(request), self._redact(recent),
-                                 {k: self._redact(v) for k, v in items.items()})
+                                 {k: self._redact(v) for k, v in items.items()},
+                                 self._redact(earlier), look_ahead)
         self.cost_usd += pick.cost_usd
         self._turn_cost += pick.cost_usd
         return pick
 
     def _choose(self, task: str, fresh: bool) -> None:
-        """Decide which tools and skills the model sees while it does this task."""
+        """Decide which tools and skills the model sees while it does this task.
+
+        The first pick of a session also looks ahead, to what the session is
+        likely to need. After that, tools are only ever added, and only when a
+        task needs one. Skills ride with the task, so they can differ each time.
+        """
         items = self._library_items()
-        if not self.picker or len(items) <= PICK_ABOVE:
+        self._picking = bool(self.picker) and len(items) > PICK_ABOVE
+        if not self._picking:
             self._hidden, self._picked = set(), None
             return
         if fresh:
@@ -394,25 +407,48 @@ class SelfBuildingAgent:
             return
         half = PICK_CONTEXT_CHARS // 2
         request = task if len(task) <= 2 * half else f"{task[:half]}\n...\n{task[-half:]}"
-        pick = self._score(request, self._render(self.messages[-8:])[-PICK_CONTEXT_CHARS:], items)
+        start = not self.messages
+        asked = [self._render([m])[:PICK_CONTEXT_CHARS // 10]
+                 for m in self.messages if m["role"] == "user"]
+        pick = self._score(request, self._render(self.messages[-8:])[-PICK_CONTEXT_CHARS:], items,
+                           "\n".join(asked)[-PICK_CONTEXT_CHARS:], look_ahead=start)
         ranked = sorted((k for k in items if pick.scores[k] >= PICK_THRESHOLD),
                         key=lambda k: -pick.scores[k])
+        later = sorted((k for k, v in pick.later.items() if v >= LATER_THRESHOLD
+                        and k not in ranked), key=lambda k: -pick.later[k])[:LATER_LIMIT]
         tools = [k for k in ranked if k.startswith("tool:")]
         skills = [k for k in ranked if k.startswith("skill:")]
         if pick.by == "words":
             tools, skills = tools[:WORDS_TOOLS], skills[:WORDS_SKILLS]
-        reading = {f"skill:{n}" for n in self._active_skills}
-        self._hidden = set(items) - set(tools) - set(skills) - reading
+        shown = {f"skill:{n}" for n in self._active_skills}
+        if not start:
+            shown |= {k for k in items if k.startswith("tool:") and k not in self._hidden}
+        self._hidden = set(items) - set(tools) - set(skills) - set(later) - shown
         self._picked = {"by": pick.by, "of": len(items),
                         "tools": [k[5:] for k in tools], "skills": [k[6:] for k in skills],
                         "seconds": round(pick.seconds, 3), "tokens": pick.tokens}
+        if later:
+            self._picked["later"] = [k.split(":", 1)[1] for k in later]
+            self._picked["later_skills"] = [k[6:] for k in later if k.startswith("skill:")]
         if pick.problem:
             self._picked["problem"] = pick.problem
         self._emit("end", "pick", self._picked, "picked", meta=True)
 
+    def _with_skills(self, task: str) -> str | list[dict]:
+        """The task as the model gets it: with the skills picked for it, if any."""
+        names = (self._picked["skills"] + self._picked.get("later_skills", [])
+                 if self._picking and self._picked else [])
+        if not names:
+            return task
+        index = "\n".join(f"- {n}: {self.skills[n]['when']}" for n in names)
+        return [{"type": "text", "text": task},
+                {"type": "text", "text": "[Skills that may fit. read_skill loads the full text; "
+                                         f"read one BEFORE doing the work it covers.]\n{index}"}]
+
     @staticmethod
     def _loaded_line(picked: dict) -> str:
-        names = ", ".join(picked["tools"] + [f"{s} (skill)" for s in picked["skills"]])
+        names = ", ".join(picked["tools"] + [f"{s} (skill)" for s in picked["skills"]]
+                          + [f"{n} (for later)" for n in picked.get("later", [])])
         return f"loaded by {picked['by']}: {names or 'nothing'} (of {picked['of']})"
 
     def _tool_path(self, name: str, entry) -> str:
@@ -770,7 +806,7 @@ class SelfBuildingAgent:
                 if (n != "spawn_agent"
                     or (self.allow_spawn and self._spawn_depth < MAX_SPAWN_DEPTH))
                 and (n != "ask_user" or (self.ask_human and not self._fresh_turn))
-                and (n != "find_tools" or self._hidden)]
+                and (n != "find_tools" or self._picking)]
 
     def _schema_for(self, name: str, fn, skip_self=False) -> dict:
         sig = inspect.signature(fn)
@@ -839,15 +875,16 @@ class SelfBuildingAgent:
         parts = [self.identity]
         assigned = self._assigned("skills") if self._spawn_depth == 0 else set()
         index = [f"- {n}: {s['when']}" for n, s in self.skills.items()
-                 if n not in assigned and f"skill:{n}" not in self._hidden]
+                 if n not in assigned and not self._picking]
         if index:
             # Only the index rides in the prompt. Bodies load through
             # read_skill, so the library can grow without the prompt growing.
             parts.append("Your skills (read_skill loads the full text — read one BEFORE "
                           "doing the work it covers):\n" + "\n".join(index))
-        if self._hidden:
-            parts.append(f"You have {len(self._hidden)} more tools and skills than are listed for "
-                         f"this task. find_tools searches them and loads what matches.")
+        if self._picking:
+            parts.append("You have more tools and skills than you are shown. Skills that may fit "
+                         "a task are listed with it; read_skill loads one. find_tools searches "
+                         "everything else.")
         if self.team:
             roster = "\n".join(
                 f"- {n}: {s['description']} ({len(s['tools'])} tools, "
@@ -905,7 +942,7 @@ class SelfBuildingAgent:
         if fresh:
             messages: list[dict] = [{"role": "user", "content": task}]
         else:
-            self.messages.append({"role": "user", "content": task})
+            self.messages.append({"role": "user", "content": self._with_skills(task)})
             messages = self.messages
         calls: list[dict] = []
         for _ in range(MAX_TOOL_ITERS):
@@ -1035,6 +1072,8 @@ class SelfBuildingAgent:
         out = []
         for m in messages:
             who, content = m["role"].upper(), m["content"]
+            if m["role"] == "user" and not isinstance(content, str):
+                content = content[0]["text"]     # what was asked, without the skill list
             if isinstance(content, str):
                 out.append(f"{who}: {content}")
                 continue
@@ -1157,7 +1196,7 @@ class SelfBuildingAgent:
             out.append("(none — every judgment you have made, you made from scratch)")
 
         if self._picked or self._hidden:
-            out.append("\nWith this many, each task starts with only the tools and skills whose "
+            out.append("\nWith this many, a task starts with only the tools and skills whose "
                        "name and description matched it: the 'loaded by' lines above. A needed one "
                        "that was not loaded, or a find_tools call, means its description did not "
                        "say when it is needed. Fix the description.")
@@ -1449,7 +1488,7 @@ def _columns(tool: str, args: dict, result: str) -> tuple[str, str]:
     if tool in ("read_skill", "read_tool"):
         return name, _one_line(_described(result), 44)
     if tool == "pick":
-        names = args["tools"] + args["skills"]
+        names = args["tools"] + args["skills"] + args.get("later", [])
         return f"{len(names)} of {args['of']} ({args['by']})", \
             _one_line(args.get("problem") or ", ".join(names), 44)
     if tool == "find_tools":
