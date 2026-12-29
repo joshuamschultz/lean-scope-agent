@@ -15,6 +15,9 @@ dev = [
   "ruff==0.12.8",
 ]
 
+[tool.setuptools]
+py-modules = []      # run from the folder; only the dependencies get installed
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
