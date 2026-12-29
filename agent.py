@@ -52,6 +52,7 @@ Beside this file:
 
   tools/<name>.py           the built-in tools, one function per file, bound onto
                             the class at import: bash, grow_tool, call_specialist...
+  picker.py                 which tools and skills this task needs, asked of Jev
   registry.py               how grown tools and skills look on disk
   settings.py               every cap and knob
 
@@ -59,9 +60,10 @@ The file, in the order you would read it:
 
   _RUNNER                   the sandbox every grown tool runs in
   __init__ & the vault      what the object starts as; secrets custody
-  the library               grown tools and skills: files, reread every model step
+  the library               grown tools and skills: files, reread every model step,
+                            and which of them the model gets to see
   _raw_read/_raw_write      the memory store, one file, written atomically
-  _sandbox/_run_sandboxed   the one door into execution
+  _run_sandboxed            the one door into execution
   _child & _absorb          how a specialist or sub-agent is born and folded back
   _draft_method             drafting a new tool, for grow_tool
   act & the loop            one task: model call -> tools -> answer, with a meter
@@ -90,6 +92,7 @@ from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
 import registry
+from picker import Pick, Picker
 from settings import (
     COMPACT_RESULT_CHARS,
     CORRECTIONS_BEFORE_REVIEW,
@@ -97,6 +100,9 @@ from settings import (
     MAX_SPAWN_DEPTH,
     MAX_TOKENS,
     MAX_TOOL_ITERS,
+    PICK_ABOVE,
+    PICK_CONTEXT_CHARS,
+    PICK_THRESHOLD,
     REVIEW_EVERY,
     REVIEW_WINDOW,
     SANDBOX_TIMEOUT,
@@ -104,6 +110,8 @@ from settings import (
     TRACES_IN_STATE,
     WINDOW_CHARS,
     WINDOW_MESSAGES,
+    WORDS_SKILLS,
+    WORDS_TOOLS,
 )
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -147,8 +155,12 @@ _JSON_TYPE.update({
     "list": "array", "dict": "object",
 })
 
+# Runs in its own process. The tools, the one to call and its arguments arrive on
+# stdin, because hundreds of tools do not fit on a command line. A tool's file is
+# loaded the first time something calls it, so the size of the library is free.
 _RUNNER = '''
-import json, os, sys
+import json, os, sys, types
+_job = json.load(sys.stdin)
 class AgentShim:
     def _raw_read(self):
         try:
@@ -161,28 +173,22 @@ class AgentShim:
     def _secret(self, name):
         return os.environ.get("SECRET_" + name, "")
     def __getattr__(self, name):
-        raise AttributeError(_broken.get(name, "no such tool: " + name))
-import types as _t
-_broken = {{}}
-self = AgentShim()
-for _name, _code, _path in {tools!r}:
-    # Each file is its own module, so its imports, constants and helpers work
-    # and cannot collide with another tool's.
-    _ns = {{"__name__": _name, "__file__": _path, "json": json, "os": os, "sys": sys}}
-    try:
-        exec(compile(_code, _path, "exec"), _ns)
-        setattr(self, _name, _t.MethodType(_ns[_name], self))
-    except Exception as _e:
-        _broken[_name] = f"{{_path}} does not load: {{type(_e).__name__}}: {{_e}}"
-_RESULT = ""
-{body}
-print("__RESULT__" + json.dumps({{"result": str(_RESULT)}}))
+        if name not in _job["tools"]:
+            raise AttributeError("no such tool: " + name)
+        code, path = _job["tools"][name]
+        # Each file is its own module, so its imports, constants and helpers
+        # work and cannot collide with another tool's.
+        ns = {"__name__": name, "__file__": path, "json": json, "os": os, "sys": sys}
+        try:
+            exec(compile(code, path, "exec"), ns)
+            method = types.MethodType(ns[name], self)
+        except Exception as e:
+            raise AttributeError(f"{path} does not load: {type(e).__name__}: {e}")
+        setattr(self, name, method)
+        return method
+_result = getattr(AgentShim(), _job["call"])(**_job["args"])
+print("__RESULT__" + json.dumps({"result": str(_result)}))
 '''
-
-# The two things a body can be. Everything else about the sandbox — the shim,
-# the grown tools, the cwd, the timeout, the redaction — is identical, which
-# is the reason a grown tool needed no second sandbox.
-_CALL_ONE = "_RESULT = getattr(self, {fn_name!r})(**json.loads(sys.argv[1]))"
 
 
 class SelfBuildingAgent:
@@ -193,10 +199,10 @@ class SelfBuildingAgent:
                    "forget_skill", "forget_tool", "update_identity", "read_prompt",
                    "update_prompt", "assign_method", "read_method", "create_specialist",
                    "call_specialist", "dissolve_specialist", "spawn_agent",
-                   "survey", "ask_user", "compact", "status")
+                   "survey", "ask_user", "compact", "status", "find_tools")
     _META_CHILD = ("bash", "grow_tool", "read_tool", "grow_skill", "read_skill",
                     "update_identity", "spawn_agent", "survey", "ask_user",
-                    "compact", "status")
+                    "compact", "status", "find_tools")
 
     def __init__(self, client=None, workspace: str = "agent_workspace",
                  allow_network: bool = False, allow_spawn: bool = False,
@@ -228,6 +234,12 @@ class SelfBuildingAgent:
         self.manifest: dict[str, dict[str, str]] = {}  # all grown tools
         self.skills: dict[str, dict] = {}           # name -> {when, body, uses}
         self._active_skills: set[str] = set()       # read this conversation: their tools are live
+        # Which of them the model is shown. None loads everything. _hidden holds
+        # what the last pick left out, as "tool:<name>" and "skill:<name>": a list
+        # of what is OUT, so anything new is in without being told.
+        self.picker: Picker | None = None
+        self._hidden: set[str] = set()
+        self._picked: dict | None = None            # the last pick, for the record
         self._given_skills: dict[str, dict] = {}    # what a child was handed, to spot its changes
         self.team: dict[str, dict] = {}             # name -> {identity, tools, skills, description}
         self.traces: list[dict] = []
@@ -320,11 +332,13 @@ class SelfBuildingAgent:
         """A tool is yours from here on. Only the root writes the file: what a
         child grows reaches disk when the root takes the child back in."""
         self.manifest[name] = entry
+        self._hidden.discard(f"tool:{name}")
         if not self._spawn_depth:
             registry.write_tool(self.tools_dir, name, entry)
 
     def _keep_skill(self, name: str, entry: dict) -> None:
         self.skills[name] = entry
+        self._hidden.discard(f"skill:{name}")
         if not self._spawn_depth:
             registry.write_skill(self.skills_dir, name, entry["when"], entry["body"])
 
@@ -341,6 +355,65 @@ class SelfBuildingAgent:
         for skill in sorted(self._active_skills & set(self.skills)):
             live.update(self._skill_tools(skill))
         return {**live, **self.manifest}
+
+    # ---------------- picking: what the model is shown of it ----------------
+
+    def _library_items(self, hidden: bool = False) -> dict[str, str]:
+        """Every tool and skill this object could list, with its description.
+        What a specialist owns is not the root's to list."""
+        root = self._spawn_depth == 0
+        tools = self._assigned("tools") if root else set()
+        skills = self._assigned("skills") if root else set()
+        items = {f"tool:{n}": self._summary(self._describe(e))
+                 for n, e in self.manifest.items() if n not in tools}
+        items.update({f"skill:{n}": s["when"][:PICK_CONTEXT_CHARS // 10]
+                      for n, s in self.skills.items() if n not in skills})
+        return {k: v for k, v in items.items() if k in self._hidden} if hidden else items
+
+    def _score(self, request: str, recent: str, items: dict[str, str]) -> Pick:
+        """Ask the picker, on this object's account. What it is sent leaves
+        this machine, so stored secrets are taken out first."""
+        assert self.picker
+        pick = self.picker.score(self._redact(request), self._redact(recent),
+                                 {k: self._redact(v) for k, v in items.items()})
+        self.cost_usd += pick.cost_usd
+        self._turn_cost += pick.cost_usd
+        return pick
+
+    def _choose(self, task: str, fresh: bool) -> None:
+        """Decide which tools and skills the model sees while it does this task."""
+        items = self._library_items()
+        if not self.picker or len(items) <= PICK_ABOVE:
+            self._hidden, self._picked = set(), None
+            return
+        if fresh:
+            # A review reads the whole inventory anyway. Listing it all again
+            # beside that would only fill the window.
+            if not self._picked:
+                self._hidden = set(items)
+            return
+        half = PICK_CONTEXT_CHARS // 2
+        request = task if len(task) <= 2 * half else f"{task[:half]}\n...\n{task[-half:]}"
+        pick = self._score(request, self._render(self.messages[-8:])[-PICK_CONTEXT_CHARS:], items)
+        ranked = sorted((k for k in items if pick.scores[k] >= PICK_THRESHOLD),
+                        key=lambda k: -pick.scores[k])
+        tools = [k for k in ranked if k.startswith("tool:")]
+        skills = [k for k in ranked if k.startswith("skill:")]
+        if pick.by == "words":
+            tools, skills = tools[:WORDS_TOOLS], skills[:WORDS_SKILLS]
+        reading = {f"skill:{n}" for n in self._active_skills}
+        self._hidden = set(items) - set(tools) - set(skills) - reading
+        self._picked = {"by": pick.by, "of": len(items),
+                        "tools": [k[5:] for k in tools], "skills": [k[6:] for k in skills],
+                        "seconds": round(pick.seconds, 3), "tokens": pick.tokens}
+        if pick.problem:
+            self._picked["problem"] = pick.problem
+        self._emit("end", "pick", self._picked, "picked", meta=True)
+
+    @staticmethod
+    def _loaded_line(picked: dict) -> str:
+        names = ", ".join(picked["tools"] + [f"{s} (skill)" for s in picked["skills"]])
+        return f"loaded by {picked['by']}: {names or 'nothing'} (of {picked['of']})"
 
     def _tool_path(self, name: str, entry) -> str:
         return entry.get("path") or os.path.join(self.tools_dir, f"{name}.py")
@@ -392,26 +465,19 @@ class SelfBuildingAgent:
         return bool(args.args and args.args[0].arg == "self")
 
     def _run_sandboxed(self, fn_name: str, kwargs: dict) -> str:
-        """One grown tool, called by name, with its arguments."""
-        return self._sandbox(_CALL_ONE.format(fn_name=fn_name), json.dumps(kwargs))
+        """Call one grown tool in a subprocess and bring back one string.
 
-    def _sandbox(self, body: str, argv: str = "{}") -> str:
-        """Run one body of code in a subprocess and bring back one string.
-
-        The single door into execution. Every grown tool's source is defined
-        first and bound to `self`, so a body reads exactly like a tool body:
-        self.<tool>(...), self._raw_read(), self._secret(...). What comes back
-        is whatever the body printed plus whatever it left in _RESULT, with
+        The single door into execution. The tool runs bound to a shim, so
+        self.<other tool>(...), self._raw_read() and self._secret(...) work.
+        What comes back is whatever it printed plus what it returned, with
         every stored secret redacted out of it.
         """
-        runner = _RUNNER.format(
-            tools=[(n, self._code(e), self._tool_path(n, e))
-                   for n, e in self._live_tools().items()],
-            body=body)
+        job = json.dumps({"call": fn_name, "args": kwargs, "tools": {
+            n: [self._code(e), self._tool_path(n, e)] for n, e in self._live_tools().items()}})
         env = {"PATH": os.environ.get("PATH", ""),
                **{f"SECRET_{k}": v for k, v in self._secrets().items()}}
         try:
-            proc = subprocess.run([sys.executable, "-c", runner, argv],
+            proc = subprocess.run([sys.executable, "-c", _RUNNER], input=job,
                                     capture_output=True, text=True, timeout=SANDBOX_TIMEOUT,
                                     cwd=self.workspace, env=env)
         except subprocess.TimeoutExpired:
@@ -490,6 +556,7 @@ class SelfBuildingAgent:
                         {n: self.skills[n] for n in skills if n in self.skills})
         child._given_skills = dict(child.skills)
         child.library = self.library
+        child.picker = self.picker
         # Your words, not stock ones. If you sharpened how you draft a tool or
         # read a store, a child doing that work for you drafts and reads the
         # sharpened way. Only who it is differs, and that is set next.
@@ -702,7 +769,8 @@ class SelfBuildingAgent:
         return [n for n in names
                 if (n != "spawn_agent"
                     or (self.allow_spawn and self._spawn_depth < MAX_SPAWN_DEPTH))
-                and (n != "ask_user" or (self.ask_human and not self._fresh_turn))]
+                and (n != "ask_user" or (self.ask_human and not self._fresh_turn))
+                and (n != "find_tools" or self._hidden)]
 
     def _schema_for(self, name: str, fn, skip_self=False) -> dict:
         sig = inspect.signature(fn)
@@ -752,6 +820,8 @@ class SelfBuildingAgent:
         for name, entry in self._live_tools().items():
             if name in assigned:
                 continue  # a specialist owns it — out of the root's context
+            if name in self.manifest and f"tool:{name}" in self._hidden:
+                continue  # not picked for this task; find_tools can bring it in
             try:
                 tool = self._schema_for(name, self._stub(name, self._code(entry)), skip_self=True)
                 tool["description"] = self._summary(self._describe(entry)) or tool["description"]
@@ -768,12 +838,16 @@ class SelfBuildingAgent:
     def _build_system(self) -> str:
         parts = [self.identity]
         assigned = self._assigned("skills") if self._spawn_depth == 0 else set()
-        index = [f"- {n}: {s['when']}" for n, s in self.skills.items() if n not in assigned]
+        index = [f"- {n}: {s['when']}" for n, s in self.skills.items()
+                 if n not in assigned and f"skill:{n}" not in self._hidden]
         if index:
             # Only the index rides in the prompt. Bodies load through
             # read_skill, so the library can grow without the prompt growing.
             parts.append("Your skills (read_skill loads the full text — read one BEFORE "
                           "doing the work it covers):\n" + "\n".join(index))
+        if self._hidden:
+            parts.append(f"You have {len(self._hidden)} more tools and skills than are listed for "
+                         f"this task. find_tools searches them and loads what matches.")
         if self.team:
             roster = "\n".join(
                 f"- {n}: {s['description']} ({len(s['tools'])} tools, "
@@ -826,6 +900,8 @@ class SelfBuildingAgent:
         if self._spawn_depth == 0:
             self._asked[0] = 0      # a fresh budget per task, spent by whoever
                                     # ends up doing the work
+        self._refresh()
+        self._choose(task, fresh)
         if fresh:
             messages: list[dict] = [{"role": "user", "content": task}]
         else:
@@ -865,6 +941,7 @@ class SelfBuildingAgent:
                     if name in meta:
                         result = getattr(self, name)(**args)
                     elif name in self._live_tools() and name not in self._broken_tools:
+                        self._hidden.discard(f"tool:{name}")     # known by name: it stays
                         result = self._run_sandboxed(name, args)
                     else:
                         result = f"{FAILED}no such tool: {name}.{self._why_missing(name)}"
@@ -981,6 +1058,8 @@ class SelfBuildingAgent:
         trace = {"task": self._redact(task), "output": self._redact(output[:600]),
                  "used": [c["tool"] for c in calls], "outcome": success,
                  "correction": None, "calls": safe_calls}
+        if self._picked and task != "[maintenance]":
+            trace["loaded"] = self._picked
         self.traces.append(trace)
         try:
             with open(os.path.join(self.workspace, "traces.jsonl"), "a") as f:
@@ -1001,6 +1080,8 @@ class SelfBuildingAgent:
         for i, t in enumerate(recent, 1):
             out.append(f"--- exchange {i} ---")
             out.append(f"USER: {t['task'][:300]}")
+            if t.get("loaded"):
+                out.append(f"  {self._loaded_line(t['loaded'])}")
             for c in t.get("calls", []):
                 mark = "  [FAILED]" if not c["ok"] else ""
                 out.append(f"  tool {c['tool']}({json.dumps(c['args'])[:80]})"
@@ -1075,6 +1156,11 @@ class SelfBuildingAgent:
         if not self.skills:
             out.append("(none — every judgment you have made, you made from scratch)")
 
+        if self._picked or self._hidden:
+            out.append("\nWith this many, each task starts with only the tools and skills whose "
+                       "name and description matched it: the 'loaded by' lines above. A needed one "
+                       "that was not loaded, or a find_tools call, means its description did not "
+                       "say when it is needed. Fix the description.")
         out.append("\n=== YOUR PROMPTS, in full — the words that produced everything above. "
                    "A tool that came out badly is a 'draft' problem. A miss this review keeps "
                    "making is a 'review' problem. Fix the words, not the instance ===")
@@ -1306,6 +1392,8 @@ _ACTIVITY = {
     "call_specialist":     ("→", "handed off to"),
     "dissolve_specialist": ("✗", "dissolved"),
     "spawn_agent":         ("→", "sub-agent"),
+    "pick":                ("⌕", "picked"),
+    "find_tools":          ("⌕", "looked for"),
 }
 # These two run a whole other agent. Announce them BEFORE they run, so that
 # agent's own activity reads as nested underneath.
@@ -1319,7 +1407,7 @@ _KIND = {"bash": "tool", "grow_tool": "tool", "read_tool": "tool",
          "grow_skill": "skill", "read_skill": "skill", "forget_skill": "skill",
          "read_prompt": "prompt", "update_prompt": "prompt", "update_identity": "prompt",
          "assign_method": "prompt", "read_method": "prompt",
-         "survey": "store", "compact": "prompt", "status": "store",
+         "pick": "store", "find_tools": "store", "survey": "store", "compact": "prompt", "status": "store",
          "create_specialist": "team", "call_specialist": "team",
          "dissolve_specialist": "team", "spawn_agent": "team"}
 
@@ -1360,6 +1448,13 @@ def _columns(tool: str, args: dict, result: str) -> tuple[str, str]:
         return name, _one_line(args.get("when_to_use"), 44)
     if tool in ("read_skill", "read_tool"):
         return name, _one_line(_described(result), 44)
+    if tool == "pick":
+        names = args["tools"] + args["skills"]
+        return f"{len(names)} of {args['of']} ({args['by']})", \
+            _one_line(args.get("problem") or ", ".join(names), 44)
+    if tool == "find_tools":
+        return _one_line(args.get("query"), 22), _one_line(
+            ", ".join(_re.findall(r"^- \w+ ([\w-]+)", result, _re.M)) or result, 44)
     if tool == "bash":
         # The command is the readable part, and its first line usually says
         # what it is for. The return is whatever it chose to print.
@@ -1611,7 +1706,13 @@ def _main():
     p.add_argument("--quiet", action="store_true", help="hide the live activity lines")
     p.add_argument("--no-questions", action="store_true",
                    help="never stop to ask you anything — it decides everything itself")
+    p.add_argument("--picker", choices=("auto", "jev", "words", "off"), default="auto",
+                   help="who picks the tools and skills for each task once there are many: "
+                        "auto is jev if TYPESAFE_API_KEY is set, else words; off loads all")
     args = p.parse_args()
+    typesafe_key = os.environ.get("TYPESAFE_API_KEY") or None
+    if args.picker == "jev" and not typesafe_key:
+        sys.exit("--picker jev needs TYPESAFE_API_KEY in .env")
 
     # One agent at a time. Two REPL processes each hold an in-memory copy of
     # the state and whoever saves last wins — the loser silently reverts the
@@ -1630,6 +1731,8 @@ def _main():
     agent = SelfBuildingAgent(workspace=args.workspace,
                                 allow_network=args.allow_network, allow_spawn=args.allow_spawn,
                                 provider=args.provider, model=args.model)
+    if args.picker != "off":
+        agent.picker = Picker(None if args.picker == "words" else typesafe_key)
     if not args.quiet:
         agent.on_event = _reporter()
     # Only offer the question lever when there is a person on the other end of
@@ -1657,7 +1760,9 @@ def _main():
     print(f"[loaded: {count(len(agent.manifest), 'tool')}, "
           f"{count(len(agent.skills), 'skill')}, team of {len(agent.team)}, "
           f"identity {len(agent.identity)} chars]")
-    print(f"[{args.provider} · {model.model_name}]")
+    chooser = ("off" if not agent.picker else "jev" if agent.picker.api_key else "word match")
+    print(f"[{args.provider} · {model.model_name} · picker: {chooser}, "
+          f"above {PICK_ABOVE} tools and skills]")
     print("[!secret NAME | !secrets | !fb <text> | review | new | tools | skills | skill <name> "
           "| team | identity | raw | history | cost | exit]\n")
 
@@ -1689,6 +1794,7 @@ def _main():
             agent.messages = []
             agent.summary = ""
             agent._active_skills.clear()
+            agent._hidden, agent._picked = set(), None
             agent.save(args.state)
             print("  [conversation cleared — tools, skills and memory kept]")
             continue
@@ -1704,6 +1810,7 @@ def _main():
             continue
         if low == "tools":
             agent._refresh()
+            agent._hidden = set()
             agent._tools_schema()             # finds the files that will not load
             for n in sorted(agent.manifest):
                 owner = next((sn for sn, s in agent.team.items() if n in s["tools"]), None)

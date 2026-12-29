@@ -11,6 +11,7 @@ def forget_skill(self, name: str) -> str:
     if name not in self.skills:
         return f"{FAILED}no skill named '{name}'."
     del self.skills[name]
+    self._hidden.discard(f"skill:{name}")
     self._active_skills.discard(name)
     registry.delete_skill(self.skills_dir, name)
     return f"Forgot skill '{name}'.{self._unassign('skills', name)}"

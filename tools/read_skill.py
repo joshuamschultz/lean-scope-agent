@@ -18,6 +18,7 @@ def read_skill(self, name: str) -> str:
         return f"{FAILED}no skill named '{name}'. Index: {list(self.skills.keys())}"
     skill["uses"] = skill.get("uses", 0) + 1
     self._active_skills.add(name)
+    self._hidden.discard(f"skill:{name}")
     text = f"SKILL {name} — {skill['when']}\n\n{skill['body']}"
     files = registry.skill_files(self.skills_dir, name)
     if files:

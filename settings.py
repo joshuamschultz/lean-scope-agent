@@ -31,6 +31,17 @@ DRAFT_FAILURE_LIMIT = 2  # consecutive failed grow_tool drafts before the harnes
                          # tells the model to stop retrying the same description
 MAX_QUESTIONS_PER_TASK = 3  # steering, not an interview. Past this it decides
                             # for itself and says what it assumed.
+PICK_ABOVE = 20            # with this many tools and skills or fewer, load them all.
+                           # Past it, picker.py chooses for each task.
+PICK_THRESHOLD = 0.4       # a yes. Every tool and skill at or over it is loaded. Tested
+                           # on 150 labelled requests it was not tuned on, over 194
+                           # skills: the right one loaded 144 times, with a median
+                           # of 6 loaded.
+WORDS_TOOLS = 12           # word matching says yes too easily, so when it decides
+WORDS_SKILLS = 6           # only this many of the best are loaded
+PICK_CONTEXT_CHARS = 4000  # of the request, and of the recent conversation, what
+                           # the picker reads. A tenth of it per description.
+FIND_LIMIT = 8             # what one find_tools call may load
 TRACES_IN_STATE = 200      # older traces live in the append-only log, not state
 SURVEY_CHUNK = 400000      # characters handed to one reader ~= 100k tokens. Small
                            # enough for a 200k window, a rounding error in a 1M

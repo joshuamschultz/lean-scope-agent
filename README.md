@@ -49,6 +49,7 @@ Local providers supported by `arcllm`, such as Ollama, need no API key.
 --model ID          model id (default: the provider's default model)
 --allow-network     tell the agent it may use the network
 --allow-spawn       let the agent start one-off sub-agents (max depth 2)
+--picker NAME       who picks tools and skills per task: auto, jev, words, off (default: auto)
 --no-questions      never stop to ask you; the agent decides by itself
 --quiet             hide the live activity lines
 --state PATH        prompts, team, history (default: agent_state.json next to agent.py)
@@ -73,6 +74,7 @@ lever is one file in `tools/`:
   the way any Python object takes a new function.
 - `grow_skill` writes reusable judgment to a skill folder; `read_skill` loads it on demand,
   along with any tools in that folder.
+- `find_tools` searches the tools and skills that were not loaded for this task.
 - `forget_tool` and `forget_skill` remove what no longer earns its place.
 - `read_tool`, `read_prompt`, and `read_method` show the current source before a rewrite.
 - `update_prompt` and `update_identity` rewrite how the object thinks and acts.
@@ -218,6 +220,26 @@ Only the folder name and `description` normally enter context. `read_skill` load
 instructions, lists the other files, and makes the skill's tools callable until you type `new`.
 If a skill's tool shares a name with a grown tool, the grown tool wins.
 
+## Loading only what a task needs
+
+Up to 20 tools and skills, the agent loads them all. Past that, a picker runs once before each
+task. It reads your request, the recent conversation, and every tool and skill description, and
+only the ones it says yes to go in front of the main model. Built-in tools and specialists are
+always there. A specialist picks from its own set.
+
+The picker is [Jev](https://docs.typesafe.ai), a small decision model. It answers one yes/no
+question per tool and skill, in batches of 100 sent together. On 150 labelled requests over 194
+public skills, the right skill was loaded 144 times, a median of 6 were loaded, and an answer took
+about 0.2 seconds. Add `TYPESAFE_API_KEY` to `.env` to use it. Without a key, or if Jev fails, a
+plain word match picks instead; it found the right skill 122 times in the same test.
+
+When the picker misses something, the agent can call `find_tools` to search the rest. Each pick is
+saved with the task, so feedback and review can see that a description misled it and rewrite the
+description.
+
+Changing the tool list between tasks also resets the provider's prompt cache. In a long
+conversation over a small library, `--picker off` can cost less.
+
 ## Corrections and self-review
 
 Use `!fb` when an answer is wrong:
@@ -277,7 +299,8 @@ workspace, but arbitrary generated Python cannot be securely confined by Python 
 
 Anything placed into model context is sent to the configured model provider. That may include
 user messages, selected workspace file contents, tool results, memory, prompts, and review
-inventory. Known stored secret values are redacted from tool output and traces, but do not put
+inventory. With a TypeSafe key and more than 20 tools and skills, your request, recent conversation,
+and tool and skill descriptions also go to TypeSafe. Known stored secret values are redacted from tool output and traces, but do not put
 secrets directly into chat. Use `!secret NAME` instead. Shell commands receive it as the
 `SECRET_NAME` environment variable; grown tools read it with `self._secret("NAME")`.
 
@@ -292,9 +315,9 @@ uv pip install --python .venv/bin/python '.[dev]'
 Run the gates:
 
 ```bash
-.venv/bin/ruff check agent.py llm.py registry.py settings.py tools tests
-.venv/bin/mypy agent.py llm.py registry.py settings.py tools
-.venv/bin/python -m pytest --cov=agent --cov=registry --cov=tools --cov=llm
+.venv/bin/ruff check agent.py llm.py picker.py registry.py settings.py tools tests
+.venv/bin/mypy agent.py llm.py picker.py registry.py settings.py tools
+.venv/bin/python -m pytest --cov=agent --cov=picker --cov=registry --cov=tools --cov=llm
 ```
 
 The tests use a fake client and do not call a model provider.
@@ -304,6 +327,7 @@ The tests use a fake client and do not call a model provider.
 ```text
 agent.py          object, self-modification loop, and terminal UI
 tools/            built-in tools, one file each
+picker.py         asks Jev which tools and skills a task needs
 registry.py       reads and writes grown tools and skills as files
 settings.py       caps and timeouts
 llm.py            provider boundary

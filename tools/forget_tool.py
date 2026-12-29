@@ -17,6 +17,7 @@ def forget_tool(self, name: str) -> str:
     if name not in self.manifest:
         return f"{FAILED}no tool named '{name}'. You have: {list(self.manifest)}"
     del self.manifest[name]
+    self._hidden.discard(f"tool:{name}")
     registry.delete_tool(self.tools_dir, name)
     freed = self._unassign("tools", name)
     return (f"Forgot tool '{name}'.{freed} If it owned anything in the store, "
