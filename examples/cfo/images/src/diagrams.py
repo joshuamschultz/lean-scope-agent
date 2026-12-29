@@ -89,14 +89,14 @@ def landed():
 
 def setup():
     """Two planes: the books feed on the left, the agent and what it keeps on the right."""
-    d = Diagram(960, 470, aria="On the left, an azure path: company_data, the runner cutting the books to a month-end, "
+    d = Diagram(960, 470, aria="On the left, an azure path: company_data, the books cut to a month-end, "
                 "the agent workspace, the agent. On the right, teal boxes for agent_state.json and the recorded "
                 "results, and an orange box for your corrections.")
     d.header(60, 26, "THE BOOKS", "one month at a time", role="azure")
     d.header(560, 136, "WHAT LASTS", "and who corrects it", role="teal")
     src = d.box(60, 40, 340, 62, "company_data/", "7 CSVs · Jan 2025 to Aug 2026 · fictional")
-    cut = d.box(60, 150, 340, 62, "run_walkthrough.py", "cuts the books at each month-end", role="azure",
-                emph=True, tag="RUNNER")
+    cut = d.box(60, 150, 340, 62, "One month at a time", "the books, cut at each month-end", role="azure",
+                emph=True, tag="CUT")
     ws = d.box(60, 260, 340, 62, "agent_workspace/company_data/", "what the agent can see today", role="azure")
     ag = d.box(60, 370, 340, 62, "CFO agent", "bash · 50 skills · grown tools", role="azure", emph=True, tint=True)
     d.arrow(src.bottom, cut.top, label="all months")
@@ -113,7 +113,7 @@ def setup():
     d.curve(fb.left, ag.at("right", 0.7), role="orange", label="ground truth", label_pos=P(478, 446))
     d.curve(P(729, 260), P(729, 228), role="teal", vertical=True)
     d.note(740, 248, "copied each step", role="teal", size=11)
-    return d.figure("setup", "Solid azure is the books on their way to the agent: the runner hands over one closed "
+    return d.figure("setup", "Solid azure is the books on their way to the agent: one closed "
                     "month at a time, so July data does not exist until July closes. Orange is you: corrections "
                     "the agent must fix at their source. Teal is what lasts: the live agent file, and a copy of "
                     "it after every step in results/snapshots/.")

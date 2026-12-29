@@ -43,33 +43,30 @@ cp -r examples/cfo/company_data ../my-cfo/
 
 ## Run it yourself
 
-From the repo root, after `./setup.sh`, with a model key and `TYPESAFE_API_KEY` in `.env`:
+To watch a new agent learn, copy the starting one and give it the books. From the repo root,
+after `./setup.sh`, with your model key in `.env`:
 
 ```bash
-.venv/bin/python examples/cfo/make_data.py          # rebuild the books (same numbers every time)
-.venv/bin/python examples/cfo/run_walkthrough.py    # a fresh agent, all twenty steps
-.venv/bin/python examples/cfo/check_stories.py      # check the answers against the books
+cp -r examples/cfo/start ../my-new-cfo
+cp -r examples/cfo/company_data ../my-new-cfo/
+.venv/bin/python agent.py --state ../my-new-cfo/agent_state.json --workspace ../my-new-cfo
 ```
+
+Then paste the prompts from [`results/transcript.md`](results/transcript.md), in order. Put `!fb`
+in front of the ones marked *feedback*, type `review` where it says *review*, and `new` before the
+ones marked *fresh*. Your copy has all the books from the start. In my run the agent got July and
+August only when each month closed.
 
 Your run will not match this one word for word. The model decides what to build, so the tool
-names, the number of calls, and the cost will move. The shape should hold.
-
-The run replaces `results/`, `start/` and `end/`, and deletes the last live CFO agent. Copy `agent_state.json` and
-`agent_workspace/` first if you want to keep it.
-
-To keep going with the agent after the run, point the normal terminal at it:
-
-```bash
-python3 agent.py --state examples/cfo/agent_state.json --workspace examples/cfo/agent_workspace
-```
+names, the number of calls, and the cost will move.
 
 ## How it is set up
 
 <p align="center">
-  <img src="images/setup.png" alt="The books flow from company_data through the runner to the agent's workspace; the agent saves to agent_state.json, copied to results after every step" width="100%">
+  <img src="images/setup.png" alt="The books flow from company_data through a month-end cut to the agent's workspace; the agent saves to agent_state.json, copied to results after every step" width="100%">
 </p>
 
-*Solid blue is the books on their way to the agent. The runner hands over one closed month at
+*Solid blue is the books on their way to the agent. I handed over one closed month at
 a time, so July data does not exist until July closes. Orange is you: corrections the agent
 must fix at their source. Teal is what lasts: the live agent file, and a copy of it after
 every step in `results/snapshots/`.*
@@ -90,7 +87,7 @@ run on purpose, to see what the agent does when it has nothing to start from.
 ## The company
 
 Fernhill Manufacturing makes metal parts in three product lines: Industrial, Commercial, and
-Retail. [`make_data.py`](make_data.py) writes 20 months of books, January 2025 to August 2026:
+Retail. Its [books](company_data/) cover 20 months, January 2025 to August 2026:
 
 | File | What is in it |
 |---|---|
@@ -248,30 +245,25 @@ Good corrections to give this agent, from the misses above:
 ## Files
 
 ```text
-make_data.py            builds company_data/ (seeded, standard library only)
 company_data/           the books, all months
 skills/                 the 50 finance skills the agent starts with
 start/                  the agent before step 1
 end/                    the agent after step 20
-run_walkthrough.py      runs the twenty steps against a real model and records them
-check_stories.py        checks each answer against the planted problems and the books
 results/
 ├── transcript.md       every prompt and every answer, verbatim
 ├── steps.json          per step: calls, cost, time, what changed in the agent
-├── story_checks.json   output of check_stories.py
+├── story_checks.json   each answer checked against the planted problems and the books
 ├── log.txt             every tool call the agent made
 └── snapshots/          the whole agent after each step; diff any two
 images/                 header, diagrams, and cards
 └── src/                diagram and card sources; edit these, then re-render
 ```
 
-`agent_state.json` and `agent_workspace/` are the live agent. Each snapshot puts its state, tools,
-and skills in one JSON file so two steps can be compared. They are gitignored. Everything
-the run produced that is worth keeping is in `results/`.
+Each snapshot puts the agent's state, tools and skills in one JSON file, so two steps can be compared.
 
 To compare the agent before and after a step:
 
 ```bash
-diff <(python3 -m json.tool results/snapshots/02-june-variance.json) \
-     <(python3 -m json.tool results/snapshots/03-fb-company-rules.json)
+git diff --no-index examples/cfo/results/snapshots/02-june-variance.json \
+                    examples/cfo/results/snapshots/03-fb-company-rules.json
 ```
