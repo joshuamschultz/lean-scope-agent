@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="images/header.jpg" alt="CFO agent: a simple-agent-3 example that learns the books, builds its own tools, and takes correction" width="100%">
+  <img src="images/header.jpg" alt="CFO agent: a Lean Scope Agent example that learns the books, builds its own tools, and takes correction" width="100%">
 </p>
 
 # CFO agent: a walkthrough
 
-A fresh simple-agent-3 is given the books of a small manufacturer and 50 general finance
+A fresh Lean Scope Agent is given the books of a small manufacturer and 50 general finance
 skills, and asked to act as its finance assistant. Over twenty steps it learns the data, takes
 three corrections, does two jobs it has no skill or tool for, and writes month-end reports.
 

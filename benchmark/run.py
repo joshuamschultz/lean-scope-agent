@@ -1,4 +1,4 @@
-"""simple-agent-2 against simple-agent-3: same model, same 40 skills, same tasks.
+"""Lean Adapt Agent against Lean Scope Agent: same model, same 40 skills, same tasks.
 
     python3 benchmark/run.py prepare DIR     clone both agents into DIR and give each the skills
     python3 benchmark/run.py run DIR         run every task on both (about $5 of model calls)

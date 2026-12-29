@@ -19,8 +19,9 @@ CSS = f"""<style>
 .bm .key i{{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:9px}}
 .bm svg{{display:block}}
 </style>"""
-KEY = (f'<div class="key"><span><i style="background:{V2}"></i>simple-agent-2, all 40 skills listed'
-       f'</span><span><i style="background:{V3}"></i>simple-agent-3, Jev picks</span></div>')
+LABEL = {"simple-agent-2": "Lean Adapt Agent", "simple-agent-3": "Lean Scope Agent"}
+KEY = (f'<div class="key"><span><i style="background:{V2}"></i>Lean Adapt Agent, all 40 skills listed'
+       f'</span><span><i style="background:{V3}"></i>Lean Scope Agent, Jev picks</span></div>')
 
 
 def text(x, y, words, size=16, color=INK, anchor="start", font=BODY, weight=400):
@@ -90,7 +91,7 @@ def growth(names, card, title):
         out += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{color}" stroke="#fff" '
                 f'stroke-width="2"/>' for x, y in points]
         x, y = points[-1]
-        out.append(text(x + 40, y - 2, name, 18, weight=600))
+        out.append(text(x + 40, y - 2, LABEL[name], 18, weight=600))
         out.append(text(x + 40, y + 22, f"{rows[-1][name + '_first_window']:,.0f} tokens", 16,
                         MUTED, font=MONO))
     return (f'<div class="card bm" id="{card}"><h2>{title}</h2><p>Mean input tokens in the first request of a task, six tasks at each '

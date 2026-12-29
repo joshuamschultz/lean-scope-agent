@@ -20,7 +20,7 @@ from diagram import Diagram, P, page  # noqa: E402
 
 def the_object():
     """Two planes: one turn on the left, the stored definition and its upkeep on the right."""
-    d = Diagram(960, 640, aria="One turn of simple-agent. On the left, an azure request path: your task, "
+    d = Diagram(960, 640, aria="One turn of Lean Scope Agent. On the left, an azure request path: your task, "
                 "act() assembling the prompt and tool list from the current state, the model choosing a lever, "
                 "the lever running, then the answer and a save. On the right, an orange container of "
                 "self-modification levers, a teal box for the agent's files, and a purple maintenance box.")
@@ -63,6 +63,48 @@ def the_object():
                     "and the answer comes back. Orange is the set of levers that change the agent itself. Teal is the "
                     "agent on disk: tool files, skill folders, and agent_state.json. Purple is the "
                     "maintenance review, which runs off the request path. A dashed box happens only sometimes.")
+
+
+def how_it_works():
+    """Two planes: one task on the left; the library, the fallback search and learning on the right."""
+    d = Diagram(960, 530, aria="How Lean Scope Agent handles one task. On the left, an azure request path: your "
+                "task, Jev picking the tools and skills it needs, the main model working with only those, then "
+                "the answer. On the right, a teal library of tools and skills as files that Jev reads, a purple "
+                "learning box that writes new files to it, and an orange find_tools search the model uses when "
+                "something is missing.")
+    d.header(60, 26, "ONE TASK", "per request", role="azure")
+    d.header(558, 26, "THE LIBRARY", "tools and skills as files", role="teal")
+
+    you = d.box(60, 40, 340, 56, "Your task", "a request at the > prompt")
+    jev = d.box(60, 148, 340, 76, "Jev picks", ["one yes or no per tool and skill", "first task: asked for next?"],
+                role="azure", emph=True, tag="PICKER")
+    model = d.box(60, 276, 340, 62, "Main model", "sees only what Jev picked", role="azure", emph=True,
+                  tag="MODEL")
+    ans = d.box(60, 390, 340, 56, "Answer", "the picked list stays for the session", role="azure", tint=True)
+    d.arrow(you.bottom, jev.top, label="request + recent chat")
+    d.arrow(jev.bottom, model.top, label="every yes")
+    d.arrow(model.bottom, ans.top, label="reply")
+    for i, b in enumerate([you, jev, model, ans], 1):
+        d.step(i, b)
+
+    lib = d.box(558, 40, 342, 98, "Tools and skills", ["tools/<name>.py", "skills/<name>/SKILL.md",
+                                                       "a description is all Jev reads"],
+                role="teal", tint=True, tag="FILES")
+    learn = d.box(558, 196, 342, 74, "Learning", ["grow_tool · grow_skill · !fb", "review every 5 tasks"],
+                  role="purple", dashed=True)
+    find = d.box(558, 330, 342, 62, "find_tools", "searches what Jev did not pick", role="orange", dashed=True)
+
+    d.curve(lib.left, jev.at("right", 0.35), role="teal", label="every description", label_pos=P(478, 118))
+    d.curve(model.at("right", 0.25), learn.left, role="purple", label="what it learned", label_pos=P(478, 250))
+    d.curve(learn.top, lib.bottom, role="purple", vertical=True)
+    d.note(740, 172, "new file", role="purple", size=11.5)
+    d.curve(find.left, model.at("right", 0.8), role="orange", label="tools it missed", label_pos=P(478, 372))
+    d.strip(30, 476, 900, 30, "agent.py · picker.py · registry.py on Python 3.11, the ground under every box above")
+    return d.figure("how-it-works", "Solid azure is one task: your request goes in, Jev picks the tools and skills "
+                    "it needs, the main model works with only those, and the answer comes back. Teal is the "
+                    "library, every tool and skill as a file. Purple is learning, which writes new files to the "
+                    "library. Orange is find_tools, a search the model runs when Jev missed something. A dashed "
+                    "box happens only sometimes.")
 
 
 def gap_to_tool():
@@ -122,5 +164,5 @@ def boundary():
 
 
 if __name__ == "__main__":
-    (HERE / "diagrams.html").write_text(page([the_object(), gap_to_tool(), boundary()], "simple-agent diagrams"))
+    (HERE / "diagrams.html").write_text(page([how_it_works(), the_object(), gap_to_tool(), boundary()], "Lean Scope Agent diagrams"))
     print("wrote diagrams.html")
