@@ -6,6 +6,8 @@
 
 An agent that builds its own tools and skills, and shows the model only the ones your task needs.
 
+**See it work:** [examples/cfo](examples/cfo/) is a full recorded run. A new agent starts with 50 finance skills and a fictional manufacturer's books. It takes three corrections, writes two tools, rewrites four of its skills, and goes from about 15 tool calls per answer to between 3 and 5 per report.
+
 ## Why it matters
 
 An agent gets more useful as you teach it more. It also gets slower to read and more expensive, because most agents show the model their whole list of tools and skills on every request. Two hundred skills means two hundred descriptions, even if you asked what 15% of 240 is.
@@ -52,8 +54,6 @@ python3 agent.py
 </p>
 
 *A recorded session with 40 skills in the library. The `picked` line is Jev choosing, and the `read a note` line is the agent opening the skill it needs.*
-
-For a longer story, [examples/cfo](examples/cfo/) is a full recorded run. A new agent starts with 50 finance skills and a fictional manufacturer's books. It takes three corrections, writes two tools, rewrites four of its skills, and goes from about 15 tool calls per answer to between 3 and 5 per report.
 
 ## How it works
 
