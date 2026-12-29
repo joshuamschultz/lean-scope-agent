@@ -14,8 +14,10 @@ decides what to build. After each step the runner saves:
     results/transcript.md              every task and every answer, verbatim
     results/log.txt                    every tool call the agent made
 
+start/ and end/ hold the agent itself, before the first step and after the last.
+
 The live agent (agent_state.json, agent_workspace/) is gitignored. The
-results/ folder is the record that gets committed.
+results/, start/ and end/ folders are the record that gets committed.
 """
 import argparse
 import csv
@@ -178,6 +180,19 @@ def snapshot(a, name: str) -> None:
     (RESULTS / "snapshots" / f"{name}.json").write_text(json.dumps(whole, indent=2))
 
 
+def keep(name: str) -> None:
+    """Copy the agent to start/ or end/ as real files. Secrets, logs and books stay behind."""
+    to = HERE / name
+    shutil.rmtree(to, ignore_errors=True)
+    to.mkdir()
+    shutil.copy(STATE, to)
+    for part in ("skills", "tools"):
+        if (WORKSPACE / part).exists():
+            shutil.copytree(WORKSPACE / part, to / part, ignore=shutil.ignore_patterns("__pycache__"))
+    if (WORKSPACE / "memory.md").exists():
+        shutil.copy(WORKSPACE / "memory.md", to)
+
+
 def logger(path: pathlib.Path):
     f = open(path, "a")
 
@@ -226,6 +241,7 @@ def main() -> None:
     sizes = count_tokens(a)
     if args.start == 1:
         snapshot(a, "00-seed")
+        keep("start")
     a.on_event = logger(RESULTS / "log.txt")
 
     for n in range(args.start, args.stop + 1):
@@ -280,6 +296,7 @@ def main() -> None:
         print(f"     {rec['model_calls']} calls · ${rec['cost_usd']:.2f} · {rec['seconds']}s · "
               f"changed: {rec['changed'] or 'nothing'}", flush=True)
 
+    keep("end")
     print(f"done · ${a.cost_usd:.2f} this run")
 
 

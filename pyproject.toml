@@ -24,6 +24,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# tools the agent wrote during the recorded run, kept as it wrote them
+extend-exclude = ["examples/*/end"]
 
 [tool.mypy]
 python_version = "3.11"

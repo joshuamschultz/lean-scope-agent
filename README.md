@@ -6,7 +6,7 @@
 
 An agent that builds its own tools and skills, and shows the model only the ones your task needs.
 
-**See it work:** [examples/cfo](examples/cfo/) is a full recorded run. A new agent starts with 50 finance skills and a fictional manufacturer's books. It takes three corrections, writes five tools and a new skill, and remembers what it learned in a new conversation. Told a sales commission rule once, it got five months right to the cent.
+**See it work:** [examples/cfo](examples/cfo/) is a full recorded run. A new agent starts with 50 finance skills and a fictional manufacturer's books. It takes three corrections, writes five tools and a new skill, and remembers what it learned in a new conversation. Told a sales commission rule once, it got five months right to the cent. You can open the agent [before](examples/cfo/start/) and [after](examples/cfo/end/).
 
 ## Why it matters
 

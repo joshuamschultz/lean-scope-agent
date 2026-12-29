@@ -23,6 +23,9 @@ agent_state.json
 # and recorded results/ are committed; the live agent it runs is not.
 examples/*/agent_workspace/
 examples/*/agent_state.json*
+# the recorded agent, before and after the run, is there to be read
+!examples/*/start/agent_state.json
+!examples/*/end/agent_state.json
 example_*/
 test_agent*/
 test_workspace*/

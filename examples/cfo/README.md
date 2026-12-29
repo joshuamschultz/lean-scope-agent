@@ -16,6 +16,31 @@ Everything on this page comes from one real run against `claude-sonnet-5`, recor
 [`results/`](results/). It cost **$19.32** and took 56 minutes. The company and its data are
 fictional.
 
+## The agent before and after
+
+The agent itself is here, as files you can open:
+
+| | [`start/`](start/) | [`end/`](end/) |
+|---|---|---|
+| Tools it wrote | none | [5](end/tools/) |
+| Skills | [50](start/skills/), all general | [51](end/skills/): 1 new, 9 rewritten |
+| Memory | none | [`memory.md`](end/memory.md) |
+| History | empty | every task and correction |
+
+To see everything that changed:
+
+```bash
+git diff --no-index --stat examples/cfo/start examples/cfo/end
+```
+
+To talk to the finished agent without paying for the run, copy it and give it the books:
+
+```bash
+cp -r examples/cfo/end ../my-cfo
+cp -r examples/cfo/company_data ../my-cfo/
+.venv/bin/python agent.py --state ../my-cfo/agent_state.json --workspace ../my-cfo
+```
+
 ## Run it yourself
 
 From the repo root, after `./setup.sh`, with a model key and `TYPESAFE_API_KEY` in `.env`:
@@ -29,7 +54,7 @@ From the repo root, after `./setup.sh`, with a model key and `TYPESAFE_API_KEY` 
 Your run will not match this one word for word. The model decides what to build, so the tool
 names, the number of calls, and the cost will move. The shape should hold.
 
-The run starts by deleting the last live CFO agent. Copy `agent_state.json` and
+The run replaces `results/`, `start/` and `end/`, and deletes the last live CFO agent. Copy `agent_state.json` and
 `agent_workspace/` first if you want to keep it.
 
 To keep going with the agent after the run, point the normal terminal at it:
@@ -226,6 +251,8 @@ Good corrections to give this agent, from the misses above:
 make_data.py            builds company_data/ (seeded, standard library only)
 company_data/           the books, all months
 skills/                 the 50 finance skills the agent starts with
+start/                  the agent before step 1
+end/                    the agent after step 20
 run_walkthrough.py      runs the twenty steps against a real model and records them
 check_stories.py        checks each answer against the planted problems and the books
 results/
