@@ -1,0 +1,249 @@
+{
+  "fresh": {
+    "runs_each": 72,
+    "first_window": {
+      "v2": 6357.291666666667,
+      "v3": 5222.777777777777,
+      "change": -0.17845868152274846,
+      "low": -0.18485619261143382,
+      "high": -0.17191767950247583,
+      "v2_median": 6359.0,
+      "v3_median": 5239.0
+    },
+    "tokens_in": {
+      "v2": 11942.972222222223,
+      "v3": 10362.763888888889,
+      "change": -0.13231281995222677,
+      "low": -0.1606891478499063,
+      "high": -0.09898852639166245,
+      "v2_median": 12940.0,
+      "v3_median": 10748.0
+    },
+    "seconds": {
+      "v2": 2.780972222222222,
+      "v3": 2.95375,
+      "change": 0.06212855216501012,
+      "low": -0.0019536141862445122,
+      "high": 0.13046626122212568,
+      "v2_median": 2.9050000000000002,
+      "v3_median": 2.9800000000000004
+    },
+    "cost_usd": {
+      "v2": 0.02964313888888889,
+      "v3": 0.02547973611111111,
+      "change": -0.14045080696020162,
+      "low": -0.1532404702669704,
+      "high": -0.12584375519811897,
+      "v2_median": 0.030313,
+      "v3_median": 0.025653500000000003
+    },
+    "steps": {
+      "v2": 1.8472222222222223,
+      "v3": 1.9305555555555556,
+      "change": 0.045112781954887105,
+      "low": 0.014814814814814836,
+      "high": 0.08270676691729317,
+      "v2_median": 2.0,
+      "v3_median": 2.0
+    },
+    "right": {
+      "v2": 1,
+      "v3": 1,
+      "change": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "v2_median": 1.0,
+      "v3_median": 1.0
+    },
+    "right_skill": {
+      "v2": 1,
+      "v3": 1,
+      "change": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "v2_median": 1.0,
+      "v3_median": 1.0
+    }
+  },
+  "chat": {
+    "runs_each": 72,
+    "first_window": {
+      "v2": 8464.555555555555,
+      "v3": 7694.972222222223,
+      "change": -0.09091833921844017,
+      "low": -0.10310797875494493,
+      "high": -0.0799891656093632,
+      "v2_median": 8469.0,
+      "v3_median": 7590.0
+    },
+    "tokens_in": {
+      "v2": 15736.361111111111,
+      "v3": 14348.180555555555,
+      "change": -0.08821483859921031,
+      "low": -0.09981227410694493,
+      "high": -0.07776734733131396,
+      "v2_median": 16325.0,
+      "v3_median": 14490.0
+    },
+    "seconds": {
+      "v2": 2.33875,
+      "v3": 2.345,
+      "change": 0.0026723677177979965,
+      "low": -0.039439734611131594,
+      "high": 0.04692394854362458,
+      "v2_median": 2.41,
+      "v3_median": 2.425
+    },
+    "cost_usd": {
+      "v2": 0.010595680555555556,
+      "v3": 0.010135069444444445,
+      "change": -0.04347159285295765,
+      "low": -0.06587074835345874,
+      "high": -0.01908180808429305,
+      "v2_median": 0.009624500000000001,
+      "v3_median": 0.009715
+    },
+    "steps": {
+      "v2": 1.8333333333333333,
+      "v3": 1.8333333333333333,
+      "change": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "v2_median": 2.0,
+      "v3_median": 2.0
+    },
+    "right": {
+      "v2": 1,
+      "v3": 1,
+      "change": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "v2_median": 1.0,
+      "v3_median": 1.0
+    },
+    "right_skill": {
+      "v2": 1,
+      "v3": 1,
+      "change": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "v2_median": 1.0,
+      "v3_median": 1.0
+    }
+  },
+  "jev": {
+    "picks": 144,
+    "needed": 120,
+    "loaded_right_skill": 120,
+    "median_loaded": 1.0,
+    "median_seconds": 0.167,
+    "mean_usd": 0.00017131654166666668,
+    "by": [
+      "jev"
+    ]
+  },
+  "chat_cost_by_task": {
+    "simple-agent-2": [
+      0.02837366666666667,
+      0.008746,
+      0.008431,
+      0.008068,
+      0.007638333333333334,
+      0.008873333333333334,
+      0.008648,
+      0.00861,
+      0.010276500000000001,
+      0.008811,
+      0.010271166666666666,
+      0.010401166666666666
+    ],
+    "simple-agent-3": [
+      0.023917666666666667,
+      0.008043333333333333,
+      0.008171333333333333,
+      0.007929333333333333,
+      0.007511333333333333,
+      0.008744,
+      0.0088775,
+      0.008694333333333333,
+      0.010264,
+      0.008955999999999999,
+      0.010465833333333334,
+      0.010046166666666667
+    ]
+  },
+  "scale": [
+    {
+      "skills": 40,
+      "runs_each": 6,
+      "simple-agent-2_first_window": 6355.833333333333,
+      "simple-agent-2_tokens_in": 11863.166666666666,
+      "simple-agent-2_seconds": 2.861666666666667,
+      "simple-agent-2_cost_usd": 0.029506833333333333,
+      "simple-agent-2_steps": 1.8333333333333333,
+      "simple-agent-2_right": 1,
+      "simple-agent-2_right_skill": 1,
+      "simple-agent-3_first_window": 5288.5,
+      "simple-agent-3_tokens_in": 9962.333333333334,
+      "simple-agent-3_seconds": 2.9183333333333334,
+      "simple-agent-3_cost_usd": 0.024961,
+      "simple-agent-3_steps": 1.8333333333333333,
+      "simple-agent-3_right": 1,
+      "simple-agent-3_right_skill": 1
+    },
+    {
+      "skills": 100,
+      "runs_each": 6,
+      "simple-agent-2_first_window": 8197.5,
+      "simple-agent-2_tokens_in": 15239.666666666666,
+      "simple-agent-2_seconds": 2.785,
+      "simple-agent-2_cost_usd": 0.0369685,
+      "simple-agent-2_steps": 1.8333333333333333,
+      "simple-agent-2_right": 1,
+      "simple-agent-2_right_skill": 1,
+      "simple-agent-3_first_window": 5337.833333333333,
+      "simple-agent-3_tokens_in": 10061,
+      "simple-agent-3_seconds": 2.703333333333333,
+      "simple-agent-3_cost_usd": 0.025467666666666666,
+      "simple-agent-3_steps": 1.8333333333333333,
+      "simple-agent-3_right": 1,
+      "simple-agent-3_right_skill": 1
+    },
+    {
+      "skills": 160,
+      "runs_each": 6,
+      "simple-agent-2_first_window": 10127.666666666666,
+      "simple-agent-2_tokens_in": 18778,
+      "simple-agent-2_seconds": 2.993333333333333,
+      "simple-agent-2_cost_usd": 0.044674,
+      "simple-agent-2_steps": 1.8333333333333333,
+      "simple-agent-2_right": 1,
+      "simple-agent-2_right_skill": 1,
+      "simple-agent-3_first_window": 5319.833333333333,
+      "simple-agent-3_tokens_in": 10987.333333333334,
+      "simple-agent-3_seconds": 2.725,
+      "simple-agent-3_cost_usd": 0.025835833333333336,
+      "simple-agent-3_steps": 2,
+      "simple-agent-3_right": 1,
+      "simple-agent-3_right_skill": 1
+    },
+    {
+      "skills": 234,
+      "runs_each": 6,
+      "simple-agent-2_first_window": 12478,
+      "simple-agent-2_tokens_in": 23087,
+      "simple-agent-2_seconds": 2.881666666666667,
+      "simple-agent-2_cost_usd": 0.053970333333333335,
+      "simple-agent-2_steps": 1.8333333333333333,
+      "simple-agent-2_right": 1,
+      "simple-agent-2_right_skill": 1,
+      "simple-agent-3_first_window": 5399.166666666667,
+      "simple-agent-3_tokens_in": 10183.666666666666,
+      "simple-agent-3_seconds": 3.09,
+      "simple-agent-3_cost_usd": 0.026701666666666665,
+      "simple-agent-3_steps": 1.8333333333333333,
+      "simple-agent-3_right": 1,
+      "simple-agent-3_right_skill": 1
+    }
+  ]
+}

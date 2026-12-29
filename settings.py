@@ -37,6 +37,8 @@ PICK_THRESHOLD = 0.4       # a yes. Every tool and skill at or over it is loaded
                            # on 150 labelled requests it was not tuned on, over 194
                            # skills: the right one loaded 144 times, with a median
                            # of 6 loaded.
+LATER_THRESHOLD = 0.3      # at the start of a session, what it is likely to need later
+LATER_LIMIT = 10           # is loaded too, at most this many
 WORDS_TOOLS = 12           # word matching says yes too easily, so when it decides
 WORDS_SKILLS = 6           # only this many of the best are loaded
 PICK_CONTEXT_CHARS = 4000  # of the request, and of the recent conversation, what

@@ -10,13 +10,23 @@
    Stored secret values are removed first.
 3. Jev answers yes or no for each, in batches of 100 sent together. Every yes (0.4 or higher)
    is loaded. The rest are hidden from the lists, not deleted.
-4. The system prompt says how many are hidden. `find_tools` searches them and loads matches.
+4. The system prompt says that more exist. `find_tools` searches them and loads matches.
+
+## One list for the whole session
+The first design rebuilt the lists for every task. Tools and system prompt sit in front of the
+conversation, so each change made the provider reread all of it at full price: 81% more per task
+in a 12-task chat. Now:
+- The tool list and system prompt stay the same for the session. A tool is added only when a
+  later task needs one that is not there, and none is taken away until `new`.
+- The skills picked for a task are listed with that task's message, at the end.
+- The first pick asks a second question per item: might this person ask for it next? Up to 10 at
+  0.3 or higher are loaded too.
+- Later picks see every earlier request of the session, not only the last messages.
 
 ## Rules
 - Built-in tools and specialists are always listed. A specialist picks from its own set.
 - Anything grown or written during a task is visible at once.
 - A hidden tool called by name still runs, and a hidden skill can still be read.
-- Skills already read in this conversation stay loaded.
 - A review keeps the last pick. With no pick yet, it starts with everything hidden, because
   its inventory already lists every tool and skill.
 - Each pick is saved in the history, so feedback and review can fix a description that misled it.
