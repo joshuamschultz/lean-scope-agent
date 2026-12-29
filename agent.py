@@ -97,10 +97,10 @@ from settings import (
     COMPACT_RESULT_CHARS,
     CORRECTIONS_BEFORE_REVIEW,
     FAILED,
-    MAX_SPAWN_DEPTH,
-    MAX_TOKENS,
     LATER_LIMIT,
     LATER_THRESHOLD,
+    MAX_SPAWN_DEPTH,
+    MAX_TOKENS,
     MAX_TOOL_ITERS,
     PICK_ABOVE,
     PICK_CONTEXT_CHARS,
@@ -141,6 +141,10 @@ except ImportError:
 # hand-edit that dropped one — and a missing prompt is not a crash, it is an
 # agent quietly stopping being told something. Check on load, where it can
 # still be fixed.
+# How an answer starts when the loop ended without one.
+NO_ANSWER = "[no final answer"
+NO_MEMORY = "(no file yet; writing the first fact there creates it)"
+
 REQUIRED_PROMPTS = ("identity", "draft", "survey", "merge", "carried", "review")
 
 bootstrap(__file__)
@@ -258,6 +262,8 @@ class SelfBuildingAgent:
         self.allow_network = allow_network
         self.allow_spawn = allow_spawn
         self.tasks_since_maintenance = 0
+        self._memory_shown = ""
+        self._memory_at = ""
         self.corrections_since_review = 0
         # A one-element list because every child shares this exact object: the
         # budget belongs to the TASK, not to whoever happens to be working on
@@ -473,6 +479,15 @@ class SelfBuildingAgent:
         with open(tmp, "w") as f:
             f.write(content)
         os.replace(tmp, path)
+
+    def _memory(self) -> str:
+        """memory.md: what the agent knows about the user's world, in plain
+        text. It writes the file with bash; there is no lever for it."""
+        try:
+            with open(os.path.join(self.workspace, "memory.md")) as f:
+                return self._redact(f.read().strip())
+        except (OSError, UnicodeDecodeError):
+            return ""
 
     # ---------------- sandboxed execution ----------------
 
@@ -885,6 +900,8 @@ class SelfBuildingAgent:
             parts.append("You have more tools and skills than you are shown. Skills that may fit "
                          "a task are listed with it; read_skill loads one. find_tools searches "
                          "everything else.")
+        parts.append(f"What you know, from {os.path.join(self.workspace, 'memory.md')}. Edit it with "
+                     f"bash to keep a fact for later conversations:\n{self._memory_shown or NO_MEMORY}")
         if self.team:
             roster = "\n".join(
                 f"- {n}: {s['description']} ({len(s['tools'])} tools, "
@@ -938,6 +955,11 @@ class SelfBuildingAgent:
             self._asked[0] = 0      # a fresh budget per task, spent by whoever
                                     # ends up doing the work
         self._refresh()
+        if not self.messages or self.summary != self._memory_at:
+            # Read when a conversation starts, and again when older messages
+            # leave it. In between, a changed prompt would only make the
+            # provider charge for the whole conversation again.
+            self._memory_shown, self._memory_at = self._memory(), self.summary
         self._choose(task, fresh)
         if fresh:
             messages: list[dict] = [{"role": "user", "content": task}]
@@ -945,14 +967,14 @@ class SelfBuildingAgent:
             self.messages.append({"role": "user", "content": self._with_skills(task)})
             messages = self.messages
         calls: list[dict] = []
-        for _ in range(MAX_TOOL_ITERS):
+        for step in range(1, MAX_TOOL_ITERS + 1):
             self._refresh()
             reply = self._complete(self._build_system(), messages, self._tools_schema())
             if reply["stop_reason"] != "tool_use":
                 # A turn cut off at the token cap has no usable answer; name
                 # it so run() records the task as failed.
                 if reply["stop_reason"] == "max_tokens" and not reply["content"]:
-                    answer = f"[no final answer — hit the {MAX_TOKENS} token cap mid-response]"
+                    answer = f"{NO_ANSWER} — hit the {MAX_TOKENS} token cap mid-response]"
                 else:
                     answer = reply["content"] or ""
                 self._emit("answer", "", result=answer, fresh=fresh)
@@ -990,11 +1012,27 @@ class SelfBuildingAgent:
                               "args": args, "result": result[:200]})
                 tool_results.append({"type": "tool_result", "tool_use_id": call["id"],
                                       "content": result})
+            tool_results[-1]["content"] += self._steps_note(MAX_TOOL_ITERS - step, fresh)
             messages.append({"role": "tool", "content": tool_results})
         if not fresh:
             self._trim_conversation()
             self._meter_note(messages)
-        return "[no final answer — exceeded tool-use iteration budget]", calls
+        return f"{NO_ANSWER} — exceeded tool-use iteration budget]", calls
+
+    @staticmethod
+    def _steps_note(left: int, reviewing: bool) -> str:
+        """What the model is told about its own limit. The loop stops at
+        MAX_TOOL_ITERS whether or not the work is saved, so it has to hear
+        that coming while there is still time to act on it."""
+        if left == 1:
+            return ("\n\n[This is your last step. Give your final answer now. "
+                    "Nothing after it will run.]")
+        if reviewing and left == MAX_TOOL_ITERS // 2:
+            return (f"\n\n[{left} steps left in this review. Stop reading. Make the changes you "
+                    f"already have a reason for, now, then say what changed.]")
+        if left == MAX_TOOL_ITERS // 4:
+            return f"\n\n[{left} steps left. Finish what matters most, then answer.]"
+        return ""
 
     def _why_missing(self, name: str) -> str:
         """The name may be real but unreachable. Say so: a bare "no such tool"
@@ -1094,7 +1132,7 @@ class SelfBuildingAgent:
         """Append one trace. The full history is an append-only log on disk;
         only the recent tail rides along in the state file."""
         safe_calls = json.loads(self._redact(json.dumps(calls)))
-        trace = {"task": self._redact(task), "output": self._redact(output[:600]),
+        trace = {"task": self._redact(task), "output": self._redact(output),
                  "used": [c["tool"] for c in calls], "outcome": success,
                  "correction": None, "calls": safe_calls}
         if self._picked and task != "[maintenance]":
@@ -1109,26 +1147,31 @@ class SelfBuildingAgent:
 
     def _session_review(self, limit: int = REVIEW_WINDOW) -> str:
         """Render the recent session verbatim: each task, the tool calls it
-        made with their results, and the answer given. The inventory says what
-        machinery you had; only the transcript shows whether the user was
-        served by it — every correction, rephrase and repeat is in here."""
+        made, and the whole answer given. The inventory says what machinery
+        you had; only the transcript shows whether the user was served by it —
+        every correction, rephrase and repeat is in here. Nothing is cut
+        unless it would overflow the window, and then the oldest exchanges
+        leave first."""
+        kept: list[str] = []
+        room = WINDOW_CHARS
         recent = self._window(limit)
-        if not recent:
-            return "(no session yet)"
-        out = []
-        for i, t in enumerate(recent, 1):
-            out.append(f"--- exchange {i} ---")
-            out.append(f"USER: {t['task'][:300]}")
+        for i, t in reversed(list(enumerate(recent, 1))):
+            out = [f"--- exchange {i} ---", f"USER: {t['task']}"]
             if t.get("loaded"):
                 out.append(f"  {self._loaded_line(t['loaded'])}")
             for c in t.get("calls", []):
                 mark = "  [FAILED]" if not c["ok"] else ""
-                out.append(f"  tool {c['tool']}({json.dumps(c['args'])[:80]})"
-                            f" -> {c['result'][:130]}{mark}")
-            out.append(f"YOU: {(t.get('output') or '')[:250]}")
+                out.append(f"  tool {c['tool']}({json.dumps(c['args'])}) -> {c['result']}{mark}")
+            out.append(f"YOU: {t.get('output') or ''}")
             if t.get("correction"):
                 out.append(f"  ** THE USER THEN CORRECTED YOU: {t['correction']}")
-        return "\n".join(out)
+            text = "\n".join(out)
+            room -= len(text)
+            if room < 0:
+                kept.append(f"({i} older exchanges did not fit; they are in traces.jsonl)")
+                break
+            kept.append(text)
+        return "\n".join(reversed(kept)) or "(no session yet)"
 
     def _window(self, limit: int = REVIEW_WINDOW) -> list[dict]:
         """The traces a review covers: real exchanges, newest last. Its own
@@ -1195,6 +1238,14 @@ class SelfBuildingAgent:
         if not self.skills:
             out.append("(none — every judgment you have made, you made from scratch)")
 
+        out.append("\n=== THE SKILLS YOU OPENED, in full ===")
+        for n in skill_reads:
+            if n in self.skills:
+                out.append(f"--- skill '{n}' ---\n{self.skills[n].get('body', '')}")
+        out.append(f"\n=== YOUR MEMORY, memory.md ===\n{self._memory() or NO_MEMORY}")
+        out.append("\n=== WHAT YOUR TOOLS STORED, memory.data ===\n"
+                   f"{self._redact(self._raw_read()) or '(empty)'}")
+
         if self._picked or self._hidden:
             out.append("\nWith this many, a task starts with only the tools and skills whose "
                        "name and description matched it: the 'loaded by' lines above. A needed one "
@@ -1227,12 +1278,12 @@ class SelfBuildingAgent:
         self.tasks_since_maintenance = 0
         self.corrections_since_review = 0
         output, calls = self._act_review()
-        self._record("[maintenance]", calls, output, True)
+        self._record("[maintenance]", calls, output, not output.startswith(NO_ANSWER))
         return {"output": output, "calls": calls}
 
     def run(self, task: str, grader=None) -> dict:
         output, calls = self.act(task)
-        success = grader(output) if grader else not output.startswith("[no final answer")
+        success = grader(output) if grader else not output.startswith(NO_ANSWER)
         self._record(task, calls, output, success)
         if self._spawn_depth == 0:
             self.tasks_since_maintenance += 1
@@ -1242,7 +1293,7 @@ class SelfBuildingAgent:
                 self.tasks_since_maintenance = 0
                 self.corrections_since_review = 0
                 mout, mcalls = self._act_review()
-                self._record("[maintenance]", mcalls, mout, True)
+                self._record("[maintenance]", mcalls, mout, not mout.startswith(NO_ANSWER))
         return {"output": output, "success": success, "used": [c["tool"] for c in calls],
                 "calls": calls}
 
