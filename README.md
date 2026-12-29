@@ -57,16 +57,11 @@ python3 agent.py
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A([Your task]) --> B{Jev: needed now?<br/>Asked for next?}
-    L[(Tools and skills<br/>as files)] --> B
-    B -->|every yes| C[Main model]
-    C -->|something missing| F[find_tools]
-    F --> C
-    C --> D([Answer])
-    C -->|learned something| L
-```
+<p align="center">
+  <img src="docs/images/how-it-works.png" alt="One task: your task, Jev picks, main model, answer. Beside it: the tools and skills as files that Jev reads, learning that writes new files, and find_tools for what Jev missed." width="100%">
+</p>
+
+*Blue is one task: Jev picks the tools and skills it needs, and the main model works with only those. Teal is the library, every tool and skill as a file. Purple is learning, which writes new files to the library. Orange is `find_tools`, a search the model runs when Jev missed something. A dashed box happens only sometimes.*
 
 ### Picking
 
